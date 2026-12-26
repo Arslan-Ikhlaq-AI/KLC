@@ -1,0 +1,318 @@
+/*
+ * KLC public site: the services section of the home page.
+ *
+ * Kept apart from site.css, which it follows in app.css. It uses that
+ * file's colours, type, easing and links, and nothing from the other
+ * pages' own files; only what belongs to this section is here:
+ *
+ *   the heading                          (.s-svc-head)
+ *   the six services, three abreast      (.s-svc-grid, .s-svc-cell)
+ *   the small drawing of each            (.s-svc-ico)
+ *   the closing line                     (.s-svc-foot)
+ *
+ * The section is open: no panels, only a hairline above each row. Each
+ * drawing is drawn in as its service comes into view and moves a little
+ * when the service is pointed at. Without scripts, and for visitors who
+ * prefer no motion, the drawings are simply shown.
+ */
+
+@layer components {
+    /* ── The heading, with the introduction under it ────────────────────── */
+
+    .s-svc-head {
+        margin-bottom: clamp(36px, 4.6vw, 68px);
+    }
+
+    .s-svc-head .s-display {
+        margin-top: 1rem;
+    }
+
+    .s-svc-head .s-lead {
+        max-width: 56ch;
+        margin-top: clamp(1.1rem, 1.8vw, 1.6rem);
+    }
+
+    /* ── The six services ───────────────────────────────────────────────── */
+
+    .s-svc-grid {
+        display: grid;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    /* On a phone: the drawing beside its text. */
+    .s-svc-cell {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        column-gap: 1.25rem;
+        align-content: start;
+        padding-block: 1.6rem 1.7rem;
+        border-top: 1px solid var(--color-line);
+    }
+
+    .s-svc-cell .s-display {
+        font-size: 1.22rem;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        line-height: 1.2;
+        text-wrap: wrap;
+    }
+
+    [dir='rtl'] .s-svc-cell .s-display {
+        letter-spacing: 0;
+        line-height: 1.4;
+    }
+
+    /* The name takes the headings' yellow marker when pointed at. */
+    .s-svc-cell .s-display span {
+        background: linear-gradient(var(--color-brand), var(--color-brand))
+            no-repeat 0 92% / 0 0.34em;
+        transition: background-size 0.5s var(--ease);
+    }
+
+    [dir='rtl'] .s-svc-cell .s-display span {
+        background-position: 100% 92%;
+    }
+
+    .s-svc-cell p {
+        grid-column: 2;
+        max-width: 40ch;
+        margin: 0.45rem 0 0;
+        color: var(--color-dim);
+        font-size: 0.95rem;
+        line-height: 1.6;
+    }
+
+    /* ── The drawings ───────────────────────────────────────────────────── */
+
+    .s-svc-ico {
+        grid-row: span 2;
+        width: 56px;
+        height: 56px;
+        overflow: visible;
+    }
+
+    .s-svc-ico :is(path, rect, circle) {
+        fill: none;
+        stroke: var(--color-coal);
+        stroke-width: 1.9;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        stroke-dasharray: 1;
+        stroke-dashoffset: 0;
+        transition:
+            stroke-dashoffset 1.1s var(--ease) calc(0.15s + var(--i, 0) * 0.1s),
+            fill-opacity 0.5s ease calc(0.7s + var(--i, 0) * 0.1s),
+            transform 0.7s var(--ease);
+    }
+
+    .s-svc-ico .is-thin {
+        stroke-width: 1.5;
+    }
+
+    /* Fills: white where a part hides what is behind it, yellow for the
+       part that matters, charcoal for the pins. */
+    .s-svc-ico .is-w {
+        fill: #fff;
+    }
+
+    .s-svc-ico .is-y {
+        fill: var(--color-brand);
+    }
+
+    .s-svc-ico .is-dot {
+        fill: var(--color-coal);
+    }
+
+    .s-svc-ico g {
+        transition: transform 0.7s var(--ease);
+    }
+
+    /* Until its service comes into view, a drawing is not yet drawn. */
+    .s-svc-cell.is-pending .s-svc-ico :is(path, rect, circle) {
+        fill-opacity: 0;
+        stroke-dashoffset: 1;
+    }
+
+    /* Drawings that face the way they travel turn round with the page. */
+    [dir='rtl'] .s-svc-ico:is(.is-hire, .is-transport) {
+        transform: scaleX(-1);
+    }
+
+    /* The crane: its boom, and the hook kept plumb under the boom's tip. */
+    .s-svc-ico.is-hire {
+        --boom: 30;
+    }
+
+    .s-svc-boom {
+        transform: rotate(calc(var(--boom) * -1deg));
+        transform-origin: 16px 32px;
+    }
+
+    .s-svc-plumb {
+        transform: rotate(calc(var(--boom) * 1deg));
+        transform-origin: 54px 32px;
+    }
+
+    /* The plan: the rope, taken in from its top. */
+    .s-svc-rope {
+        transform-origin: 36px 22px;
+    }
+
+    /* The helmet, tipped about its brim. */
+    .s-svc-hat {
+        transform-origin: 32px 48px;
+    }
+
+    /* The low-bed's wake. */
+    .s-svc-ico .s-svc-wind {
+        opacity: 0;
+        transform: translateX(5px);
+        transition:
+            opacity 0.35s ease,
+            transform 0.7s var(--ease);
+    }
+
+    /* The clock's hands. */
+    .s-svc-ico :is(.s-svc-hour, .s-svc-minute) {
+        transform-origin: 32px 31px;
+    }
+
+    @media (hover: hover) {
+        .s-svc-cell:hover .s-display span {
+            background-size: 100% 0.34em;
+        }
+
+        .s-svc-cell:hover .is-hire {
+            --boom: 47;
+        }
+
+        .s-svc-cell:hover .s-svc-load {
+            transform: translateY(-5px);
+        }
+
+        .s-svc-cell:hover .s-svc-rope {
+            transform: scaleY(0.44);
+        }
+
+        .s-svc-cell:hover .s-svc-hat {
+            transform: translateY(-2px) rotate(-9deg);
+        }
+
+        .s-svc-cell:hover .s-svc-truck {
+            transform: translateX(5px);
+        }
+
+        .s-svc-cell:hover .s-svc-wind {
+            opacity: 1;
+            transform: none;
+        }
+
+        .s-svc-cell:hover .s-svc-half.is-first {
+            transform: translateX(-3px);
+        }
+
+        .s-svc-cell:hover .s-svc-half.is-second {
+            transform: translateX(3px);
+        }
+
+        .s-svc-cell:hover .s-svc-pin.is-top {
+            transform: translateY(-5px);
+        }
+
+        .s-svc-cell:hover .s-svc-pin.is-foot {
+            transform: translateY(5px);
+        }
+
+        .s-svc-cell:hover .s-svc-minute {
+            transform: rotate(360deg);
+            transition-duration: 1.1s, 0.5s, 1.2s;
+        }
+
+        .s-svc-cell:hover .s-svc-hour {
+            transform: rotate(30deg);
+            transition-duration: 1.1s, 0.5s, 1.2s;
+        }
+    }
+
+    /* ── The closing line ───────────────────────────────────────────────── */
+
+    .s-svc-foot {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.9rem 2rem;
+        margin: 0;
+        padding-top: 1.5rem;
+        border-top: 1px solid var(--color-line);
+        color: var(--color-dim);
+        font-size: 0.98rem;
+    }
+
+    /* ── Wider screens: two abreast, then three ─────────────────────────── */
+
+    @media (min-width: 620px) {
+        .s-svc-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .s-svc-cell {
+            display: block;
+            padding: 2.1rem 2.5rem 2.4rem 0;
+        }
+
+        [dir='rtl'] .s-svc-cell {
+            padding: 2.1rem 0 2.4rem 2.5rem;
+        }
+
+        .s-svc-ico {
+            display: block;
+            width: 80px;
+            height: 80px;
+            margin-bottom: 1.2rem;
+        }
+
+        .s-svc-cell .s-display {
+            font-size: 1.36rem;
+        }
+
+        .s-svc-cell p {
+            margin-top: 0.55rem;
+        }
+    }
+
+    @media (min-width: 1024px) {
+        .s-svc-grid {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        .s-svc-cell {
+            padding: 2.5rem 3rem 2.8rem 0;
+        }
+
+        [dir='rtl'] .s-svc-cell {
+            padding: 2.5rem 0 2.8rem 3rem;
+        }
+
+        .s-svc-ico {
+            width: 96px;
+            height: 96px;
+            margin-bottom: 1.3rem;
+        }
+
+        .s-svc-cell .s-display {
+            font-size: 1.5rem;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .s-svc-ico :is(path, rect, circle),
+        .s-svc-ico g,
+        .s-svc-ico .s-svc-wind,
+        .s-svc-cell .s-display span {
+            transition: none;
+        }
+    }
+}

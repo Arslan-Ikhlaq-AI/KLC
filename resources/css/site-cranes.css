@@ -1,0 +1,683 @@
+/*
+ * KLC public site: "Mobile cranes", the sizes of crane on hire, on the
+ * home page under "How it works" (cranes.tsx).
+ *
+ * Kept apart from site.css, which it follows in app.css. It uses that
+ * file's colours, type and easing; only what belongs to this section is
+ * here.
+ *
+ * The section is open: nothing is boxed. A scale of the sizes runs
+ * across the top on a hairline, with a yellow mark under the one chosen.
+ * Below it the crane stands on the grey of the section itself, in front
+ * of its size written large in white, and its details are plain rows
+ * beside it.
+ *
+ * The script sets four figures on .s-cr-body: --n, how many sizes there
+ * are; --i, the one chosen; --step, 1 when the choice moved to a larger
+ * crane and -1 when it moved to a smaller one; and --dwell, how long a
+ * size shows while the section moves through them itself. data-tour on
+ * the same element says whether it is doing so: "run", "held" (waiting,
+ * with the mouse over it or off screen) or "off". Each picture carries
+ * --span (how much of the stage's width it takes), --ratio (its height
+ * over its width) and --under (how much of its height is shadow below
+ * the wheels).
+ */
+
+@layer components {
+    /* "How it works" ends on a hairline of its own, so the grey needs
+       none above. The crane comes in from the side: nothing may show
+       past the section's edge. */
+    .s-cr {
+        overflow: clip;
+        border-top: 0;
+    }
+
+    .s-cr-head {
+        margin-bottom: clamp(30px, 3.8vw, 54px);
+    }
+
+    .s-cr-title {
+        margin-top: 1rem;
+    }
+
+    /* "50 to 1,000 tonnes." is kept in one piece. */
+    .s-cr-title .s-accent {
+        white-space: nowrap;
+    }
+
+    .s-cr-intro {
+        max-width: 52ch;
+        margin-top: clamp(1.1rem, 1.8vw, 1.6rem);
+    }
+
+    .s-cr-body {
+        /* The hairlines of the section, a little darker than the page's
+           own so they show on the grey. */
+        --rule: rgb(var(--rgb-coal) / 0.13);
+        /* Mirrors the sideways moves when the page reads right to left. */
+        --way: 1;
+    }
+
+    [dir='rtl'] .s-cr-body {
+        --way: -1;
+    }
+
+    /* ── The scale of sizes ─────────────────────────────────────────────── */
+
+    /* On a narrow screen the scale is wider than the window and slides
+       sideways, out to the window's edges. */
+    .s-cr-rail-box {
+        margin-inline: calc(-1 * var(--gutter));
+        padding-inline: var(--gutter);
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+
+    .s-cr-rail-box::-webkit-scrollbar {
+        display: none;
+    }
+
+    .s-cr-rail,
+    .s-cr-kinds {
+        display: grid;
+        grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+        min-width: calc(var(--n) * 5.1rem);
+    }
+
+    .s-cr-rail {
+        position: relative;
+        border-bottom: 1px solid var(--rule);
+    }
+
+    .s-cr-tab {
+        position: relative;
+        display: flex;
+        align-items: baseline;
+        justify-content: center;
+        gap: 0.22em;
+        padding: 0.5rem 0 1.2rem;
+        color: #8a919c;
+        font-family: var(--font-display);
+        font-size: clamp(1.45rem, 2.25vw, 2.05rem);
+        font-variant-numeric: tabular-nums;
+        font-weight: 600;
+        letter-spacing: -0.03em;
+        line-height: 1;
+        cursor: pointer;
+        transition: color 0.35s;
+    }
+
+    [dir='rtl'] .s-cr-tab {
+        font-family: 'Urbanist Variable', var(--font-arabic);
+        letter-spacing: 0;
+    }
+
+    .s-cr-tab bdi {
+        transition: transform 0.5s var(--ease);
+        transform-origin: 50% 100%;
+    }
+
+    .s-cr-tab small {
+        font-family: var(--font-site);
+        font-size: 0.44em;
+        font-weight: 500;
+        letter-spacing: 0;
+    }
+
+    [dir='rtl'] .s-cr-tab small {
+        font-family: var(--font-arabic);
+        font-size: 0.46em;
+    }
+
+    /* A tick on the line under every size. */
+    .s-cr-tab::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 50%;
+        width: 1px;
+        height: 7px;
+        background: rgb(var(--rgb-coal) / 0.3);
+        transition:
+            height 0.35s var(--ease),
+            background-color 0.35s;
+    }
+
+    .s-cr-tab:hover {
+        color: var(--color-graphite);
+    }
+
+    .s-cr-tab:hover::after {
+        height: 11px;
+    }
+
+    .s-cr-tab[aria-selected='true'] {
+        color: var(--color-ink);
+    }
+
+    .s-cr-tab[aria-selected='true'] bdi {
+        transform: scale(1.16);
+    }
+
+    .s-cr-tab[aria-selected='true']::after {
+        height: 0;
+    }
+
+    .s-cr-tab:focus-visible {
+        outline-offset: -4px;
+        border-radius: 10px;
+    }
+
+    /* The yellow mark: one column wide, it slides along the line to the
+       size chosen and shows as a short bar in the column's middle. */
+    .s-cr-mark {
+        --bar: min(3.6rem, 62%);
+
+        position: absolute;
+        bottom: -2px;
+        inset-inline-start: calc(var(--i) * 100% / var(--n));
+        display: grid;
+        justify-items: center;
+        width: calc(100% / var(--n));
+        height: 3px;
+        pointer-events: none;
+        transition: inset-inline-start 0.65s var(--ease);
+    }
+
+    .s-cr-mark i {
+        position: relative;
+        width: var(--bar);
+        border-radius: 3px;
+        background: var(--color-brand);
+        transform-origin: 0 50%;
+    }
+
+    [dir='rtl'] .s-cr-mark i {
+        transform-origin: 100% 50%;
+    }
+
+    /* While the section moves through the sizes itself the mark is a
+       gauge of the time a size shows: yellow fills a faint bar, and when
+       it is full the next size comes. The script waits for that end, so
+       holding the fill holds the move. */
+    .s-cr-mark::before {
+        content: '';
+        position: absolute;
+        inset-block: 0;
+        left: 50%;
+        width: var(--bar);
+        border-radius: 3px;
+        background: rgb(var(--rgb-coal) / 0.16);
+        opacity: 0;
+        translate: -50% 0;
+        transition: opacity 0.4s;
+    }
+
+    .s-cr-body:not([data-tour='off']) .s-cr-mark::before {
+        opacity: 1;
+    }
+
+    .s-cr-body:not([data-tour='off']) .s-cr-mark i {
+        animation: s-cr-fill var(--dwell) linear both;
+    }
+
+    .s-cr-body[data-tour='held'] .s-cr-mark i {
+        animation-play-state: paused;
+    }
+
+    @keyframes s-cr-fill {
+        from {
+            transform: scaleX(0);
+        }
+    }
+
+    /* The two kinds of crane, each named under the sizes it covers, on a
+       fine line the width of its run. */
+    .s-cr-kinds {
+        padding-top: 0.85rem;
+    }
+
+    .s-cr-kind {
+        display: flex;
+        align-items: center;
+        gap: 0.9rem;
+        margin-inline: 0.6rem;
+        color: var(--color-dim);
+        font-size: 0.8rem;
+        font-weight: 500;
+        line-height: 1.3;
+        white-space: nowrap;
+        transition: color 0.35s;
+    }
+
+    [dir='rtl'] .s-cr-kind {
+        font-size: 0.86rem;
+    }
+
+    .s-cr-kind::before,
+    .s-cr-kind::after {
+        content: '';
+        flex: 1;
+        min-width: 0.5rem;
+        height: 1px;
+        background: var(--rule);
+        transition: background-color 0.35s;
+    }
+
+    .s-cr-kind[data-on='true'] {
+        color: var(--color-ink);
+    }
+
+    .s-cr-kind[data-on='true']::before,
+    .s-cr-kind[data-on='true']::after {
+        background: rgb(var(--rgb-coal) / 0.3);
+    }
+
+    /* ── The crane and its details ──────────────────────────────────────── */
+
+    .s-cr-board {
+        display: grid;
+        grid-template-columns: minmax(0, 1.24fr) minmax(0, 1fr);
+        gap: clamp(1.5rem, 4.4vw, 4.6rem);
+        align-items: center;
+        margin-top: clamp(0.75rem, 2vw, 1.75rem);
+    }
+
+    /* The stage is measured in hundredths of its own width (cqw), so the
+       crane, its size behind it and their moves keep their proportions at
+       any width. */
+    .s-cr-stage {
+        /* How far the wheels stand above the stage's lower edge. */
+        --floor: 7cqw;
+
+        position: relative;
+        container-type: inline-size;
+        aspect-ratio: 16 / 11.4;
+    }
+
+    /* The size, written large in white behind the crane. */
+    .s-cr-ghost {
+        position: absolute;
+        top: 2.5cqw;
+        inset-inline-start: -0.5cqw;
+        color: #fff;
+        font-size: 37cqw;
+        font-weight: 700;
+        letter-spacing: -0.055em;
+        line-height: 0.82;
+        white-space: nowrap;
+        user-select: none;
+        transition: opacity 0.9s ease 0.15s;
+    }
+
+    .s-cr-ghost[data-len='3'] {
+        font-size: 36cqw;
+    }
+
+    .s-cr-ghost[data-len='4'] {
+        font-size: 34cqw;
+    }
+
+    .s-cr-ghost[data-len='5'] {
+        font-size: 31cqw;
+    }
+
+    /* Every crane stands with its wheels on the same line, whatever its
+       picture's shape. */
+    .s-cr-pic {
+        position: absolute;
+        bottom: calc(
+            var(--floor) - var(--span) * var(--ratio) * var(--under) * 1cqw
+        );
+        left: 50%;
+        width: calc(var(--span) * 1cqw);
+        max-width: none;
+        height: auto;
+        opacity: 0;
+        pointer-events: none;
+        transform: translateX(-50%);
+        transform-origin: 50% calc(100% - var(--under) * 100%);
+    }
+
+    .s-cr-pic[data-state='on'] {
+        opacity: 1;
+        animation: s-cr-in 0.9s var(--ease) both;
+    }
+
+    .s-cr-pic[data-state='out'] {
+        animation: s-cr-out 0.42s ease both;
+    }
+
+    /* The crane drives in from the side it is on in the scale, a touch
+       small, and settles on its wheels. */
+    @keyframes s-cr-in {
+        from {
+            opacity: 0;
+            scale: 0.965;
+            translate: calc(var(--step) * var(--way) * 13cqw) 0;
+        }
+    }
+
+    @keyframes s-cr-out {
+        from {
+            opacity: 1;
+        }
+
+        to {
+            opacity: 0;
+            translate: calc(var(--step) * var(--way) * -9cqw) 0;
+        }
+    }
+
+    /* The details of every size lie in the same place, so the section
+       keeps one height whichever is showing. */
+    .s-cr-panels {
+        display: grid;
+    }
+
+    .s-cr-panel {
+        grid-area: 1 / 1;
+        visibility: hidden;
+        opacity: 0;
+    }
+
+    .s-cr-panel[data-on='true'] {
+        visibility: visible;
+        opacity: 1;
+        animation: s-cr-text 0.55s var(--ease) both;
+    }
+
+    @keyframes s-cr-text {
+        from {
+            opacity: 0;
+            transform: translateY(12px);
+        }
+    }
+
+    .s-cr-name {
+        margin: 0;
+        color: var(--color-ink);
+        font-family: var(--font-display);
+        font-size: clamp(1.7rem, 2.7vw, 2.4rem);
+        font-weight: 600;
+        letter-spacing: -0.03em;
+        line-height: 1.1;
+    }
+
+    [dir='rtl'] .s-cr-name {
+        letter-spacing: 0;
+        line-height: 1.35;
+    }
+
+    .s-cr-line {
+        max-width: 44ch;
+        margin-top: 0.75rem;
+        color: var(--color-dim);
+        font-size: 1rem;
+        line-height: 1.65;
+    }
+
+    .s-cr-facts {
+        margin: 1.5rem 0 0;
+        border-top: 1px solid var(--rule);
+    }
+
+    .s-cr-facts > div {
+        display: grid;
+        grid-template-columns: 8.4rem minmax(0, 1fr);
+        gap: 1rem;
+        align-items: baseline;
+        padding-block: 0.85rem;
+        border-bottom: 1px solid var(--rule);
+    }
+
+    .s-cr-facts dt {
+        color: var(--color-dim);
+        font-size: 0.88rem;
+    }
+
+    .s-cr-facts dd {
+        margin: 0;
+        color: var(--color-ink);
+        font-size: 0.97rem;
+        font-weight: 500;
+        line-height: 1.5;
+    }
+
+    /* The rows come up one after another when a size is shown. */
+    .s-cr-panel[data-on='true'] .s-cr-facts > div {
+        animation: s-cr-text 0.55s var(--ease) both;
+    }
+
+    .s-cr-panel[data-on='true'] .s-cr-facts > div:nth-child(1) {
+        animation-delay: 0.08s;
+    }
+
+    .s-cr-panel[data-on='true'] .s-cr-facts > div:nth-child(2) {
+        animation-delay: 0.15s;
+    }
+
+    .s-cr-panel[data-on='true'] .s-cr-facts > div:nth-child(3) {
+        animation-delay: 0.22s;
+    }
+
+    /* The boom drawn to scale under its length: the whole line is 100 m,
+       the longest in the range, and the yellow runs out to this size's. */
+    .s-cr-gauge {
+        display: block;
+        max-width: 17rem;
+        height: 3px;
+        margin-top: 0.6rem;
+        border-radius: 3px;
+        background: rgb(var(--rgb-coal) / 0.12);
+    }
+
+    .s-cr-gauge i {
+        display: block;
+        width: calc(var(--reach) * 100%);
+        height: 100%;
+        border-radius: 3px;
+        background: var(--color-brand);
+        transform-origin: 0 50%;
+    }
+
+    [dir='rtl'] .s-cr-gauge i {
+        transform-origin: 100% 50%;
+    }
+
+    .s-cr-panel[data-on='true'] .s-cr-gauge i {
+        animation: s-cr-fill 1s var(--ease) 0.3s both;
+    }
+
+    .s-cr-go {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem 1.5rem;
+        margin-top: 1.6rem;
+    }
+
+    /* Which size of how many, the two arrows that step to the next size
+       down or up, and before them the button that stops and starts the
+       section moving through the sizes itself. */
+    .s-cr-steps {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .s-cr-step {
+        display: grid;
+        place-items: center;
+        width: 2.75rem;
+        height: 2.75rem;
+        border: 1px solid rgb(var(--rgb-coal) / 0.2);
+        border-radius: 50%;
+        color: var(--color-ink);
+        cursor: pointer;
+        transition:
+            background-color 0.25s,
+            border-color 0.25s,
+            color 0.25s,
+            opacity 0.25s;
+    }
+
+    .s-cr-step svg {
+        width: 1.05rem;
+        height: 1.05rem;
+    }
+
+    .s-cr-step:hover:not(:disabled) {
+        border-color: var(--color-coal);
+        background: var(--color-coal);
+        color: #fff;
+    }
+
+    .s-cr-step:disabled {
+        opacity: 0.35;
+        cursor: default;
+    }
+
+    .s-cr-count {
+        margin-inline: 0.35rem 0.5rem;
+        color: var(--color-dim);
+        font-size: 0.86rem;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+    }
+
+    .s-cr-count b {
+        color: var(--color-ink);
+        font-weight: 600;
+    }
+
+    .s-cr-step.s-cr-tour {
+        border-color: transparent;
+        color: var(--color-dim);
+    }
+
+    .s-cr-step.s-cr-tour svg {
+        width: 0.9rem;
+        height: 0.9rem;
+    }
+
+    /* Under it all, on one quiet line: what the figures are, and the way
+       to the estimator for anyone who cannot yet name a size. */
+    .s-cr-foot {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 0.5rem 2rem;
+        margin-top: clamp(1.75rem, 3.4vw, 3rem);
+        padding-top: 1.1rem;
+        border-top: 1px solid var(--rule);
+        color: var(--color-dim);
+        font-size: 0.86rem;
+        line-height: 1.6;
+    }
+
+    .s-cr-unsure a {
+        color: var(--color-ink);
+        font-weight: 600;
+        text-decoration: underline;
+        text-decoration-color: var(--color-brand);
+        text-decoration-thickness: 2px;
+        text-underline-offset: 4px;
+    }
+
+    .s-cr-unsure a:hover {
+        text-decoration-color: var(--color-ink);
+    }
+
+    /* ── Coming into view ───────────────────────────────────────────────── */
+
+    /* Held back until the section is on screen: then the sizes rise onto
+       their line one after another, the mark is drawn, and the crane
+       drives in. */
+    .s-cr-body[data-arrival='wait'] .s-cr-pic,
+    .s-cr-body[data-arrival='wait'] .s-cr-ghost,
+    .s-cr-body[data-arrival='wait'] .s-cr-panel {
+        opacity: 0;
+        animation: none;
+    }
+
+    .s-cr-body[data-arrival='wait'] .s-cr-tab {
+        opacity: 0;
+        transform: translateY(14px);
+    }
+
+    .s-cr-body[data-arrival='wait'] .s-cr-mark {
+        opacity: 0;
+    }
+
+    .s-cr-body[data-arrival='wait'] :is(.s-cr-kinds, .s-cr-go, .s-cr-foot) {
+        opacity: 0;
+    }
+
+    .s-cr-body[data-arrival='in'] .s-cr-tab {
+        animation: s-cr-tab 0.7s var(--ease) calc(var(--at) * 55ms) both;
+    }
+
+    @keyframes s-cr-tab {
+        from {
+            opacity: 0;
+            transform: translateY(14px);
+        }
+    }
+
+    .s-cr-body[data-arrival='in'] .s-cr-mark {
+        transition:
+            inset-inline-start 0.65s var(--ease),
+            opacity 0.6s ease 0.35s;
+    }
+
+    .s-cr-body[data-arrival='in'] :is(.s-cr-kinds, .s-cr-go, .s-cr-foot) {
+        transition: opacity 0.8s ease 0.45s;
+    }
+
+    /* ── Narrower screens ───────────────────────────────────────────────── */
+
+    @media (max-width: 960px) {
+        .s-cr-board {
+            grid-template-columns: minmax(0, 1fr);
+            gap: 0.5rem;
+        }
+
+        .s-cr-stage {
+            width: min(100%, 36rem);
+            margin-inline: auto;
+        }
+    }
+
+    @media (max-width: 520px) {
+        .s-cr-facts > div {
+            grid-template-columns: 6.6rem minmax(0, 1fr);
+            gap: 0.75rem;
+        }
+
+        .s-cr-go {
+            margin-top: 1.4rem;
+        }
+    }
+
+    /* For a visitor who prefers no motion nothing slides or grows, and
+       the section does not move through the sizes unless they press the
+       button for it; the mark's fill is kept then, as it is the clock
+       the script goes by. */
+    @media (prefers-reduced-motion: reduce) {
+        .s-cr-pic,
+        .s-cr-panel[data-on='true'],
+        .s-cr-panel[data-on='true'] .s-cr-facts > div,
+        .s-cr-panel[data-on='true'] .s-cr-gauge i,
+        .s-cr-body[data-arrival='in'] .s-cr-tab {
+            animation: none;
+        }
+
+        .s-cr-ghost,
+        .s-cr-mark,
+        .s-cr-tab bdi {
+            transition: none;
+        }
+    }
+}

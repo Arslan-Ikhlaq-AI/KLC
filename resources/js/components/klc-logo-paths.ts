@@ -1,0 +1,81 @@
+/*
+ * The KLC logo as path data. Written by storage/app/brand/tools/logo.py:
+ * change the drawing there and run it again, not here.
+ */
+
+export const VIEW = {
+    logo: '262 146 1146 542',
+    emblem: '190 146 1294 682',
+    mark: '263 184 510 510',
+} as const;
+
+export const K =
+    'M356 428L444.5 428L405.6 548L1052 187.3L1052 199.1L742 380.4Q700 405 664 432.1L521 540L697 675L553 675L428 579L292 675L276 675Z';
+
+export const L = 'M740 428L835 428L774 616L975 616L1034 675L730 675L677 622Z';
+
+export const C =
+    'M1395 428L1142 428C1086.8 428 1027.5 472.8 1009.6 528L1007.4 535C982.3 612.3 1028.8 675 1111.6 675L1301 675L1361 616L1128.5 616C1092.9 616 1074.4 584.2 1087.1 545C1097.3 513.5 1128 488 1155.6 488L1327 488Z';
+
+export const WEDGE = 'M318 675L427.6 597.6L528.4 675Z';
+
+export const BOOM_SIDE =
+    'M405.6 548L514.6 408.3Q523.8 396.5 537.7 390.8L1052 178.6L1052 188.3Z';
+
+export const BOOM_TOP = 'M478 424L514 362L1052 161.4L1052 175L526.5 380Z';
+
+export const COLLARS =
+    'M714.5 283.5L722.7 279.7L756.3 352.3L748.4 356.7ZM886.5 219.4L893.8 216L915.7 263.4L908.7 267.3Z';
+
+export const ROPES = 'M1052.5 200V272M1077.5 200V272';
+
+export const BLOCK =
+    'M1041 270H1089Q1101 271 1101 285L1097 323Q1094 348 1079 348H1051Q1036 348 1033 323L1029 285Q1029 271 1041 270Z';
+
+export const STRIPES =
+    'M985 352l15.5 0l84 -84l-15.5 0zM1016 352l15.5 0l84 -84l-15.5 0zM1047 352l15.5 0l84 -84l-15.5 0zM1078 352l15.5 0l84 -84l-15.5 0z';
+
+export const HOOK =
+    'M1066 346V358Q1068 368 1080 373Q1091.5 379 1091.5 392A27.5 27.5 0 0 1 1036.5 392V386';
+
+export const HEAD = {
+    x: 1065,
+    y: 187,
+} as const;
+
+export const WHEELS = {
+    xs: [812, 905, 1165, 1255],
+    y: 692,
+    tyre: 36,
+    arch: 45,
+} as const;
+
+export const RAM = {
+    rod: 'M836 365L868 313',
+    barrel: 'M782 452L838 362',
+    pin: {
+        x: 868,
+        y: 311,
+        r: 8.5,
+    },
+} as const;
+
+export const CAB = {
+    body: 'M806 616L839 514L916 514L960 572L957 616Z',
+    glass: 'M848 526L910 526L941 568L835 568Z',
+    pillar: 'M886 526L873 568',
+    line: 'M822 592H958',
+} as const;
+
+export const SWOOSH =
+    'M200 668A655 197 -3.15 0 0 1470 598A670 175 -3.15 0 1 200 668Z';
+
+export const SWOOSH_LINE =
+    'M300 772A565 101.7 -3.6 0 0 1385 704A575 92 -3.6 0 1 300 772Z';
+
+export const MARK = {
+    k: 'M356 428L444.5 428L405.6 548L708 254L716 268L521 540L697 675L553 675L428 579L292 675L276 675Z',
+    side: 'M405.6 548L464 430Q470 420 481 410.6L708 217.5L708 254Z',
+    top: 'M447 432L456.5 399.5L696 204L702 211L466 411.5Z',
+    shift: 'translate(-347 53)',
+} as const;

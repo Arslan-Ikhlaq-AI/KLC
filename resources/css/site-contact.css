@@ -1,0 +1,1342 @@
+/*
+ * KLC public site: the contact page.
+ *
+ * Kept apart from site.css, which it follows in app.css. It uses that
+ * file's colours, type, easing, buttons, card and form styles; only what
+ * belongs to this page is here:
+ *
+ *   the top of the page  (.s-ch)
+ *   the rig of cards     (.s-ways, .s-rig, .s-way)
+ *   the quote block      (.s-brief, .s-gauge), a livelier .s-contact
+ */
+
+/* The picture eases back a little, about the sign on its wall. */
+@keyframes s-drift {
+    from {
+        transform: scale(1.045);
+    }
+}
+
+@keyframes s-rule-in {
+    from {
+        transform: scaleX(0);
+    }
+}
+
+@keyframes s-line-up {
+    from {
+        transform: translateY(115%);
+    }
+}
+
+@keyframes s-tick {
+    from {
+        opacity: 0;
+        transform: translateY(0.38em);
+    }
+}
+
+/* The rig comes down on its rope, runs a little past its mark and swings
+   out as it stops, the way a load is landed. */
+@keyframes s-rig-lower {
+    0% {
+        opacity: 0;
+        transform: translateY(-96px) rotate(-0.5deg);
+    }
+
+    14% {
+        opacity: 1;
+    }
+
+    60% {
+        transform: translateY(5px) rotate(0.24deg);
+    }
+
+    80% {
+        transform: translateY(-2px) rotate(-0.09deg);
+    }
+
+    100% {
+        opacity: 1;
+        transform: translateY(0) rotate(0deg);
+    }
+}
+
+/* Each card swings on its own slings once the beam has stopped. */
+@keyframes s-load-settle {
+    18% {
+        rotate: 0.85deg;
+    }
+
+    42% {
+        rotate: -0.52deg;
+    }
+
+    66% {
+        rotate: 0.26deg;
+    }
+
+    85% {
+        rotate: -0.1deg;
+    }
+}
+
+@keyframes s-pop {
+    40% {
+        transform: scale(1.22);
+    }
+}
+
+@keyframes s-sheen {
+    0% {
+        transform: translateX(-120%);
+    }
+
+    38%,
+    100% {
+        transform: translateX(120%);
+    }
+}
+
+/* One turn of the band on the gauge: 19.8px is how far along the gauge its
+   14px of slanted stripe comes round again. */
+@keyframes s-gauge-run {
+    to {
+        background-position:
+            19.8px 0,
+            0 0;
+    }
+}
+
+@keyframes s-glow {
+    from {
+        opacity: 0.65;
+        transform: translate3d(-4%, 3%, 0) scale(0.94);
+    }
+
+    to {
+        opacity: 1;
+        transform: translate3d(5%, -4%, 0) scale(1.06);
+    }
+}
+
+@layer components {
+    /* ── The top of the page ────────────────────────────────────────────── */
+
+    .klc-site {
+        /* How far the rig of cards hangs over the foot of the picture. */
+        --rig-lap: clamp(104px, 10.4vw, 150px);
+    }
+
+    /* Charcoal, a little warm low on the side the words are on. The picture
+       of the office, people at their desks under the KLC sign, is on the
+       far side and clears out of the charcoal, so the words are on a plain
+       ground and the picture is left bright. */
+    .s-ch {
+        /* On small screens the picture is an upright cut, --pic wide, at the
+           foot of the far corner. The part of it to show, from just over
+           the sign to the shoulders of the people under it, is 0.353 of
+           that width deep and ends 0.559 of the width above the picture's
+           own foot: those two figures set it in a band kept clear for it
+           under the words (.s-ch-band). They are printed by the script in
+           storage/app/contact-office that makes the picture. */
+        --pic: min(100vw, 460px);
+        --band: calc(0.353 * var(--pic));
+        /* The clear space over the heading, under the menu, and the clear
+           space between the words and the cards. */
+        --head: clamp(30px, 4.8vw, 72px);
+        --foot: 22px;
+
+        position: relative;
+        isolation: isolate;
+        overflow: hidden;
+        padding: calc(var(--header-h) + var(--head)) 0
+            calc(var(--rig-lap) + var(--foot));
+        background:
+            radial-gradient(
+                90% 120% at 0% 100%,
+                rgb(var(--rgb-brand) / 0.13),
+                rgb(var(--rgb-brand) / 0) 60%
+            ),
+            var(--color-coal);
+        color: #fff;
+    }
+
+    [dir='rtl'] .s-ch {
+        background:
+            radial-gradient(
+                90% 120% at 100% 100%,
+                rgb(var(--rgb-brand) / 0.13),
+                rgb(var(--rgb-brand) / 0) 60%
+            ),
+            var(--color-coal);
+    }
+
+    /* Shade under the menu, whose words are white and would be lost on the
+       white ceiling, and a little at the foot, where the yellow beam
+       crosses. The rest of the picture is clear. */
+    .s-ch::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background:
+            linear-gradient(
+                180deg,
+                rgb(var(--rgb-coal) / 0.7) 0,
+                rgb(var(--rgb-coal) / 0.4) 84px,
+                rgb(var(--rgb-coal) / 0) 176px
+            ),
+            linear-gradient(
+                0deg,
+                rgb(var(--rgb-coal) / 0.36) 0,
+                rgb(var(--rgb-coal) / 0) calc(var(--rig-lap) + 30px)
+            );
+        pointer-events: none;
+    }
+
+    /* The picture. It clears from the side the words are on. On small
+       screens it clears from above as well, just over the sign, so the
+       words have plain charcoal behind them, and the sign and the people
+       under it show in the band below the words. */
+    .s-ch-bg {
+        position: absolute;
+        inset-inline-end: 0;
+        bottom: calc(var(--rig-lap) + var(--foot) - 0.559 * var(--pic));
+        z-index: -1;
+        width: var(--pic);
+        mask-image: linear-gradient(90deg, transparent 0, #000 26%);
+    }
+
+    [dir='rtl'] .s-ch-bg {
+        mask-image: linear-gradient(270deg, transparent 0, #000 26%);
+    }
+
+    .s-ch-bg picture {
+        display: block;
+        mask-image: linear-gradient(180deg, transparent 12.5%, #000 18.4%);
+    }
+
+    .s-ch-bg img {
+        display: block;
+        width: 100%;
+        height: auto;
+    }
+
+    @media (min-width: 1024px) {
+        .s-ch {
+            /* The heading stands well clear of the menu, and the beam the
+               cards hang from is drawn up close under the words. */
+            --head: calc(clamp(30px, 4.8vw, 72px) + 10px);
+            --foot: clamp(14px, 2.6vw - 20px, 20px);
+
+            /* On the widest screens the picture is large: the section is
+               kept deep enough for the sign to stand under the menu. */
+            min-height: calc(var(--rig-lap) + 25.6vw - 10px);
+        }
+
+        /* On wide screens the room itself, set by the width of the page so
+           it sits the same at every size. It is 83.66vw wide against the
+           far edge, which puts a gap between two of the people on the
+           middle of the page, where the line the rig hangs on comes down:
+           the line crosses nobody's face. Its foot is 13.07vw below the
+           people's shoulders, which lands them 20px over the yellow beam.
+           Both figures are printed by the script that makes the picture.
+           The people nearest the words are left faint; the sign and the
+           desks under it are clear. */
+        .s-ch-bg {
+            bottom: calc(var(--rig-lap) + 20px - 13.07vw);
+            width: 83.66vw;
+            mask-image: linear-gradient(
+                90deg,
+                transparent 0,
+                rgb(0 0 0 / 0.17) 23%,
+                #000 44%
+            );
+        }
+
+        [dir='rtl'] .s-ch-bg {
+            mask-image: linear-gradient(
+                270deg,
+                transparent 0,
+                rgb(0 0 0 / 0.17) 23%,
+                #000 44%
+            );
+        }
+
+        .s-ch-bg picture {
+            mask-image: none;
+        }
+
+        /* It eases back about the column under the line, so that column
+           stays where it is. */
+        .s-ch-bg img {
+            transform-origin: 40.2% 62%;
+            animation: s-drift 26s ease-in-out infinite alternate;
+        }
+
+        [dir='rtl'] .s-ch-bg img {
+            transform-origin: 59.8% 62%;
+        }
+    }
+
+    /* The heading, set as the one on the home page is: two lines in the
+       lighter weight, the second in yellow, with a soft shadow to lift it
+       off the ground. */
+    .s-ch-title {
+        font-size: clamp(2.5rem, 4.5vw, 4.1rem);
+        font-weight: 600;
+        line-height: 1.06;
+        text-shadow:
+            0 1px 2px rgb(var(--rgb-coal) / 0.3),
+            0 4px 34px rgb(var(--rgb-coal) / 0.5);
+    }
+
+    [dir='rtl'] .s-ch-title {
+        font-size: clamp(2.2rem, 3.9vw, 3.5rem);
+        line-height: 1.3;
+    }
+
+    /* Each line of the heading rises out of its own slot. The slot is a
+       little deeper than the line, so the tails of the letters are not
+       cut off, and takes the extra back so the lines stay as close. */
+    .s-ch-line {
+        display: block;
+        overflow: clip;
+        margin-block: -0.06em -0.16em;
+        padding-block: 0.06em 0.16em;
+    }
+
+    .s-ch-line > span {
+        display: block;
+        animation: s-line-up 1.05s var(--ease) backwards;
+        animation-delay: calc(0.12s + var(--rise, 0) * 0.13s);
+    }
+
+    /* A short yellow rule under the heading, as on the home page. It is
+       drawn out from its start once the heading is up. */
+    .s-ch-rule {
+        display: block;
+        width: 3.25rem;
+        height: 3px;
+        margin-top: clamp(1rem, 1.5vw, 1.3rem);
+        border-radius: 3px;
+        background: var(--color-brand);
+        transform-origin: 0 50%;
+        animation: s-rule-in 0.9s var(--ease) 0.5s backwards;
+    }
+
+    [dir='rtl'] .s-ch-rule {
+        transform-origin: 100% 50%;
+    }
+
+    .s-ch-intro {
+        max-width: 46ch;
+        margin-top: clamp(0.8rem, 1.2vw, 1.05rem);
+        color: rgb(255 255 255 / 0.86);
+        font-size: clamp(0.98rem, 1.15vw, 1.08rem);
+        line-height: 1.62;
+        text-shadow: 0 1px 14px rgb(var(--rgb-coal) / 0.7);
+    }
+
+    /* The band under the words that the picture shows in, on small
+       screens. The room over it is for the picture to clear in. */
+    .s-ch-band {
+        display: block;
+        height: var(--band);
+        margin-top: 1.9rem;
+    }
+
+    /* On a tablet there is room for the picture beside the words: they
+       keep to their own side, and no band is kept under them. */
+    @media (min-width: 640px) and (max-width: 1023.98px) {
+        .s-ch .s-wrap {
+            min-height: var(--band);
+        }
+
+        .s-ch-title {
+            max-width: calc(100% - 0.72 * var(--pic));
+        }
+
+        /* Narrower than the heading, so the words stop short of the people. */
+        .s-ch-intro {
+            max-width: calc(100% - 0.82 * var(--pic));
+        }
+
+        .s-ch-band {
+            display: none;
+        }
+    }
+
+    @media (min-width: 1024px) {
+        /* The words keep to the plain side of the picture, clear of the
+           people in it. */
+        .s-ch-intro {
+            max-width: min(42ch, 36vw);
+            text-wrap: balance;
+        }
+
+        .s-ch-band {
+            display: none;
+        }
+    }
+
+    /* ── The rig: the ways to reach KLC ─────────────────────────────────── */
+
+    .s-ways {
+        position: relative;
+        z-index: 1;
+        margin-top: calc(-1 * var(--rig-lap));
+        padding-bottom: clamp(48px, 5.6vw, 84px);
+    }
+
+    .s-rig {
+        position: relative;
+    }
+
+    /* The beam and what it hangs from are drawn on wide screens only. */
+    .s-rig-top,
+    .s-rig-sling {
+        display: none;
+    }
+
+    .s-rig-loads {
+        display: grid;
+        gap: 14px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    @media (min-width: 600px) {
+        .s-rig-loads {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    .s-rig-loads li {
+        position: relative;
+        display: flex;
+        min-width: 0;
+        animation: s-rise 0.9s var(--ease) backwards;
+        animation-delay: calc(0.55s + var(--i, 0) * 0.1s);
+    }
+
+    /* A card: the icon, what it is, the number or address, a line about
+       it, and what pressing it does. It fills with charcoal from the
+       bottom when pointed at, as the cards elsewhere do. */
+    .s-way {
+        position: relative;
+        isolation: isolate;
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        min-width: 0;
+        overflow: hidden;
+        padding: 1.5rem 1.5rem 1.4rem;
+        border: 1px solid var(--color-line);
+        border-radius: 18px;
+        background: #fff;
+        box-shadow: 0 36px 60px -44px rgb(var(--rgb-coal) / 0.65);
+        color: var(--color-ink);
+        transition:
+            color 0.35s,
+            border-color 0.35s,
+            box-shadow 0.45s var(--ease),
+            transform 0.45s var(--ease);
+    }
+
+    .s-way::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background: var(--color-coal);
+        transform: scaleY(0);
+        transform-origin: bottom;
+        transition: transform 0.45s var(--ease);
+    }
+
+    .s-way:hover::before,
+    .s-way:focus-visible::before {
+        transform: scaleY(1);
+    }
+
+    .s-way:hover,
+    .s-way:focus-visible {
+        border-color: var(--color-coal);
+        box-shadow: 0 44px 64px -40px rgb(var(--rgb-coal) / 0.8);
+        color: #fff;
+    }
+
+    .s-way-icon {
+        display: grid;
+        place-items: center;
+        width: 52px;
+        height: 52px;
+        border-radius: 50%;
+        background: var(--color-brand-tint);
+        color: var(--color-brand-deep);
+        transition:
+            background-color 0.35s,
+            color 0.35s,
+            transform 0.45s var(--ease);
+    }
+
+    .s-way-icon svg {
+        width: 22px;
+        height: 22px;
+    }
+
+    .s-way:hover .s-way-icon,
+    .s-way:focus-visible .s-way-icon {
+        background: var(--color-brand);
+        color: var(--color-ink);
+        transform: scale(1.06);
+    }
+
+    .s-way-go {
+        position: absolute;
+        inset-inline-end: 1.2rem;
+        top: 1.2rem;
+        display: grid;
+        place-items: center;
+        width: 36px;
+        height: 36px;
+        border: 1px solid var(--color-line);
+        border-radius: 50%;
+        color: var(--color-ink);
+        transition:
+            background-color 0.35s,
+            border-color 0.35s,
+            transform 0.35s;
+    }
+
+    .s-way-go svg {
+        width: 14px;
+        height: 14px;
+    }
+
+    .s-way:hover .s-way-go,
+    .s-way:focus-visible .s-way-go {
+        border-color: var(--color-brand);
+        background: var(--color-brand);
+        transform: rotate(45deg);
+    }
+
+    [dir='rtl'] .s-way:hover .s-way-go,
+    [dir='rtl'] .s-way:focus-visible .s-way-go {
+        transform: rotate(-45deg);
+    }
+
+    .s-way-label {
+        margin-top: 1.25rem;
+        color: var(--color-brand-deep);
+        font-size: 0.7rem;
+        font-weight: 600;
+        letter-spacing: 0.16em;
+        line-height: 1.3;
+        text-transform: uppercase;
+        transition: color 0.35s;
+    }
+
+    [dir='rtl'] .s-way-label {
+        font-size: 0.86rem;
+        letter-spacing: 0;
+    }
+
+    .s-way-value {
+        display: block;
+        margin-top: 0.35rem;
+        font-family: var(--font-display);
+        font-size: clamp(1.28rem, 1.75vw, 1.52rem);
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        line-height: 1.2;
+        overflow-wrap: anywhere;
+    }
+
+    /* The Arabic face sets Latin figures and addresses wider. */
+    [dir='rtl'] .s-way-value {
+        font-size: clamp(1.1rem, 1.45vw, 1.28rem);
+        letter-spacing: 0;
+        line-height: 1.45;
+    }
+
+    /* An email address is one long word, so it is set a little smaller
+       to stay in one piece on the narrowest cards. */
+    .s-way.is-mail .s-way-value {
+        font-size: clamp(1.02rem, 1.5vw, 1.4rem);
+    }
+
+    /* An address runs to two or three lines, so it is set smaller. */
+    .s-way.is-long .s-way-value {
+        font-size: 1.06rem;
+        letter-spacing: -0.01em;
+        line-height: 1.35;
+    }
+
+    .s-way-note {
+        margin-top: 0.6rem;
+        color: var(--color-dim);
+        font-size: 0.9rem;
+        line-height: 1.5;
+        transition: color 0.35s;
+    }
+
+    .s-way-foot {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-top: auto;
+        padding-top: 1.2rem;
+        color: var(--color-brand-deep);
+        font-size: 0.92rem;
+        font-weight: 600;
+        transition: color 0.35s;
+    }
+
+    .s-way-foot svg {
+        width: 16px;
+        height: 16px;
+        transition: transform 0.3s var(--ease);
+    }
+
+    .s-way:hover .s-way-label,
+    .s-way:focus-visible .s-way-label {
+        color: var(--color-brand-soft);
+    }
+
+    .s-way:hover .s-way-note,
+    .s-way:focus-visible .s-way-note {
+        color: rgb(255 255 255 / 0.72);
+    }
+
+    .s-way:hover .s-way-foot,
+    .s-way:focus-visible .s-way-foot {
+        color: var(--color-brand);
+    }
+
+    .s-way:hover .s-way-foot svg {
+        transform: translateX(4px);
+    }
+
+    [dir='rtl'] .s-way:hover .s-way-foot svg {
+        transform: translateX(-4px) scaleX(-1);
+    }
+
+    @media (min-width: 1024px) {
+        .s-rig {
+            /* The depth of the beam, and the slings from it to a card. */
+            --beam: 16px;
+            --sling: 36px;
+            /* The master link over the beam, and how far out its two legs
+               land. The length of a leg and its lean follow from those
+               two: the slope between them, and the angle it makes with
+               the rope. Change them together. */
+            --link-up: 70px;
+            --leg-out: 56px;
+            --leg: 89.6px;
+            --lean: 38.66deg;
+
+            padding-top: calc(var(--beam) + var(--sling));
+            /* It swings about the boom head, far above the screen. */
+            transform-origin: 50% -1100px;
+            animation: s-rig-lower 1.9s cubic-bezier(0.3, 0.7, 0.2, 1) 0.35s
+                backwards;
+        }
+
+        .s-rig-loads {
+            grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .s-rig-loads li {
+            transform-origin: 50% calc(-1 * var(--sling));
+            animation: s-load-settle 2.6s cubic-bezier(0.3, 0, 0.3, 1) backwards;
+            animation-delay: calc(1.3s + var(--i, 0) * 0.09s);
+        }
+
+        .s-rig-top {
+            position: absolute;
+            inset: 0 0 auto;
+            z-index: 2;
+            display: block;
+            height: var(--beam);
+        }
+
+        /* Wire rope, as on the hook at the side of the page: the lay of
+           its strands with light across its round. */
+        .s-rig-rope,
+        .s-rig-leg,
+        .s-rig-sling {
+            background-image:
+                linear-gradient(
+                    90deg,
+                    rgb(0 0 0 / 0.5),
+                    rgb(0 0 0 / 0) 34%,
+                    rgb(255 255 255 / 0.4) 50%,
+                    rgb(0 0 0 / 0) 66%,
+                    rgb(0 0 0 / 0.55)
+                ),
+                repeating-linear-gradient(
+                    -60deg,
+                    #c3c8cf 0 1.5px,
+                    #6e7580 1.5px 3px
+                );
+            background-size:
+                100% 100%,
+                100% 6px;
+        }
+
+        /* The line from the crane. It fades out upwards, into the picture. */
+        .s-rig-rope {
+            position: absolute;
+            bottom: calc(100% + var(--link-up) + 7px);
+            left: 50%;
+            width: 3.5px;
+            height: 76px;
+            translate: -50% 0;
+            mask-image: linear-gradient(0deg, #000 30%, transparent);
+        }
+
+        /* The master link: a steel ring the two legs are gathered on. */
+        .s-rig-link {
+            position: absolute;
+            bottom: calc(100% + var(--link-up) - 10px);
+            left: 50%;
+            width: 20px;
+            height: 20px;
+            border: 4px solid #b4bac2;
+            border-radius: 50%;
+            box-shadow:
+                inset 0 0 0 0.6px rgb(0 0 0 / 0.5),
+                inset 0 1.5px 0 rgb(255 255 255 / 0.5),
+                0 0 0 0.6px rgb(0 0 0 / 0.45),
+                0 3px 6px rgb(0 0 0 / 0.45);
+            translate: -50% 0;
+        }
+
+        /* The two legs of the bridle, from the link out to the beam,
+           each turned about the link. */
+        .s-rig-leg {
+            position: absolute;
+            top: calc(-1 * var(--link-up));
+            left: 50%;
+            width: 3px;
+            height: calc(var(--leg) + 3px);
+            rotate: var(--lean);
+            transform-origin: 50% 0;
+            translate: -50% 0;
+        }
+
+        .s-rig-leg + .s-rig-leg {
+            rotate: calc(-1 * var(--lean));
+        }
+
+        /* The spreader beam: glossy yellow, hazard bars at each end, the
+           name stencilled in the middle and a lug for each leg. */
+        .s-rig-beam {
+            position: absolute;
+            inset: 0 -12px;
+            border-radius: 4px;
+            background:
+                linear-gradient(var(--color-coal), var(--color-coal))
+                    calc(50% - var(--leg-out)) 0 / 14px 5px no-repeat,
+                linear-gradient(var(--color-coal), var(--color-coal))
+                    calc(50% + var(--leg-out)) 0 / 14px 5px no-repeat,
+                linear-gradient(
+                    180deg,
+                    #ffe487 0,
+                    var(--color-brand) 34%,
+                    var(--color-brand) 62%,
+                    #d39c00 100%
+                );
+            box-shadow:
+                inset 0 1px 0 rgb(255 255 255 / 0.65),
+                inset 0 -1.5px 0 rgb(0 0 0 / 0.2),
+                0 0 0 0.6px rgb(0 0 0 / 0.35),
+                0 16px 22px -10px rgb(0 0 0 / 0.6);
+        }
+
+        .s-rig-beam::before,
+        .s-rig-beam::after {
+            content: '';
+            position: absolute;
+            inset-block: 0;
+            left: 0;
+            width: 52px;
+            border-radius: 4px 0 0 4px;
+            background: repeating-linear-gradient(
+                -45deg,
+                var(--color-coal) 0 6px,
+                transparent 6px 12px
+            );
+        }
+
+        .s-rig-beam::after {
+            right: 0;
+            left: auto;
+            border-radius: 0 4px 4px 0;
+        }
+
+        .s-rig-beam b {
+            position: absolute;
+            inset: 0;
+            display: grid;
+            place-items: center;
+            color: rgb(var(--rgb-coal) / 0.86);
+            font-family: var(--font-display);
+            font-size: 0.6rem;
+            font-weight: 800;
+            letter-spacing: 0.34em;
+            line-height: 1;
+            text-indent: 0.34em;
+        }
+
+        /* A sling from the beam down to a card. Its top is behind the
+           beam, so it can be taken up with the card without showing. */
+        .s-rig-sling {
+            position: absolute;
+            top: calc(-1 * (var(--sling) + var(--beam) / 2));
+            left: 20%;
+            z-index: 1;
+            display: block;
+            width: 2.5px;
+            height: calc(var(--sling) + var(--beam) / 2);
+            translate: -50% 0;
+            transition: transform 0.45s var(--ease);
+        }
+
+        .s-rig-sling + .s-rig-sling {
+            left: 80%;
+        }
+
+        /* The eye on the card that the sling is made fast to. */
+        .s-rig-sling::after {
+            content: '';
+            position: absolute;
+            bottom: -7px;
+            left: 50%;
+            width: 14px;
+            height: 14px;
+            border: 3.5px solid #aab0b9;
+            border-radius: 50%;
+            background: var(--color-coal);
+            box-shadow:
+                0 0 0 0.6px rgb(0 0 0 / 0.5),
+                0 2px 4px rgb(0 0 0 / 0.35);
+            translate: -50% 0;
+        }
+
+        /* Pointed at, a card is taken up a little on its slings. */
+        .s-rig-loads li:hover .s-way,
+        .s-rig-loads li:focus-within .s-way,
+        .s-rig-loads li:hover .s-rig-sling,
+        .s-rig-loads li:focus-within .s-rig-sling {
+            transform: translateY(-6px);
+        }
+    }
+
+    /* ── The quote block ────────────────────────────────────────────────── */
+
+    /* The section follows the cards closely, so it takes less room above
+       and below than a section of the home page. */
+    .s-brief-band {
+        padding-block: clamp(56px, 6.4vw, 100px) clamp(72px, 9vw, 140px);
+    }
+
+    /* The page has its heading at the top, so this one is set a size
+       smaller than it is on the fleet pages. */
+    .s-brief .s-contact-copy .s-h2 {
+        font-size: clamp(2rem, 3.5vw, 3.2rem);
+    }
+
+    /* The glow in the corner of the dark panel drifts slowly. */
+    .s-brief .s-contact-copy::before {
+        animation: s-glow 9s ease-in-out infinite alternate;
+    }
+
+    /* The brief so far: a pane of glass at the foot of the dark panel, with
+       a gauge that fills as the form is filled and a line for each detail.
+       It is shown beside the form, so only where the two sit side by side. */
+    .s-brief-list {
+        display: none;
+    }
+
+    @media (min-width: 1024px) {
+        .s-brief .s-contact-copy .s-lead {
+            margin-bottom: 2.2rem;
+        }
+
+        .s-brief-list {
+            display: block;
+            margin-top: auto;
+            padding: 1.3rem 1.4rem 0.8rem;
+            border-radius: 18px;
+            background: linear-gradient(
+                180deg,
+                rgb(255 255 255 / 0.1),
+                rgb(255 255 255 / 0.04)
+            );
+            box-shadow:
+                inset 0 1px 0 rgb(255 255 255 / 0.16),
+                inset 0 0 0 1px rgb(var(--rgb-brand) / 0),
+                0 26px 44px -30px rgb(0 0 0 / 0.65);
+            backdrop-filter: blur(10px);
+            transition: box-shadow 0.6s;
+        }
+
+        /* Complete, the pane takes a yellow edge. */
+        .s-brief.is-ready .s-brief-list {
+            box-shadow:
+                inset 0 1px 0 rgb(255 255 255 / 0.16),
+                inset 0 0 0 1px rgb(var(--rgb-brand) / 0.6),
+                0 26px 44px -30px rgb(0 0 0 / 0.65);
+        }
+    }
+
+    .s-brief-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        color: var(--color-brand-soft);
+        font-size: 0.72rem;
+        font-weight: 600;
+        letter-spacing: 0.16em;
+        line-height: 1.3;
+        text-transform: uppercase;
+    }
+
+    [dir='rtl'] .s-brief-head {
+        font-size: 0.88rem;
+        letter-spacing: 0;
+    }
+
+    /* How many of the five are done, in large figures. */
+    .s-brief-head bdi {
+        color: #fff;
+        font-size: 1.6rem;
+        letter-spacing: -0.02em;
+        line-height: 1;
+        transition: color 0.4s;
+    }
+
+    .s-brief-head bdi span {
+        display: inline-block;
+        animation: s-tick 0.4s var(--ease) backwards;
+    }
+
+    .s-brief-head bdi i {
+        margin-inline-start: 0.1em;
+        color: rgb(255 255 255 / 0.46);
+        font-size: 0.6em;
+        font-style: normal;
+    }
+
+    .s-brief.is-ready .s-brief-head bdi {
+        color: var(--color-brand);
+    }
+
+    /* The gauge: a sunk track in five cells, one for each detail. Its fill
+       is glossy yellow with a band of stripe moving along it, and is
+       uncovered a cell at a time: --p, set on the block, is the share of
+       the brief that is done. */
+    .s-gauge {
+        position: relative;
+        display: block;
+        height: 12px;
+        margin-top: 0.9rem;
+        overflow: hidden;
+        border-radius: 99px;
+        background: rgb(0 0 0 / 0.36);
+        box-shadow:
+            inset 0 1px 2px rgb(0 0 0 / 0.6),
+            0 1px 0 rgb(255 255 255 / 0.1);
+    }
+
+    .s-gauge-fill {
+        position: absolute;
+        inset: 0;
+        background:
+            repeating-linear-gradient(
+                    -45deg,
+                    rgb(255 255 255 / 0.34) 0 7px,
+                    rgb(255 255 255 / 0) 7px 14px
+                )
+                0 0 / 19.8px 100%,
+            linear-gradient(
+                180deg,
+                #ffe27a 0,
+                var(--color-brand) 46%,
+                #d9a300 100%
+            );
+        clip-path: inset(0 calc((1 - var(--p, 0)) * 100%) 0 0 round 99px);
+        transition: clip-path 0.8s var(--ease);
+        animation: s-gauge-run 1.2s linear infinite;
+    }
+
+    [dir='rtl'] .s-gauge-fill {
+        clip-path: inset(0 0 0 calc((1 - var(--p, 0)) * 100%) round 99px);
+        animation-direction: reverse;
+    }
+
+    /* Light on the leading end of the fill. It travels with it. */
+    .s-gauge-tip {
+        position: absolute;
+        inset-block: 0;
+        inset-inline-start: calc(var(--p, 0) * 100%);
+        width: 36px;
+        margin-inline-start: -36px;
+        border-start-end-radius: 99px;
+        border-end-end-radius: 99px;
+        background: linear-gradient(
+            90deg,
+            rgb(255 255 255 / 0),
+            rgb(255 255 255 / 0.85)
+        );
+        transition: inset-inline-start 0.8s var(--ease);
+    }
+
+    [dir='rtl'] .s-gauge-tip {
+        background: linear-gradient(
+            270deg,
+            rgb(255 255 255 / 0),
+            rgb(255 255 255 / 0.85)
+        );
+    }
+
+    /* The lines between the five cells. */
+    .s-gauge::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: repeating-linear-gradient(
+                90deg,
+                rgb(var(--rgb-coal) / 0) 0 calc(20% - 2px),
+                rgb(var(--rgb-coal) / 0.9) calc(20% - 2px) 20%
+            )
+            0 0 / calc(100% + 2px) 100% no-repeat;
+    }
+
+    .s-brief-list ul {
+        margin: 0.75rem 0 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    /* A line of the brief: its number, what it is, a dotted leader and
+       what was entered. Pressing it goes to its field in the form. */
+    .s-brief-list button {
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
+        width: calc(100% + 1.3rem);
+        margin-inline: -0.65rem;
+        padding: 0.5rem 0.65rem;
+        border: 0;
+        border-radius: 12px;
+        background: none;
+        color: inherit;
+        font: inherit;
+        text-align: start;
+        cursor: pointer;
+        transition: background-color 0.3s;
+    }
+
+    .s-brief-list button:hover {
+        background: rgb(255 255 255 / 0.05);
+    }
+
+    /* The line for the field that is being typed in. */
+    .s-brief-list .is-now button {
+        background: rgb(255 255 255 / 0.1);
+    }
+
+    /* The number of the line, in a ring. Done, the ring fills with yellow
+       and a tick is drawn in place of the number. */
+    .s-brief-tick {
+        position: relative;
+        display: grid;
+        flex: none;
+        place-items: center;
+        width: 28px;
+        height: 28px;
+        border: 1.5px solid rgb(255 255 255 / 0.28);
+        border-radius: 50%;
+        transition:
+            background-color 0.35s,
+            border-color 0.35s;
+    }
+
+    .s-brief-tick b {
+        color: rgb(255 255 255 / 0.72);
+        font-family: var(--font-display);
+        font-size: 0.8rem;
+        font-weight: 700;
+        line-height: 1;
+        transition:
+            color 0.3s,
+            opacity 0.25s,
+            transform 0.25s;
+    }
+
+    .s-brief-tick svg {
+        position: absolute;
+        inset: 0;
+        width: 14px;
+        height: 14px;
+        margin: auto;
+        fill: none;
+        stroke: var(--color-ink);
+        stroke-dasharray: 1;
+        stroke-dashoffset: 1;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        stroke-width: 3.2;
+        transition: stroke-dashoffset 0.25s;
+    }
+
+    .s-brief-list button:hover .s-brief-tick,
+    .s-brief-list .is-now .s-brief-tick {
+        border-color: var(--color-brand);
+    }
+
+    .s-brief-list .is-now .s-brief-tick b {
+        color: var(--color-brand);
+    }
+
+    .s-brief-list .is-on .s-brief-tick {
+        border-color: var(--color-brand);
+        background: var(--color-brand);
+        animation: s-pop 0.5s var(--ease);
+    }
+
+    .s-brief-list .is-on .s-brief-tick b {
+        opacity: 0;
+        transform: scale(0.4);
+    }
+
+    .s-brief-list .is-on .s-brief-tick svg {
+        stroke-dashoffset: 0;
+        transition: stroke-dashoffset 0.4s 0.12s var(--ease);
+    }
+
+    .s-brief-name {
+        flex: none;
+        color: rgb(255 255 255 / 0.72);
+        font-size: 0.92rem;
+        transition: color 0.3s;
+    }
+
+    .s-brief-list button:hover .s-brief-name,
+    .s-brief-list .is-now .s-brief-name {
+        color: #fff;
+    }
+
+    .s-brief-dots {
+        flex: 1;
+        min-width: 1.2rem;
+        height: 0;
+        border-bottom: 2px dotted rgb(255 255 255 / 0.22);
+        translate: 0 0.28em;
+    }
+
+    .s-brief-value {
+        flex: 0 1 auto;
+        min-width: 0;
+        overflow: hidden;
+        color: rgb(255 255 255 / 0.5);
+        font-family: var(--font-display);
+        font-size: 1.02rem;
+        font-weight: 700;
+        line-height: 1.3;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        transition: color 0.3s;
+    }
+
+    .s-brief-value:empty {
+        display: none;
+    }
+
+    .s-brief-list .is-on .s-brief-value {
+        color: #fff;
+    }
+
+    /* The field being filled in: its label takes the yellow tick that
+       leads the small labels elsewhere on the site. */
+    .s-brief .s-field-label {
+        transition: color 0.25s;
+    }
+
+    .s-brief .s-field-label::before {
+        content: '';
+        flex: none;
+        align-self: center;
+        width: 0;
+        height: 9px;
+        margin-inline-end: -0.4rem;
+        background: var(--color-brand);
+        clip-path: polygon(30% 0, 100% 0, 70% 100%, 0 100%);
+        transition:
+            width 0.3s var(--ease),
+            margin 0.3s var(--ease);
+    }
+
+    [dir='rtl'] .s-brief .s-field-label::before {
+        transform: scaleX(-1);
+    }
+
+    .s-brief .s-field:focus-within .s-field-label {
+        color: var(--color-brand-deep);
+    }
+
+    .s-brief .s-field:focus-within .s-field-label::before {
+        width: 11px;
+        margin-inline-end: 0;
+    }
+
+    /* Light runs across the send button when it is pointed at, and every
+       few seconds once the brief is complete. */
+    .s-brief .s-form-box .s-btn-primary {
+        position: relative;
+        overflow: hidden;
+    }
+
+    .s-brief .s-form-box .s-btn-primary::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+            105deg,
+            rgb(255 255 255 / 0) 36%,
+            rgb(255 255 255 / 0.6) 50%,
+            rgb(255 255 255 / 0) 64%
+        );
+        transform: translateX(-120%);
+        pointer-events: none;
+    }
+
+    .s-brief .s-form-box .s-btn-primary:hover::after {
+        animation: s-sheen 2.4s var(--ease);
+    }
+
+    .s-brief.is-ready .s-form-box .s-btn-primary::after {
+        animation: s-sheen 3.4s var(--ease) infinite;
+    }
+
+    /* The block is held back until it is on screen, then it rises and its
+       parts follow in turn: --f is each part's place in the order. */
+    .s-brief.is-wait {
+        opacity: 0;
+    }
+
+    .s-brief.is-in {
+        animation: s-rise 0.9s var(--ease) backwards;
+    }
+
+    .s-brief.is-in .s-contact-copy :is(.s-eyebrow, .s-h2, .s-lead),
+    .s-brief.is-in .s-brief-list,
+    .s-brief.is-in .s-form-box :is(h3, .s-field, button[type='submit']) {
+        animation: s-rise 0.8s var(--ease) backwards;
+        animation-delay: calc(0.22s + var(--f, 0) * 0.075s);
+    }
+
+    .s-brief .s-contact-copy .s-h2,
+    .s-brief .s-form-box h3 {
+        --f: 1;
+    }
+
+    .s-brief .s-contact-copy .s-lead,
+    .s-brief .s-field:nth-child(1) {
+        --f: 2;
+    }
+
+    .s-brief .s-field:nth-child(2) {
+        --f: 3;
+    }
+
+    .s-brief .s-brief-list,
+    .s-brief .s-field:nth-child(3) {
+        --f: 4;
+    }
+
+    .s-brief .s-field:nth-child(4) {
+        --f: 5;
+    }
+
+    .s-brief .s-field:nth-child(5) {
+        --f: 6;
+    }
+
+    .s-brief .s-field:nth-child(6) {
+        --f: 7;
+    }
+
+    .s-brief .s-form-box button[type='submit'] {
+        --f: 8;
+    }
+
+    /* The lines of the brief follow the list they are in. */
+    .s-brief.is-in .s-brief-list li {
+        animation: s-fade 0.7s ease backwards;
+        animation-delay: calc(0.75s + var(--row, 0) * 0.08s);
+    }
+
+    .s-brief-list li:nth-child(2) {
+        --row: 1;
+    }
+
+    .s-brief-list li:nth-child(3) {
+        --row: 2;
+    }
+
+    .s-brief-list li:nth-child(4) {
+        --row: 3;
+    }
+
+    .s-brief-list li:nth-child(5) {
+        --row: 4;
+    }
+
+    /* ── Reduced motion ─────────────────────────────────────────────────── */
+
+    @media (prefers-reduced-motion: reduce) {
+        .s-ch-bg img,
+        .s-ch-line > span,
+        .s-ch-rule,
+        .s-rig,
+        .s-rig-loads li,
+        .s-brief .s-contact-copy::before,
+        .s-brief-head bdi span,
+        .s-gauge-fill,
+        .s-brief-list .is-on .s-brief-tick,
+        .s-brief .s-form-box .s-btn-primary:hover::after,
+        .s-brief.is-ready .s-form-box .s-btn-primary::after {
+            animation: none;
+        }
+
+        .s-way,
+        .s-way::before,
+        .s-way-icon,
+        .s-way-go,
+        .s-rig-sling,
+        .s-gauge-fill,
+        .s-gauge-tip,
+        .s-brief-tick b,
+        .s-brief-tick svg,
+        .s-brief-list .is-on .s-brief-tick svg,
+        .s-brief .s-field-label::before {
+            transition: none;
+        }
+
+        .s-rig-loads li:hover .s-way,
+        .s-rig-loads li:focus-within .s-way,
+        .s-rig-loads li:hover .s-rig-sling,
+        .s-rig-loads li:focus-within .s-rig-sling {
+            transform: none;
+        }
+    }
+}

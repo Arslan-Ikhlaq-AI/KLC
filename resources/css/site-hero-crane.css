@@ -1,0 +1,650 @@
+/*
+ * KLC public site: the scroll-driven top of the home page (hero-crane.tsx).
+ *
+ * Kept apart from site.css, which it follows in app.css. It uses that
+ * file's colours, type, easing and buttons; only what belongs to this
+ * section is here:
+ *
+ *   the pinned stage and its backdrop    (.s-hx, .s-hx-pin, .s-hx-back)
+ *   the cranes                           (.s-hx-stage, .s-hx-box, .s-hx-layer)
+ *   the words for each crane             (.s-hx-copies, .s-hx-copy)
+ *   the four names along the foot        (.s-hx-rail, .s-hx-cue)
+ *   the header over a light stage        (.s-header.is-bare)
+ *
+ * The script sets --e (how far a crane has come on, 0 to 1) and --l (how
+ * far it has left) on each .s-hx-layer, --f on each rail bar, and --p
+ * (the whole scroll, 0 to 1) on .s-hx-pin.
+ */
+
+@keyframes s-hx-arrive {
+    from {
+        opacity: 0;
+        transform: translate3d(calc(9% * var(--hx-dir)), 0, 0) scale(0.955);
+    }
+}
+
+@keyframes s-hx-line {
+    from {
+        transform: translateY(108%);
+    }
+}
+
+@keyframes s-hx-up {
+    from {
+        opacity: 0;
+        transform: translateY(16px);
+    }
+}
+
+@keyframes s-hx-cue {
+    0% {
+        transform: scaleY(0);
+        transform-origin: top;
+    }
+
+    45% {
+        transform: scaleY(1);
+        transform-origin: top;
+    }
+
+    55% {
+        transform: scaleY(1);
+        transform-origin: bottom;
+    }
+
+    100% {
+        transform: scaleY(0);
+        transform-origin: bottom;
+    }
+}
+
+@layer components {
+    .s-hx {
+        --hx-dir: 1;
+        /* The room kept for the names along the foot. */
+        --hx-foot: 92px;
+        /* How wide the words run before the cranes begin. */
+        --hx-text: clamp(340px, 34vw, 510px);
+
+        position: relative;
+        background: var(--color-paper);
+    }
+
+    [dir='rtl'] .s-hx {
+        --hx-dir: -1;
+    }
+
+    .s-hx-pin {
+        position: relative;
+        isolation: isolate;
+        display: flex;
+        flex-direction: column;
+        min-height: 100svh;
+        overflow: clip;
+    }
+
+    /* Pinned while the page scrolls through the four cranes. */
+    @media (prefers-reduced-motion: no-preference) and (min-height: 540px) {
+        .s-hx-track {
+            height: 520svh;
+        }
+
+        .s-hx-pin {
+            position: sticky;
+            top: 0;
+            height: 100svh;
+            min-height: 0;
+        }
+    }
+
+    /* A pale sky that clears to white where the cranes stand. */
+    .s-hx-back {
+        position: absolute;
+        inset: 0;
+        z-index: -2;
+        background:
+            radial-gradient(
+                90% 70% at 82% 0%,
+                rgb(226 232 240 / 0.85) 0%,
+                rgb(226 232 240 / 0) 62%
+            ),
+            linear-gradient(180deg, var(--color-mist) 0%, #fff 64%);
+    }
+
+    /* ── The cranes ─────────────────────────────────────────────────────── */
+
+    .s-hx-stage {
+        position: absolute;
+        /* The sheet has empty ground under the wheels, so it may run down
+           beside the names along the foot. */
+        inset-block: calc(var(--header-h) + 6px) 26px;
+        inset-inline: calc(var(--side) + var(--hx-text) - 56px)
+            calc(var(--gutter) * 0.5);
+        z-index: -1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        pointer-events: none;
+    }
+
+    /* Beside the hook that hangs in the page's margin, not under it. */
+    @media (min-width: 1100px) {
+        .s-hx-stage {
+            inset-inline-end: calc(
+                (var(--side) + clamp(50px, calc(var(--side) - 8px), 108px)) /
+                    2 + 14px
+            );
+        }
+    }
+
+    /* Every crane is drawn on the same 16:10 sheet with its wheels on the
+       same line, so they change places without a jump. */
+    .s-hx-box {
+        position: relative;
+        width: min(100%, calc((100svh - var(--header-h) - 44px) * 1.6));
+        aspect-ratio: 16 / 10;
+    }
+
+    .s-hx-disc {
+        position: absolute;
+        inset-block-start: 6%;
+        inset-inline-start: 22%;
+        width: 60%;
+        aspect-ratio: 1;
+        border-radius: 50%;
+        background: radial-gradient(
+            circle at 50% 42%,
+            var(--color-brand-tint) 0%,
+            rgb(255 245 209 / 0.55) 46%,
+            rgb(255 245 209 / 0) 70%
+        );
+        transform: translate3d(
+                calc(var(--p, 0) * -6% * var(--hx-dir)),
+                calc(var(--p, 0) * 4%),
+                0
+            )
+            scale(calc(1 + var(--p, 0) * 0.08));
+    }
+
+    /* The ground: a hairline that fades out at both ends. */
+    .s-hx-floor {
+        position: absolute;
+        inset-inline: 5% -3%;
+        top: 87.5%;
+        height: 1px;
+        background: linear-gradient(
+            90deg,
+            rgb(17 24 39 / 0) 0%,
+            rgb(17 24 39 / 0.14) 22%,
+            rgb(17 24 39 / 0.14) 78%,
+            rgb(17 24 39 / 0) 100%
+        );
+    }
+
+    .s-hx-layer {
+        --e: 0;
+        --l: 0;
+
+        position: absolute;
+        inset: 0;
+        visibility: hidden;
+        opacity: calc(var(--e) * (1 - var(--l)));
+        transform: translate3d(
+                calc(((1 - var(--e)) * 24% - var(--l) * 7%) * var(--hx-dir)),
+                0,
+                0
+            )
+            scale(calc(0.9 + var(--e) * 0.1 - var(--l) * 0.07));
+        transform-origin: 50% 87.5%;
+        will-change: transform, opacity;
+    }
+
+    .s-hx-layer.is-first {
+        --e: 1;
+
+        visibility: visible;
+    }
+
+    .s-hx-layer img,
+    .s-hx-layer canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+    }
+
+    /* The label under the crane on show. */
+    .s-hx-tags {
+        position: absolute;
+        inset-inline-end: 3%;
+        top: calc(87.5% + 14px);
+        display: grid;
+        margin: 0;
+        color: var(--color-dim);
+        font-size: 0.74rem;
+        font-weight: 500;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+    }
+
+    [dir='rtl'] .s-hx-tags {
+        letter-spacing: 0;
+    }
+
+    .s-hx-tags span {
+        display: inline-flex;
+        grid-area: 1 / 1;
+        gap: 0.6rem;
+        align-items: center;
+        justify-self: end;
+        opacity: 0;
+        transform: translateY(6px);
+        transition:
+            opacity 0.35s,
+            transform 0.5s var(--ease);
+    }
+
+    .s-hx-tags span::before {
+        content: '';
+        width: 7px;
+        height: 7px;
+        background: var(--color-brand);
+    }
+
+    .s-hx-tags span.is-on {
+        opacity: 1;
+        transform: none;
+        transition-delay: 0.25s;
+    }
+
+    /* ── The words ──────────────────────────────────────────────────────── */
+
+    .s-hx-inner {
+        display: flex;
+        flex: 1;
+        align-items: center;
+        width: 100%;
+        padding-block: calc(var(--header-h) + 1rem) var(--hx-foot);
+    }
+
+    .s-hx-copies {
+        display: grid;
+        width: var(--hx-text);
+        max-width: 100%;
+    }
+
+    .s-hx-copy {
+        grid-area: 1 / 1;
+        align-self: center;
+        visibility: hidden;
+        transition: visibility 0s 0.5s;
+    }
+
+    .s-hx-copy.is-on {
+        visibility: visible;
+        transition-delay: 0s;
+    }
+
+    .s-hx-title {
+        margin-top: 1.1rem;
+        font-size: clamp(2.15rem, 3.55vw, 3.5rem);
+    }
+
+    /* Each line of a heading rises from behind its own edge. */
+    .s-hx-line {
+        display: block;
+        margin-block: -0.08em -0.14em;
+        padding-block: 0.08em 0.14em;
+        overflow: hidden;
+    }
+
+    .s-hx-line > span {
+        display: block;
+        transform: translateY(108%);
+        transition: transform 0.55s var(--ease);
+    }
+
+    .s-hx-copy.is-on .s-hx-line > span {
+        transform: none;
+        transition-duration: 0.85s;
+        transition-delay: calc(0.14s + var(--i, 0) * 0.09s);
+    }
+
+    .s-hx-copy.is-past .s-hx-line > span {
+        transform: translateY(-108%);
+    }
+
+    .s-hx-fade {
+        opacity: 0;
+        transform: translateY(16px);
+        transition:
+            opacity 0.4s,
+            transform 0.55s var(--ease);
+    }
+
+    .s-hx-copy.is-on .s-hx-fade {
+        opacity: 1;
+        transform: none;
+        transition-duration: 0.6s, 0.8s;
+        transition-delay: calc(0.2s + var(--i, 0) * 0.07s);
+    }
+
+    .s-hx-copy.is-past .s-hx-fade {
+        transform: translateY(-16px);
+    }
+
+    .s-hx-lede {
+        max-width: 29rem;
+        margin: 1.4rem 0 0;
+        color: var(--color-graphite);
+        font-size: clamp(0.98rem, 1.12vw, 1.08rem);
+        line-height: 1.7;
+    }
+
+    .s-hx-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.8rem;
+        margin-top: 1.9rem;
+    }
+
+    .s-hx-points {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem 1.4rem;
+        margin: 1.8rem 0 0;
+        padding: 0;
+        color: var(--color-dim);
+        font-size: 0.84rem;
+        list-style: none;
+    }
+
+    .s-hx-points li {
+        display: inline-flex;
+        gap: 0.55rem;
+        align-items: center;
+    }
+
+    .s-hx-points li::before {
+        content: '';
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--color-brand);
+    }
+
+    /* ── The names along the foot ───────────────────────────────────────── */
+
+    .s-hx-foot {
+        position: absolute;
+        inset: auto 0 0;
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 2rem;
+        width: 100%;
+        height: var(--hx-foot);
+        padding-bottom: 1.7rem;
+    }
+
+    .s-hx-rail {
+        display: flex;
+        gap: clamp(1rem, 2.4vw, 2.2rem);
+    }
+
+    .s-hx-rail button {
+        display: grid;
+        grid-template-columns: auto auto;
+        gap: 0.45rem 0.55rem;
+        align-items: baseline;
+        justify-content: start;
+        min-width: clamp(84px, 9vw, 132px);
+        padding: 0;
+        border: 0;
+        background: none;
+        color: var(--color-dim);
+        font: inherit;
+        font-size: 0.78rem;
+        text-align: start;
+        cursor: pointer;
+        transition: color 0.3s;
+    }
+
+    .s-hx-rail button:hover,
+    .s-hx-rail button.is-on {
+        color: var(--color-ink);
+    }
+
+    .s-hx-rail-no {
+        font-family: var(--font-display);
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .s-hx-rail-name {
+        font-weight: 500;
+        white-space: nowrap;
+    }
+
+    .s-hx-rail-bar {
+        position: relative;
+        grid-column: 1 / -1;
+        height: 2px;
+        overflow: hidden;
+        background: var(--color-line);
+    }
+
+    .s-hx-rail-bar span {
+        position: absolute;
+        inset: 0;
+        background: var(--color-brand);
+        transform: scaleX(var(--f, 0));
+        transform-origin: left;
+    }
+
+    [dir='rtl'] .s-hx-rail-bar span {
+        transform-origin: right;
+    }
+
+    .s-hx-cue {
+        position: absolute;
+        inset-inline-start: 56%;
+        bottom: 1.5rem;
+        display: none;
+        translate: calc(-50% * var(--hx-dir)) 0;
+        flex-direction: column;
+        gap: 0.55rem;
+        align-items: center;
+        color: var(--color-dim);
+        font-size: 0.68rem;
+        font-weight: 500;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        opacity: calc(1 - var(--p, 0) * 30);
+    }
+
+    [dir='rtl'] .s-hx-cue {
+        letter-spacing: 0;
+    }
+
+    .s-hx-cue i {
+        width: 1px;
+        height: 30px;
+        background: var(--color-ink);
+    }
+
+    /* Only where there is clear floor between the names and the crane. */
+    @media (min-width: 1240px) {
+        .s-hx-cue {
+            display: inline-flex;
+        }
+    }
+
+    /* The first label is long: it is set a little tighter to stay on one line. */
+    @media (min-width: 900px) {
+        .s-hx-copy .s-eyebrow {
+            font-size: 0.72rem;
+            letter-spacing: 0.13em;
+            white-space: nowrap;
+        }
+    }
+
+    /* ── What moves by itself ───────────────────────────────────────────── */
+
+    @media (prefers-reduced-motion: no-preference) {
+        /* The first crane rolls in when the page opens; its words follow. */
+        .s-hx-layer.is-first > * {
+            animation: s-hx-arrive 1.5s var(--ease) 0.1s backwards;
+        }
+
+        .s-hx-copy:first-child .s-hx-line > span {
+            animation: s-hx-line 0.95s var(--ease) backwards;
+            animation-delay: calc(0.3s + var(--i, 0) * 0.1s);
+        }
+
+        .s-hx-copy:first-child .s-hx-fade {
+            animation: s-hx-up 0.9s var(--ease) backwards;
+            animation-delay: calc(0.4s + var(--i, 0) * 0.09s);
+        }
+
+        .s-hx-cue i {
+            animation: s-hx-cue 2.2s var(--ease) infinite;
+        }
+    }
+
+    /* ── Narrow screens: words above, crane below ───────────────────────── */
+
+    @media (max-width: 899px) {
+        /* Room at the foot for the call bar the site shows once the page
+           has been scrolled a little (--p is set on the pinned box). */
+        .s-hx-pin {
+            --hx-foot: calc(18px + min(1, var(--p, 0) * 40) * 60px);
+        }
+
+        .s-hx {
+            --hx-text: 100%;
+            --hx-tall: min(46svh, 68vw, calc(100svh - var(--header-h) - 352px));
+        }
+
+        .s-hx-inner {
+            align-items: flex-start;
+            padding-block: calc(var(--header-h) + 1.9rem) 0;
+        }
+
+        .s-hx-copy {
+            align-self: start;
+        }
+
+        .s-hx-title {
+            margin-top: 0.8rem;
+            font-size: clamp(1.9rem, 8.2vw, 2.9rem);
+        }
+
+        .s-hx-lede {
+            margin-top: 0.9rem;
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        .s-hx-actions {
+            flex-wrap: nowrap;
+            gap: 0.6rem;
+            margin-top: 1.2rem;
+        }
+
+        .s-hx-actions .s-btn {
+            height: 3rem;
+            padding: 0 1.05rem;
+            font-size: 0.92rem;
+            white-space: nowrap;
+        }
+
+        .s-hx-points {
+            display: none;
+        }
+
+        .s-hx-stage {
+            inset-block: auto var(--hx-foot);
+            inset-inline: 0;
+            height: var(--hx-tall);
+            align-items: flex-end;
+        }
+
+        .s-hx-box {
+            flex: none;
+            width: min(104%, calc(var(--hx-tall) * 1.6));
+        }
+
+        .s-hx-tags,
+        .s-hx-cue {
+            display: none;
+        }
+
+        /* The four stages become four thin bars under the menu. */
+        .s-hx-foot {
+            inset: calc(var(--header-h) + 0.55rem) 0 auto;
+            height: auto;
+            padding-bottom: 0;
+        }
+
+        .s-hx-rail {
+            flex: 1;
+            gap: 0.4rem;
+        }
+
+        .s-hx-rail button {
+            display: block;
+            flex: 1;
+            min-width: 0;
+            padding-block: 0.5rem;
+        }
+
+        .s-hx-rail-no,
+        .s-hx-rail-name {
+            display: none;
+        }
+
+        .s-hx-rail-bar {
+            display: block;
+        }
+    }
+
+    /* A short phone: the text is cut to three lines to leave the crane room. */
+    @media (max-width: 899px) and (max-height: 739px) {
+        .s-hx-lede {
+            display: -webkit-box;
+            overflow: hidden;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 3;
+            line-clamp: 3;
+        }
+    }
+
+    /* Where the stage is not pinned, the first crane stands under its
+       words and the page simply carries on. */
+    @media (max-width: 899px) and (max-height: 539px),
+        (max-width: 899px) and (prefers-reduced-motion: reduce) {
+        .s-hx-stage {
+            position: relative;
+            inset: auto;
+            order: 2;
+            height: auto;
+            margin-bottom: 1.5rem;
+        }
+
+        .s-hx-box {
+            width: 100%;
+        }
+    }
+
+    /* ── The header over this light stage ───────────────────────────────── */
+
+    .s-header.is-clear.is-bare {
+        color: var(--color-ink);
+        text-shadow: none;
+    }
+
+    .s-header.is-clear.is-bare .s-logo {
+        filter: none;
+    }
+}

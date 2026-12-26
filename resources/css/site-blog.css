@@ -1,0 +1,2078 @@
+/*
+ * KLC public site: the news and blog pages.
+ *
+ * Kept apart from site.css, which it follows in app.css. It uses that
+ * file's colours, type, easing, buttons and reveal; it takes nothing from
+ * the contact or leasing files, so those can change without touching it.
+ *
+ *   the listing page   the top (.s-jh) with the cover story in it
+ *                      (.s-jcover), the bar that narrows the list
+ *                      (.s-jbar, .s-jtabs, .s-jsearch), the cards
+ *                      (.s-jgrid, .s-jcard)
+ *   the article page   the top (.s-ah), the picture (.s-acover), the rail
+ *                      and the text (.s-abody, .s-arail, .s-art), the
+ *                      posts to read next (.s-amore)
+ */
+
+@keyframes s-j-line {
+    from {
+        transform: translateY(115%);
+    }
+}
+
+@keyframes s-j-rule {
+    from {
+        transform: scaleX(0);
+    }
+}
+
+/* The cover story's picture is uncovered from its top edge down... */
+@keyframes s-j-unveil {
+    from {
+        clip-path: inset(0 0 100% 0);
+    }
+
+    to {
+        clip-path: inset(0);
+    }
+}
+
+/* ...while the picture inside settles back to its size. */
+@keyframes s-j-settle {
+    from {
+        scale: 1.16;
+    }
+}
+
+/* The article's picture is lowered onto the page, as a load is landed. */
+@keyframes s-j-lower {
+    0% {
+        opacity: 0;
+        transform: translateY(-46px);
+    }
+
+    60% {
+        opacity: 1;
+        transform: translateY(4px);
+    }
+
+    100% {
+        transform: translateY(0);
+    }
+}
+
+@keyframes s-j-pop {
+    40% {
+        transform: scale(1.18);
+    }
+}
+
+@layer components {
+    .klc-site {
+        /* How far an article's picture laps the foot of its top. */
+        --a-lap: clamp(84px, 11vw, 168px);
+    }
+
+    /* A post shown in English on the Arabic site keeps the Latin type. */
+    .klc-site[dir='rtl'] [lang='en'][dir='ltr'] {
+        --font-site: 'Poppins', ui-sans-serif, system-ui, sans-serif;
+        --font-display:
+            'Urbanist Variable', 'Urbanist', 'Poppins', ui-sans-serif,
+            system-ui, sans-serif;
+
+        font-family: var(--font-site);
+    }
+
+    /* ── The listing page: the top ──────────────────────────────────────── */
+
+    /* A front page. The section is a grid as wide as the screen: a margin,
+       the page's column, a margin. Its first row is a band of charcoal
+       with the heading on it. Under the band, on the white, is the cover
+       story: its picture comes up into the charcoal, its words follow. */
+    .s-jh {
+        /* The clear space over the heading, under the menu. */
+        --head: clamp(30px, 4.6vw, 60px);
+        /* The margin beside the page's column. */
+        --edge: max(
+            var(--gutter),
+            calc((100% - var(--wrap)) / 2 + var(--gutter))
+        );
+        /* How far the picture comes up into the charcoal on small screens. */
+        --lap: clamp(60px, 19vw, 150px);
+        --r: clamp(14px, 1.7vw, 22px);
+
+        position: relative;
+        isolation: isolate;
+        display: grid;
+        grid-template-columns: var(--edge) minmax(0, 1fr) var(--edge);
+    }
+
+    /* The band: charcoal, a little warm low on the side the words are on. */
+    .s-jh-band {
+        grid-row: 1;
+        grid-column: 1 / -1;
+        z-index: -1;
+        background:
+            radial-gradient(
+                70% 130% at 0% 100%,
+                rgb(var(--rgb-brand) / 0.1),
+                rgb(var(--rgb-brand) / 0) 62%
+            ),
+            var(--color-coal);
+    }
+
+    [dir='rtl'] .s-jh-band {
+        background:
+            radial-gradient(
+                70% 130% at 100% 100%,
+                rgb(var(--rgb-brand) / 0.1),
+                rgb(var(--rgb-brand) / 0) 62%
+            ),
+            var(--color-coal);
+    }
+
+    .s-jh-words {
+        grid-row: 1;
+        grid-column: 2;
+        padding-block: calc(var(--header-h) + var(--head))
+            calc(var(--lap) + clamp(24px, 4vw, 38px));
+        color: #fff;
+    }
+
+    /* With no post yet there is no picture to make room for. */
+    .s-jh.is-bare .s-jh-words {
+        padding-bottom: clamp(38px, 5vw, 64px);
+    }
+
+    .s-jh-title {
+        font-size: clamp(2.5rem, 4.5vw, 4.1rem);
+        font-weight: 600;
+        line-height: 1.06;
+    }
+
+    [dir='rtl'] .s-jh-title {
+        font-size: clamp(2.2rem, 3.9vw, 3.5rem);
+        line-height: 1.3;
+    }
+
+    /* Each line of the heading rises out of its own slot. The slot is a
+       little deeper than the line, so the tails of the letters show. */
+    .s-jh-line {
+        display: block;
+        overflow: clip;
+        margin-block: -0.06em -0.16em;
+        padding-block: 0.06em 0.16em;
+    }
+
+    .s-jh-line > span {
+        display: block;
+        animation: s-j-line 1.05s var(--ease) backwards;
+        animation-delay: calc(0.12s + var(--rise, 0) * 0.13s);
+    }
+
+    /* The short yellow rule under a heading, here and over an article. */
+    .s-jh-rule,
+    .s-ah-rule {
+        display: block;
+        width: 3.25rem;
+        height: 3px;
+        margin-top: clamp(0.9rem, 1.4vw, 1.2rem);
+        border-radius: 3px;
+        background: var(--color-brand);
+        transform-origin: 0 50%;
+        animation: s-j-rule 0.9s var(--ease) 0.5s backwards;
+    }
+
+    [dir='rtl'] .s-jh-rule,
+    [dir='rtl'] .s-ah-rule {
+        transform-origin: 100% 50%;
+    }
+
+    .s-jh-intro {
+        max-width: 31em;
+        margin-top: clamp(0.85rem, 1.25vw, 1.1rem);
+        color: rgb(255 255 255 / 0.8);
+        font-size: clamp(0.98rem, 1.15vw, 1.08rem);
+        line-height: 1.62;
+        text-wrap: pretty;
+    }
+
+    /* ── The cover story ────────────────────────────────────────────────── */
+
+    /* Its picture and its words are placed by the grid of the top. */
+    .s-jcover {
+        display: contents;
+    }
+
+    .s-jcover-pic {
+        position: relative;
+        grid-row: 2;
+        grid-column: 2;
+        isolation: isolate;
+        overflow: hidden;
+        aspect-ratio: 16 / 10;
+        margin-top: calc(-1 * var(--lap));
+        border-radius: var(--r);
+        background: var(--color-mist);
+        box-shadow: 0 44px 70px -48px rgb(var(--rgb-coal) / 0.75);
+        animation: s-j-unveil 1.25s var(--ease) 0.28s backwards;
+    }
+
+    .s-jcover-pic a {
+        position: absolute;
+        inset: 0;
+        display: block;
+    }
+
+    /* The picture rides a little in its frame as the page is scrolled, and
+       comes a little nearer when the story is pointed at. */
+    .s-jcover-pic img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transform: translate3d(0, calc(var(--drift, 0) * 3%), 0) scale(1.08);
+        transition: scale 1s var(--ease);
+        animation: s-j-settle 1.7s var(--ease) 0.28s backwards;
+    }
+
+    .s-jcover:hover .s-jcover-pic img {
+        scale: 1.04;
+    }
+
+    /* A round yellow arrow comes up in the picture's near corner. */
+    .s-jcover-go {
+        position: absolute;
+        bottom: clamp(14px, 1.6vw, 22px);
+        inset-inline-start: clamp(14px, 1.6vw, 22px);
+        display: grid;
+        place-items: center;
+        width: 3.1rem;
+        height: 3.1rem;
+        border-radius: 50%;
+        background: var(--color-brand);
+        color: var(--color-ink);
+        box-shadow: 0 14px 26px -14px rgb(var(--rgb-coal) / 0.8);
+        opacity: 0;
+        transform: translateY(10px) scale(0.86);
+        transition:
+            opacity 0.35s,
+            transform 0.5s var(--ease);
+    }
+
+    .s-jcover-go svg {
+        width: 20px;
+        height: 20px;
+    }
+
+    .s-jcover:hover .s-jcover-go {
+        opacity: 1;
+        transform: none;
+    }
+
+    .s-jcover-words {
+        grid-row: 3;
+        grid-column: 2;
+        padding-top: clamp(22px, 3.4vw, 32px);
+    }
+
+    /* The words come in after the picture, one part after another. */
+    .s-jcover-words > * {
+        animation: s-rise 0.85s var(--ease) 0.5s backwards;
+    }
+
+    .s-jcover-words > :nth-child(2) {
+        animation-delay: 0.58s;
+    }
+
+    .s-jcover-words > :nth-child(3) {
+        animation-delay: 0.66s;
+    }
+
+    .s-jcover-words > :nth-child(n + 4) {
+        animation-delay: 0.74s;
+    }
+
+    /* News or blog, then the topic, the date and the reading time. */
+    .s-jcover-top {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.6rem 0.95rem;
+    }
+
+    .s-jcover-title {
+        margin-top: clamp(0.8rem, 1.1vw, 1rem);
+        font-size: clamp(1.7rem, 2.55vw, 2.4rem);
+        line-height: 1.1;
+    }
+
+    [dir='rtl'] .s-jcover-title {
+        font-size: clamp(1.55rem, 2.25vw, 2.1rem);
+        line-height: 1.4;
+    }
+
+    .s-jcover-excerpt {
+        display: -webkit-box;
+        overflow: hidden;
+        max-width: 34em;
+        margin: clamp(0.75rem, 1vw, 0.95rem) 0 0;
+        color: var(--color-graphite);
+        font-size: clamp(0.98rem, 1.12vw, 1.05rem);
+        line-height: 1.65;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 3;
+        line-clamp: 3;
+    }
+
+    .s-jcover-foot {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.8rem 1.5rem;
+        margin: clamp(1.1rem, 1.6vw, 1.45rem) 0 0;
+    }
+
+    .s-jby {
+        color: var(--color-dim);
+        font-size: 0.88rem;
+    }
+
+    .s-jby b,
+    .s-aend b {
+        color: var(--color-ink);
+        font-weight: 600;
+    }
+
+    @media (min-width: 1024px) {
+        /* On wide screens the words and the picture stand side by side: a
+           margin, the words, a gap, the picture, and the far margin, which
+           the picture runs through to the edge of the page. The band is as
+           deep as the heading and its line; the row under it takes what
+           the picture needs beyond that. */
+        .s-jh {
+            grid-template-rows: auto 1fr;
+            grid-template-columns:
+                var(--edge) minmax(0, 0.4fr) clamp(36px, 4.4vw, 64px)
+                minmax(0, 0.6fr) var(--edge);
+        }
+
+        .s-jh-words {
+            padding-bottom: clamp(36px, 3.7vw, 54px);
+        }
+
+        /* The picture starts level with the heading and is as deep as the
+           two rows. It is never shallower than three to two (the block
+           before it holds it open), so the story's words always have
+           their room beside it. */
+        .s-jcover-pic {
+            grid-row: 1 / span 2;
+            grid-column: 4 / -1;
+            aspect-ratio: auto;
+            max-height: 640px;
+            margin-top: calc(var(--header-h) + var(--head) + 2px);
+            border-start-end-radius: 0;
+            border-end-end-radius: 0;
+            box-shadow: 0 50px 80px -56px rgb(var(--rgb-coal) / 0.8);
+        }
+
+        .s-jcover-pic::before {
+            content: '';
+            display: block;
+            padding-top: 66.667%;
+        }
+
+        .s-jcover-words {
+            grid-row: 2;
+            align-self: center;
+            padding-block: clamp(26px, 2.8vw, 38px) 6px;
+        }
+    }
+
+    /* Between a tablet and a wide laptop the column of words is narrow:
+       the story's summary is left to its own page. */
+    @media (min-width: 1024px) and (max-width: 1279.98px) {
+        .s-jcover-excerpt {
+            display: none;
+        }
+    }
+
+    /* ── The listing page: the bar ──────────────────────────────────────── */
+
+    .s-jboard {
+        /* How long the posts wait as the page opens, for the top to come
+           in first. Once the page has settled a change of list is shown at
+           once. */
+        --j-wait: 0.5s;
+
+        position: relative;
+        padding: clamp(40px, 5.4vw, 84px) 0 clamp(20px, 3vw, 44px);
+    }
+
+    .s-jboard.is-settled {
+        --j-wait: 0s;
+    }
+
+    /* An open bar on a fine line: what to show on one side, the search on
+       the other. Nothing is boxed. */
+    .s-jbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0 clamp(14px, 2vw, 26px);
+        border-bottom: 1px solid var(--color-line);
+        animation: s-rise 0.9s var(--ease) 0.6s backwards;
+    }
+
+    /* All, News, Blog: three equal tabs, their words set to the near edge
+       so the first stands on the page's own margin. The short yellow rule
+       of the headings slides along the foot of the bar to whichever is
+       chosen: --at is its place in the row. */
+    .s-jtabs {
+        position: relative;
+        display: grid;
+        flex: 1 1 100%;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    @media (min-width: 720px) {
+        .s-jtabs {
+            flex: 0 0 auto;
+            grid-template-columns: repeat(3, 6.2rem);
+        }
+    }
+
+    .s-jtabs-thumb {
+        position: absolute;
+        bottom: -1px;
+        inset-inline-start: calc(var(--at, 0) * 100% / 3);
+        width: 2.6rem;
+        height: 3px;
+        border-radius: 3px 3px 0 0;
+        background: var(--color-brand);
+        transition: inset-inline-start 0.55s var(--ease);
+    }
+
+    .s-jtabs a {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        height: 58px;
+        color: var(--color-dim);
+        font-family: var(--font-display);
+        font-size: 1.12rem;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+        line-height: 1;
+        white-space: nowrap;
+        transition: color 0.3s;
+    }
+
+    [dir='rtl'] .s-jtabs a {
+        font-size: 1.02rem;
+        letter-spacing: 0;
+    }
+
+    .s-jtabs a:hover,
+    .s-jtabs a[aria-current] {
+        color: var(--color-ink);
+    }
+
+    /* How many posts there are of each, set small and a little raised. */
+    .s-jtabs .s-num {
+        color: var(--color-dim);
+        font-family: var(--font-site);
+        font-size: 0.7rem;
+        font-weight: 600;
+        letter-spacing: 0;
+        transform: translateY(-0.5em);
+        transition: color 0.3s;
+    }
+
+    .s-jtabs a[aria-current] .s-num {
+        color: var(--color-brand-deep);
+    }
+
+    /* The topic the list is narrowed to, with the way to drop it. */
+    .s-jchip {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        height: 36px;
+        margin-block: 11px;
+        padding-inline: 0.9rem 0.65rem;
+        border-radius: 999px;
+        background: var(--color-brand-tint);
+        color: var(--color-ink);
+        font-size: 0.88rem;
+        font-weight: 600;
+        line-height: 1;
+        white-space: nowrap;
+        transition: background-color 0.25s;
+        animation: s-fade 0.4s ease backwards;
+    }
+
+    .s-jchip:hover {
+        background: var(--color-brand-soft);
+    }
+
+    .s-jchip small {
+        color: var(--color-brand-deep);
+        font-size: 0.68rem;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+    }
+
+    [dir='rtl'] .s-jchip small {
+        font-size: 0.8rem;
+        letter-spacing: 0;
+    }
+
+    .s-jchip svg {
+        width: 15px;
+        height: 15px;
+    }
+
+    /* The search: a glass and the words, on the bar's own line. While it
+       is typed in, a dark line is drawn along its foot. On a phone it has
+       a row to itself under the tabs. */
+    .s-jsearch {
+        position: relative;
+        display: flex;
+        flex: 1 1 100%;
+        align-items: center;
+        gap: 0.65rem;
+        min-width: 0;
+        height: 56px;
+        margin-inline-start: auto;
+        border-top: 1px solid var(--color-line);
+        color: var(--color-dim);
+        transition: color 0.25s;
+    }
+
+    .s-jsearch::after {
+        content: '';
+        position: absolute;
+        inset: auto 0 -1px;
+        height: 2px;
+        background: var(--color-ink);
+        transform: scaleX(0);
+        transform-origin: 0 50%;
+        transition: transform 0.5s var(--ease);
+    }
+
+    [dir='rtl'] .s-jsearch::after {
+        transform-origin: 100% 50%;
+    }
+
+    .s-jsearch:focus-within {
+        color: var(--color-ink);
+    }
+
+    .s-jsearch:focus-within::after {
+        transform: none;
+    }
+
+    @media (min-width: 720px) {
+        .s-jsearch {
+            flex: 0 1 300px;
+            height: 58px;
+            border-top: 0;
+        }
+    }
+
+    .s-jsearch > svg {
+        flex: none;
+        width: 18px;
+        height: 18px;
+    }
+
+    /* A text field has a width of its own (about twenty letters), which
+       would hold the box wider than a phone. It takes what is left instead. */
+    .s-jsearch input {
+        flex: 1 1 0;
+        width: 0;
+        min-width: 0;
+        height: 100%;
+        border: 0;
+        background: none;
+        color: var(--color-ink);
+        font: inherit;
+        font-size: 0.97rem;
+    }
+
+    .s-jsearch input:focus,
+    .s-jsearch input:focus-visible {
+        outline: none;
+    }
+
+    .s-jsearch input::placeholder {
+        color: var(--color-dim);
+        opacity: 1;
+    }
+
+    .s-jsearch button {
+        display: grid;
+        flex: none;
+        place-items: center;
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        color: var(--color-dim);
+        cursor: pointer;
+        transition:
+            background-color 0.2s,
+            color 0.2s;
+    }
+
+    .s-jsearch button:hover {
+        background: var(--color-coal);
+        color: #fff;
+    }
+
+    .s-jsearch button svg {
+        width: 15px;
+        height: 15px;
+    }
+
+    .s-jfound {
+        margin: 1.5rem 0 0;
+        color: var(--color-dim);
+        font-size: 0.95rem;
+        font-weight: 500;
+    }
+
+    /* ── Parts the cover story and the cards share ──────────────────────── */
+
+    /* News is charcoal with yellow letters, a blog article the reverse. */
+    .s-jtag {
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+        height: 26px;
+        padding: 0 0.72rem;
+        border-radius: 999px;
+        font-size: 0.66rem;
+        font-weight: 700;
+        letter-spacing: 0.16em;
+        line-height: 1;
+        text-shadow: none;
+        text-transform: uppercase;
+        white-space: nowrap;
+    }
+
+    [dir='rtl'] .s-jtag {
+        font-size: 0.8rem;
+        letter-spacing: 0;
+    }
+
+    .s-jtag.is-news {
+        background: var(--color-coal);
+        color: var(--color-brand);
+    }
+
+    .s-jtag.is-blog {
+        background: var(--color-brand);
+        color: var(--color-ink);
+    }
+
+    .s-on-dark .s-jtag.is-news {
+        box-shadow: inset 0 0 0 1px rgb(var(--rgb-brand) / 0.55);
+    }
+
+    .s-jcard-pic .s-jtag {
+        position: absolute;
+        top: 14px;
+        inset-inline-start: 14px;
+        z-index: 1;
+        box-shadow: 0 8px 18px -10px rgb(var(--rgb-coal) / 0.7);
+    }
+
+    /* Topic, date, reading time: one small line with dots between. Every
+       part carries a dot before it, and the line is cut back by a dot's
+       room at its start, so a dot shows between two parts but never at the
+       start of a line, however the parts wrap. */
+    .s-jmeta,
+    .s-ah-meta {
+        --dot: 1.3rem;
+
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.3rem 0;
+        margin-inline-start: calc(-1 * var(--dot));
+        clip-path: inset(-6px -6px -6px var(--dot));
+    }
+
+    [dir='rtl'] .s-jmeta,
+    [dir='rtl'] .s-ah-meta {
+        clip-path: inset(-6px var(--dot) -6px -6px);
+    }
+
+    .s-jmeta > *,
+    .s-ah-meta > * {
+        position: relative;
+        margin-inline-start: var(--dot);
+    }
+
+    .s-jmeta > *::before,
+    .s-ah-meta > *::before {
+        content: '';
+        position: absolute;
+        top: 50%;
+        inset-inline-start: calc(var(--dot) / -2 - 2px);
+        width: 4px;
+        height: 4px;
+        margin-top: -2px;
+        border-radius: 50%;
+        background: var(--color-dim);
+        opacity: 0.5;
+    }
+
+    .s-ah-meta > *::before {
+        background: #fff;
+    }
+
+    .s-jmeta {
+        margin-block: 0;
+        color: var(--color-dim);
+        font-size: 0.72rem;
+        font-weight: 600;
+        letter-spacing: 0.12em;
+        line-height: 1.4;
+        text-transform: uppercase;
+    }
+
+    [dir='rtl'] .s-jmeta {
+        font-size: 0.86rem;
+        letter-spacing: 0;
+    }
+
+    /* The topic is a link of its own, over the card's. */
+    .s-jmeta a {
+        position: relative;
+        z-index: 2;
+        color: var(--color-brand-deep);
+        transition: color 0.2s;
+    }
+
+    .s-jmeta a:hover {
+        color: var(--color-ink);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
+
+    /* "Read the article" and its round arrow. */
+    .s-jread {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.7rem;
+        margin: 0;
+        color: var(--color-ink);
+        font-size: 0.95rem;
+        font-weight: 600;
+        line-height: 1;
+    }
+
+    .s-jread > span {
+        display: grid;
+        flex: none;
+        place-items: center;
+        width: 2.2rem;
+        height: 2.2rem;
+        border-radius: 50%;
+        background: var(--color-coal);
+        color: #fff;
+        transition:
+            background-color 0.35s,
+            color 0.35s,
+            transform 0.35s var(--ease);
+    }
+
+    .s-jread svg {
+        width: 16px;
+        height: 16px;
+    }
+
+    .s-jcover:hover .s-jread > span,
+    .s-jcard:hover .s-jread > span {
+        background: var(--color-brand);
+        color: var(--color-ink);
+        transform: translateX(5px);
+    }
+
+    [dir='rtl'] .s-jcover:hover .s-jread > span,
+    [dir='rtl'] .s-jcard:hover .s-jread > span {
+        transform: translateX(-5px);
+    }
+
+    /* A post without a picture: a quiet panel with the KLC mark. */
+    .s-jnone {
+        display: grid;
+        place-items: center;
+        width: 100%;
+        height: 100%;
+        background: var(--color-mist);
+        color: #c9ced6;
+    }
+
+    .s-jnone svg {
+        width: 30%;
+        max-width: 120px;
+        height: auto;
+    }
+
+    /* The heading of a post is the link that opens it. A yellow line is
+       drawn under the words when the post is pointed at. */
+    .s-jcover-title a,
+    .s-jcard-title a {
+        background: linear-gradient(var(--color-brand), var(--color-brand))
+            no-repeat 0 94% / 0 0.13em;
+        transition: background-size 0.6s var(--ease);
+    }
+
+    [dir='rtl'] .s-jcover-title a,
+    [dir='rtl'] .s-jcard-title a {
+        background-position: 100% 94%;
+    }
+
+    .s-jcover:hover .s-jcover-title a,
+    .s-jcard:hover .s-jcard-title a {
+        background-size: 100% 0.13em;
+    }
+
+    /* On a card that link covers the whole card. */
+    .s-jcard-title a::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+    }
+
+    .s-jcard-title a:focus-visible {
+        outline: none;
+    }
+
+    .s-jcard:has(.s-jcard-title a:focus-visible) .s-jcard-pic {
+        outline: 2px solid var(--color-brand-deep);
+        outline-offset: 4px;
+    }
+
+    /* Key points at the head of an article, each led by the slanted yellow
+       tick of the labels. */
+    .s-ashort ul {
+        display: grid;
+        gap: 0.6rem;
+        margin: 1.15rem 0 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .s-ashort li {
+        position: relative;
+        padding-inline-start: 1.65rem;
+        color: var(--color-graphite);
+        font-size: 0.93rem;
+        line-height: 1.55;
+    }
+
+    .s-ashort li::before,
+    .s-art ul > li::before {
+        content: '';
+        position: absolute;
+        top: 0.5em;
+        inset-inline-start: 0;
+        width: 12px;
+        height: 10px;
+        background: var(--color-brand);
+        clip-path: polygon(30% 0, 100% 0, 70% 100%, 0 100%);
+    }
+
+    [dir='rtl'] .s-ashort li::before,
+    [dir='rtl'] .s-art ul > li::before {
+        top: 0.72em;
+        transform: scaleX(-1);
+    }
+
+    /* ── The cards ──────────────────────────────────────────────────────── */
+
+    .s-jgrid {
+        display: grid;
+        gap: clamp(36px, 4vw, 52px) clamp(22px, 2.6vw, 34px);
+        margin-top: clamp(34px, 4.4vw, 60px);
+    }
+
+    .s-jfound + .s-jgrid {
+        margin-top: clamp(24px, 3vw, 36px);
+    }
+
+    @media (min-width: 640px) {
+        .s-jgrid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (min-width: 1024px) {
+        .s-jgrid {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+    }
+
+    .s-jcard {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        animation: s-rise 0.9s var(--ease) backwards;
+        animation-delay: calc(var(--j-wait) + 0.16s + var(--i, 0) * 0.09s);
+    }
+
+    /* The picture is taken up a little when the card is pointed at, the
+       way a load comes off the ground. */
+    .s-jcard-pic {
+        position: relative;
+        isolation: isolate;
+        overflow: hidden;
+        aspect-ratio: 3 / 2;
+        border-radius: 16px;
+        background: var(--color-mist);
+        transition:
+            transform 0.55s var(--ease),
+            box-shadow 0.55s var(--ease);
+    }
+
+    .s-jcard:hover .s-jcard-pic {
+        box-shadow: 0 34px 46px -34px rgb(var(--rgb-coal) / 0.7);
+        transform: translateY(-7px);
+    }
+
+    .s-jcard-pic img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: scale 0.9s var(--ease);
+    }
+
+    .s-jcard:hover .s-jcard-pic img {
+        scale: 1.06;
+    }
+
+    .s-jcard-go {
+        position: absolute;
+        top: 12px;
+        inset-inline-end: 12px;
+        z-index: 1;
+        display: grid;
+        place-items: center;
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        background: var(--color-brand);
+        color: var(--color-ink);
+        opacity: 0;
+        transform: translateY(8px) scale(0.8);
+        transition:
+            opacity 0.35s,
+            transform 0.45s var(--ease);
+    }
+
+    .s-jcard-go svg {
+        width: 17px;
+        height: 17px;
+    }
+
+    .s-jcard:hover .s-jcard-go {
+        opacity: 1;
+        transform: none;
+    }
+
+    .s-jcard-body {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        min-width: 0;
+        padding-top: 1.15rem;
+    }
+
+    .s-jcard-title {
+        margin: 0.7rem 0 0;
+        color: var(--color-ink);
+        font-family: var(--font-display);
+        font-size: clamp(1.22rem, 1.6vw, 1.4rem);
+        font-weight: 700;
+        letter-spacing: -0.025em;
+        line-height: 1.2;
+        text-wrap: balance;
+    }
+
+    [dir='rtl'] .s-jcard-title {
+        font-size: clamp(1.14rem, 1.45vw, 1.28rem);
+        letter-spacing: 0;
+        line-height: 1.5;
+    }
+
+    .s-jcard-excerpt {
+        display: -webkit-box;
+        overflow: hidden;
+        margin: 0.65rem 0 0;
+        color: var(--color-dim);
+        font-size: 0.95rem;
+        line-height: 1.6;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 3;
+        line-clamp: 3;
+    }
+
+    .s-jcard .s-jread {
+        margin-top: auto;
+        padding-top: 1.15rem;
+        font-size: 0.9rem;
+    }
+
+    .s-jcard .s-jread > span {
+        width: 1.95rem;
+        height: 1.95rem;
+    }
+
+    /* One or two posts lie on their sides, picture beside words, so a
+       short list still fills its row. */
+    @media (min-width: 1024px) {
+        .s-jgrid.is-few {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: clamp(30px, 3.4vw, 48px);
+        }
+
+        .s-jgrid.is-few .s-jcard {
+            flex-direction: row;
+            align-items: center;
+            gap: clamp(20px, 2.2vw, 30px);
+        }
+
+        .s-jgrid.is-few .s-jcard-pic {
+            flex: 0 0 45%;
+            aspect-ratio: 4 / 3;
+        }
+
+        .s-jgrid.is-few .s-jcard-body {
+            padding-top: 0;
+        }
+
+        .s-jgrid.is-few .s-jcard .s-jread {
+            margin-top: 0;
+        }
+
+        .s-jgrid.is-few .s-jcard:only-child {
+            grid-column: 1 / -1;
+        }
+
+        .s-jgrid.is-few .s-jcard:only-child .s-jcard-pic {
+            flex-basis: 36%;
+        }
+    }
+
+    /* ── Nothing found, and the way to older posts ──────────────────────── */
+
+    .s-jempty {
+        display: grid;
+        justify-items: center;
+        gap: 0.9rem;
+        padding: clamp(56px, 8vw, 110px) 0 clamp(30px, 4vw, 60px);
+        text-align: center;
+        animation: s-rise 0.7s var(--ease) backwards;
+    }
+
+    .s-jempty > span {
+        display: grid;
+        place-items: center;
+        width: 64px;
+        height: 64px;
+        border-radius: 50%;
+        background: var(--color-brand-tint);
+        color: var(--color-brand-deep);
+    }
+
+    .s-jempty > span svg {
+        width: 26px;
+        height: 26px;
+    }
+
+    .s-jempty h2 {
+        margin-top: 0.4rem;
+        font-size: clamp(1.5rem, 2.4vw, 2rem);
+    }
+
+    .s-jempty p {
+        margin: 0 0 0.6rem;
+        color: var(--color-dim);
+    }
+
+    .s-jpager {
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        align-items: center;
+        gap: 1rem;
+        margin-top: clamp(44px, 5vw, 72px);
+        padding-top: 1.4rem;
+        border-top: 1px solid var(--color-line);
+        color: var(--color-dim);
+        font-size: 0.92rem;
+    }
+
+    .s-jpager > :last-child {
+        justify-self: end;
+    }
+
+    .s-jpager a {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.6rem;
+        color: var(--color-ink);
+        font-weight: 600;
+        transition: color 0.2s;
+    }
+
+    .s-jpager a:hover {
+        color: var(--color-brand-deep);
+    }
+
+    .s-jpager svg {
+        width: 18px;
+        height: 18px;
+    }
+
+    /* ── The article page: the top ──────────────────────────────────────── */
+
+    /* Kind, topic, date, reading time and author, set small. */
+    .s-ah-meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.55rem 1.5rem;
+        margin-top: clamp(1rem, 1.5vw, 1.3rem);
+        color: rgb(255 255 255 / 0.78);
+        font-size: 0.7rem;
+        font-weight: 600;
+        letter-spacing: 0.14em;
+        line-height: 1.3;
+        text-shadow: 0 1px 12px rgb(var(--rgb-coal) / 0.7);
+        text-transform: uppercase;
+    }
+
+    [dir='rtl'] .s-ah-meta {
+        font-size: 0.86rem;
+        letter-spacing: 0;
+    }
+
+    .s-ah-meta > span {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.6rem;
+    }
+
+    .s-ah-meta b {
+        color: #fff;
+        font-weight: 600;
+    }
+
+    .s-ah {
+        position: relative;
+        isolation: isolate;
+        overflow: hidden;
+        padding: calc(var(--header-h) + clamp(26px, 3.4vw, 50px)) 0
+            calc(var(--a-lap) + clamp(30px, 3.6vw, 52px));
+        background:
+            radial-gradient(
+                80% 120% at 0% 100%,
+                rgb(var(--rgb-brand) / 0.14),
+                rgb(var(--rgb-brand) / 0) 60%
+            ),
+            radial-gradient(
+                60% 90% at 100% 0%,
+                rgb(255 255 255 / 0.06),
+                rgb(255 255 255 / 0) 70%
+            ),
+            var(--color-coal);
+        color: #fff;
+    }
+
+    [dir='rtl'] .s-ah {
+        background:
+            radial-gradient(
+                80% 120% at 100% 100%,
+                rgb(var(--rgb-brand) / 0.14),
+                rgb(var(--rgb-brand) / 0) 60%
+            ),
+            radial-gradient(
+                60% 90% at 0% 0%,
+                rgb(255 255 255 / 0.06),
+                rgb(255 255 255 / 0) 70%
+            ),
+            var(--color-coal);
+    }
+
+    /* An article without a picture: nothing laps the foot. */
+    .s-ah.is-bare {
+        padding-bottom: clamp(40px, 5vw, 70px);
+    }
+
+    .s-ah-words {
+        max-width: 56rem;
+    }
+
+    .s-ah-title {
+        font-size: clamp(1.95rem, 3.7vw, 3.25rem);
+        line-height: 1.08;
+    }
+
+    [dir='rtl'] .s-ah-title {
+        font-size: clamp(1.75rem, 3.1vw, 2.75rem);
+        line-height: 1.35;
+    }
+
+    .s-ah-intro {
+        max-width: 62ch;
+        margin-top: clamp(0.85rem, 1.3vw, 1.1rem);
+        color: rgb(255 255 255 / 0.84);
+        font-size: clamp(1rem, 1.25vw, 1.13rem);
+        line-height: 1.62;
+    }
+
+    .s-ah-meta {
+        gap: 0.55rem 0;
+        text-shadow: none;
+    }
+
+    .s-ah-meta a {
+        color: var(--color-brand-soft);
+        transition: color 0.2s;
+    }
+
+    .s-ah-meta a:hover {
+        color: #fff;
+    }
+
+    /* ── The article's picture ──────────────────────────────────────────── */
+
+    .s-acover {
+        position: relative;
+        z-index: 1;
+        margin-top: calc(-1 * var(--a-lap));
+    }
+
+    .s-acover figure {
+        overflow: hidden;
+        aspect-ratio: 16 / 9;
+        margin: 0;
+        border-radius: clamp(14px, 1.8vw, 24px);
+        background: var(--color-mist);
+        box-shadow: 0 54px 80px -58px rgb(var(--rgb-coal) / 0.85);
+        animation: s-j-lower 1.15s var(--ease) 0.3s backwards;
+    }
+
+    @media (min-width: 900px) {
+        .s-acover figure {
+            aspect-ratio: 2.1 / 1;
+        }
+    }
+
+    .s-acover img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transform: translate3d(0, calc(var(--drift, 0) * 4.2%), 0) scale(1.1);
+    }
+
+    /* ── The article: the rail and the text ─────────────────────────────── */
+
+    .s-abody {
+        padding: clamp(34px, 4.6vw, 68px) 0 clamp(56px, 7vw, 104px);
+    }
+
+    /* How far the article has been read, as a line under the menu. */
+    .s-aprog {
+        position: fixed;
+        inset: var(--header-h) 0 auto;
+        z-index: 49;
+        height: 3px;
+        pointer-events: none;
+    }
+
+    .s-aprog span {
+        display: block;
+        height: 100%;
+        background: var(--color-brand);
+        transform: scaleX(var(--read, 0));
+        transform-origin: 0 50%;
+    }
+
+    [dir='rtl'] .s-aprog span {
+        transform-origin: 100% 50%;
+    }
+
+    .s-agrid {
+        display: grid;
+        gap: 26px;
+    }
+
+    .s-arail,
+    .s-amain {
+        min-width: 0;
+    }
+
+    @media (min-width: 1024px) {
+        .s-agrid {
+            grid-template-columns: 252px minmax(0, 1fr);
+            gap: clamp(48px, 6.4vw, 100px);
+            align-items: start;
+        }
+
+        /* The rail stays in view beside the text. */
+        .s-arail {
+            position: sticky;
+            top: calc(var(--header-h) + 30px);
+        }
+
+        .s-amain {
+            max-width: 46rem;
+        }
+    }
+
+    .s-aback {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.7rem;
+        color: var(--color-ink);
+        font-size: 0.92rem;
+        font-weight: 600;
+        line-height: 1.2;
+    }
+
+    .s-aback > span {
+        display: grid;
+        flex: none;
+        place-items: center;
+        width: 2.2rem;
+        height: 2.2rem;
+        border: 1px solid #cdd2da;
+        border-radius: 50%;
+        transition:
+            background-color 0.3s,
+            border-color 0.3s,
+            color 0.3s,
+            transform 0.3s var(--ease);
+    }
+
+    .s-aback svg {
+        width: 16px;
+        height: 16px;
+    }
+
+    .s-aback:hover > span {
+        border-color: var(--color-coal);
+        background: var(--color-coal);
+        color: #fff;
+        transform: translateX(-4px);
+    }
+
+    [dir='rtl'] .s-aback:hover > span {
+        transform: translateX(4px);
+    }
+
+    /* The article's sections. The line beside them fills as the reading
+       goes on, and the section being read is picked out. */
+    .s-atoc {
+        margin-top: 1.9rem;
+    }
+
+    .s-atoc h2,
+    .s-ashare > span:first-child {
+        margin: 0;
+        color: var(--color-dim);
+        font-size: 0.7rem;
+        font-weight: 700;
+        letter-spacing: 0.16em;
+        line-height: 1.3;
+        text-transform: uppercase;
+    }
+
+    [dir='rtl'] .s-atoc h2,
+    [dir='rtl'] .s-ashare > span:first-child {
+        font-size: 0.86rem;
+        letter-spacing: 0;
+    }
+
+    .s-atoc ol {
+        position: relative;
+        display: grid;
+        gap: 1px;
+        margin: 0.95rem 0 0;
+        padding: 0;
+        border-inline-start: 2px solid var(--color-line);
+        list-style: none;
+    }
+
+    .s-atoc ol::before {
+        content: '';
+        position: absolute;
+        inset-block: 0;
+        inset-inline-start: -2px;
+        width: 2px;
+        background: var(--color-brand);
+        transform: scaleY(var(--read, 0));
+        transform-origin: 50% 0;
+    }
+
+    .s-atoc a {
+        display: flex;
+        gap: 0.7rem;
+        padding: 0.42rem 0;
+        padding-inline-start: 1rem;
+        color: var(--color-dim);
+        font-size: 0.9rem;
+        line-height: 1.4;
+        transition: color 0.25s;
+    }
+
+    .s-atoc a:hover {
+        color: var(--color-ink);
+    }
+
+    .s-atoc .s-num {
+        flex: none;
+        padding-top: 0.16rem;
+        color: #a2a8b3;
+        font-size: 0.74rem;
+        transition: color 0.25s;
+    }
+
+    .s-atoc .is-done a {
+        color: var(--color-graphite);
+    }
+
+    .s-atoc .is-on a {
+        color: var(--color-ink);
+        font-weight: 600;
+    }
+
+    .s-atoc .is-on .s-num,
+    .s-atoc .is-done .s-num {
+        color: var(--color-brand-deep);
+    }
+
+    /* On small screens the sections are a short list above the text, in
+       two columns where there is room. */
+    @media (min-width: 560px) and (max-width: 1023.98px) {
+        .s-atoc ol {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            column-gap: 1.5rem;
+        }
+    }
+
+    @media (max-width: 1023.98px) {
+        .s-atoc ol {
+            border-inline-start: 0;
+        }
+
+        .s-atoc ol::before {
+            content: none;
+        }
+
+        .s-atoc a {
+            padding-inline-start: 0;
+        }
+
+        /* The ways to share come at the end of the article instead. */
+        .s-arail .s-ashare {
+            display: none;
+        }
+    }
+
+    .s-ashare {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.7rem 0.9rem;
+    }
+
+    .s-arail .s-ashare {
+        margin-top: 1.8rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid var(--color-line);
+    }
+
+    .s-arail .s-ashare > span:first-child {
+        flex-basis: 100%;
+    }
+
+    .s-ashare ul {
+        display: flex;
+        gap: 0.45rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .s-ashare a,
+    .s-ashare button {
+        display: grid;
+        place-items: center;
+        width: 2.4rem;
+        height: 2.4rem;
+        border: 1px solid #cdd2da;
+        border-radius: 50%;
+        color: var(--color-ink);
+        cursor: pointer;
+        transition:
+            background-color 0.25s,
+            border-color 0.25s,
+            color 0.25s,
+            transform 0.25s var(--ease);
+    }
+
+    .s-ashare svg {
+        width: 16px;
+        height: 16px;
+    }
+
+    .s-ashare a:hover,
+    .s-ashare button:hover {
+        border-color: var(--color-coal);
+        background: var(--color-coal);
+        color: #fff;
+        transform: translateY(-3px);
+    }
+
+    .s-ashare button.is-done {
+        border-color: var(--color-brand);
+        background: var(--color-brand);
+        color: var(--color-ink);
+        animation: s-j-pop 0.45s var(--ease);
+    }
+
+    .s-ashare-said {
+        color: var(--color-brand-deep);
+        font-size: 0.82rem;
+        font-weight: 600;
+    }
+
+    .s-ashare-said:empty {
+        display: none;
+    }
+
+    .s-anote {
+        margin: 0 0 1.5rem;
+        padding: 0.7rem 1rem;
+        border-radius: 10px;
+        background: var(--color-brand-tint);
+        color: var(--color-ink);
+        font-size: 0.9rem;
+    }
+
+    /* "In short": the article's key points, before the article. */
+    .s-ashort {
+        margin-bottom: clamp(1.8rem, 2.6vw, 2.5rem);
+        padding: clamp(1.3rem, 2vw, 1.7rem) clamp(1.25rem, 2.2vw, 1.9rem)
+            clamp(1.4rem, 2.1vw, 1.8rem);
+        border-radius: 18px;
+        background: var(--color-mist);
+    }
+
+    .s-ashort ul {
+        gap: 0.7rem;
+        margin-top: 1rem;
+    }
+
+    .s-ashort li {
+        color: var(--color-ink);
+        font-size: 0.98rem;
+    }
+
+    /* ── The article's text ─────────────────────────────────────────────── */
+
+    .s-art {
+        color: var(--color-graphite);
+        font-size: 1.06rem;
+        line-height: 1.78;
+        overflow-wrap: break-word;
+    }
+
+    [dir='rtl'] .s-art,
+    .s-art[dir='rtl'] {
+        font-size: 1.1rem;
+        line-height: 2;
+    }
+
+    .s-art > * {
+        margin-block: 0;
+    }
+
+    .s-art > * + * {
+        margin-top: 1.25em;
+    }
+
+    /* The opening paragraph is set a little larger. */
+    .s-art > p:first-child {
+        color: var(--color-ink);
+        font-size: 1.18em;
+        line-height: 1.64;
+    }
+
+    .s-art h2,
+    .s-art h3 {
+        color: var(--color-ink);
+        font-family: var(--font-display);
+        font-weight: 700;
+        text-wrap: balance;
+        /* A link to a section lands with its heading clear of the menu. */
+        scroll-margin-top: calc(var(--header-h) + 26px);
+    }
+
+    /* A section opens under a short yellow rule. */
+    .s-art h2 {
+        position: relative;
+        margin-top: 2.5em;
+        padding-top: 1.05rem;
+        font-size: clamp(1.55rem, 2.3vw, 2rem);
+        letter-spacing: -0.03em;
+        line-height: 1.15;
+    }
+
+    .s-art h2::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        inset-inline-start: 0;
+        width: 2.5rem;
+        height: 3px;
+        border-radius: 3px;
+        background: var(--color-brand);
+    }
+
+    .s-art h3 {
+        margin-top: 2em;
+        font-size: clamp(1.18rem, 1.6vw, 1.32rem);
+        letter-spacing: -0.02em;
+        line-height: 1.25;
+    }
+
+    [dir='rtl'] .s-art h2,
+    [dir='rtl'] .s-art h3 {
+        letter-spacing: 0;
+        line-height: 1.45;
+    }
+
+    .s-art h2 + *,
+    .s-art h3 + * {
+        margin-top: 0.8em;
+    }
+
+    .s-art strong {
+        color: var(--color-ink);
+        font-weight: 600;
+    }
+
+    .s-art a {
+        color: var(--color-ink);
+        font-weight: 500;
+        text-decoration: underline;
+        text-decoration-color: var(--color-brand);
+        text-decoration-thickness: 2px;
+        text-underline-offset: 4px;
+        transition: background-color 0.2s;
+    }
+
+    .s-art a:hover {
+        background: var(--color-brand-tint);
+    }
+
+    /* A link on a line of its own is a way on: bolder, with an arrow. */
+    .s-art .s-art-go {
+        margin-top: 0.75em;
+    }
+
+    .s-art .s-art-go a {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding-bottom: 2px;
+        border-bottom: 1.5px solid currentColor;
+        color: var(--color-brand-deep);
+        font-size: 0.98rem;
+        font-weight: 600;
+        line-height: 1.4;
+        text-decoration: none;
+    }
+
+    .s-art .s-art-go a::after {
+        content: '→';
+        transition: transform 0.25s;
+    }
+
+    [dir='rtl'] .s-art .s-art-go a::after {
+        content: '←';
+    }
+
+    .s-art .s-art-go a:hover {
+        background: none;
+        color: var(--color-ink);
+    }
+
+    .s-art .s-art-go a:hover::after {
+        transform: translateX(4px);
+    }
+
+    [dir='rtl'] .s-art .s-art-go a:hover::after {
+        transform: translateX(-4px);
+    }
+
+    .s-art ul,
+    .s-art ol {
+        display: grid;
+        gap: 0.55em;
+        padding: 0;
+        list-style: none;
+    }
+
+    .s-art li {
+        position: relative;
+    }
+
+    .s-art ul > li {
+        padding-inline-start: 1.7rem;
+    }
+
+    .s-art ul > li::before {
+        top: 0.66em;
+    }
+
+    [dir='rtl'] .s-art ul > li::before {
+        top: 0.82em;
+    }
+
+    /* Numbered steps count in the heading type. */
+    .s-art ol {
+        counter-reset: step;
+    }
+
+    .s-art ol > li {
+        padding-inline-start: 2.5rem;
+        counter-increment: step;
+    }
+
+    .s-art ol > li::before {
+        content: counter(step, decimal-leading-zero);
+        position: absolute;
+        top: 0.12em;
+        inset-inline-start: 0;
+        color: var(--color-brand-deep);
+        font-family: var(--font-display);
+        font-size: 0.9em;
+        font-variant-numeric: tabular-nums;
+        font-weight: 700;
+    }
+
+    /* A quotation is set large, on a yellow rule. */
+    .s-art blockquote {
+        margin-block: 2em;
+        padding-block: 0.15rem;
+        padding-inline-start: clamp(1.1rem, 2vw, 1.6rem);
+        border-inline-start: 3px solid var(--color-brand);
+        color: var(--color-ink);
+        font-family: var(--font-display);
+        font-size: clamp(1.28rem, 2vw, 1.6rem);
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        line-height: 1.36;
+        text-wrap: balance;
+    }
+
+    [dir='rtl'] .s-art blockquote {
+        letter-spacing: 0;
+        line-height: 1.7;
+    }
+
+    .s-art blockquote > * {
+        margin: 0;
+    }
+
+    .s-art blockquote > * + * {
+        margin-top: 0.6em;
+    }
+
+    .s-art figure {
+        margin-block: 2.2em;
+    }
+
+    .s-art figure img {
+        display: block;
+        width: 100%;
+        height: auto;
+        border-radius: 16px;
+        background: var(--color-mist);
+    }
+
+    .s-art figcaption {
+        margin-top: 0.8rem;
+        padding-inline-start: 0.95rem;
+        border-inline-start: 2px solid var(--color-brand);
+        color: var(--color-dim);
+        font-size: 0.87rem;
+        line-height: 1.55;
+    }
+
+    /* A picture set inside a line of text. */
+    .s-art p img {
+        max-width: 100%;
+        height: auto;
+        border-radius: 12px;
+    }
+
+    /* A table scrolls sideways by itself on a narrow screen. */
+    .s-art-table {
+        overflow-x: auto;
+        margin-block: 2em;
+        border: 1px solid var(--color-line);
+        border-radius: 14px;
+    }
+
+    .s-art table {
+        width: 100%;
+        min-width: 26rem;
+        border-collapse: collapse;
+        font-size: 0.95rem;
+        line-height: 1.5;
+    }
+
+    .s-art th {
+        padding: 0.85rem 1.1rem;
+        background: var(--color-coal);
+        color: #fff;
+        font-family: var(--font-display);
+        font-size: 0.8rem;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-align: start;
+        text-transform: uppercase;
+        white-space: nowrap;
+    }
+
+    [dir='rtl'] .s-art th {
+        font-size: 0.92rem;
+        letter-spacing: 0;
+    }
+
+    .s-art td {
+        padding: 0.8rem 1.1rem;
+        border-top: 1px solid var(--color-line);
+        vertical-align: top;
+    }
+
+    .s-art td:first-child {
+        color: var(--color-ink);
+        font-family: var(--font-display);
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .s-art tbody tr:nth-child(even) td {
+        background: #fafbfc;
+    }
+
+    .s-art hr {
+        height: 1px;
+        margin-block: 2.4em;
+        border: 0;
+        background: var(--color-line);
+    }
+
+    .s-art code {
+        padding: 0.1em 0.35em;
+        border-radius: 5px;
+        background: var(--color-mist);
+        font-size: 0.92em;
+    }
+
+    /* ── The end of the article ─────────────────────────────────────────── */
+
+    .s-aend {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem 1.5rem;
+        margin-top: clamp(2.2rem, 3.4vw, 3rem);
+        padding-top: 1.4rem;
+        border-top: 1px solid var(--color-line);
+    }
+
+    .s-aend p {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem 1rem;
+        margin: 0;
+        color: var(--color-dim);
+        font-size: 0.88rem;
+    }
+
+    /* The way to a quote: a slim yellow bar, as in the footer. */
+    .s-aask {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1.25rem;
+        overflow: hidden;
+        margin-top: clamp(1.8rem, 2.6vw, 2.4rem);
+        padding: 0.9rem 1.4rem;
+        padding-inline-end: 0.95rem;
+        border-radius: 16px;
+        background: var(--color-brand);
+        color: var(--color-ink);
+    }
+
+    .s-aask::before {
+        content: '';
+        position: absolute;
+        inset-block: 0;
+        inset-inline-end: 0;
+        width: 46%;
+        background: repeating-linear-gradient(
+            -45deg,
+            rgb(var(--rgb-coal) / 0.1) 0 12px,
+            transparent 12px 24px
+        );
+        mask-image: linear-gradient(to left, #000, transparent);
+    }
+
+    [dir='rtl'] .s-aask::before {
+        mask-image: linear-gradient(to right, #000, transparent);
+    }
+
+    .s-aask-text {
+        position: relative;
+        display: grid;
+        gap: 0.1rem;
+        min-width: 0;
+    }
+
+    .s-aask small {
+        color: rgb(var(--rgb-coal) / 0.8);
+        font-size: 0.84rem;
+        font-weight: 600;
+        line-height: 1.4;
+    }
+
+    .s-aask strong {
+        font-family: var(--font-display);
+        font-size: clamp(1.4rem, 2vw, 1.75rem);
+        font-weight: 800;
+        letter-spacing: -0.03em;
+        line-height: 1.1;
+    }
+
+    [dir='rtl'] .s-aask strong {
+        font-size: clamp(1.3rem, 1.8vw, 1.6rem);
+        letter-spacing: 0;
+        line-height: 1.4;
+    }
+
+    .s-aask-go {
+        position: relative;
+        display: grid;
+        flex: none;
+        place-items: center;
+        width: 2.9rem;
+        height: 2.9rem;
+        border-radius: 50%;
+        background: var(--color-coal);
+        color: #fff;
+        transition: transform 0.35s var(--ease);
+    }
+
+    .s-aask-go svg {
+        width: 19px;
+        height: 19px;
+    }
+
+    .s-aask:hover .s-aask-go {
+        transform: rotate(45deg) scale(1.06);
+    }
+
+    [dir='rtl'] .s-aask:hover .s-aask-go {
+        transform: rotate(-45deg) scale(1.06);
+    }
+
+    /* ── Posts to read next ─────────────────────────────────────────────── */
+
+    .s-amore {
+        padding-block: clamp(60px, 7.4vw, 112px);
+    }
+
+    .s-amore-head {
+        max-width: 44rem;
+    }
+
+    .s-amore-head h2 {
+        margin-top: 0.95rem;
+    }
+
+    .s-amore-head > p:last-child {
+        margin: 1rem 0 0;
+        font-size: 1.04rem;
+    }
+
+    .s-amore .s-jgrid {
+        margin-top: clamp(34px, 4.2vw, 56px);
+    }
+
+    /* Further down the page the cards come in as they are scrolled to,
+       not as the page opens. */
+    .s-amore .s-jcard {
+        animation: none;
+    }
+
+    .s-amore-all {
+        margin: clamp(34px, 4.2vw, 54px) 0 0;
+    }
+
+    /* ── For visitors who ask for less motion ───────────────────────────── */
+
+    @media (prefers-reduced-motion: reduce) {
+        .s-jh-line > span,
+        .s-jh-rule,
+        .s-ah-rule,
+        .s-jbar,
+        .s-jchip,
+        .s-jcover-pic,
+        .s-jcover-pic img,
+        .s-jcover-words > *,
+        .s-jcard,
+        .s-jempty,
+        .s-acover figure,
+        .s-ashare button.is-done {
+            animation: none;
+        }
+
+        .s-jtabs-thumb,
+        .s-jsearch::after,
+        .s-jcard-pic,
+        .s-jcard-pic img,
+        .s-jcover-pic img,
+        .s-jcover-go,
+        .s-jcard-go,
+        .s-jread > span,
+        .s-jcover-title a,
+        .s-jcard-title a {
+            transition: none;
+        }
+
+        .s-jcover-pic img,
+        .s-acover img {
+            transform: none;
+        }
+    }
+}

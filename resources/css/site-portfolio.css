@@ -1,0 +1,527 @@
+/*
+ * KLC public site: the portfolio page.
+ *
+ * Kept apart from site.css, which it follows in app.css. It uses that
+ * file's colours, type and easing, and nothing from the other pages' own
+ * files; only what belongs to this page is here:
+ *
+ *   the top of the page  (.s-pf-top)
+ *   the row of sectors   (.s-pf-filter)
+ *   the jobs             (.s-pf-grid, .s-pf-job)
+ */
+
+/* The picture at the top opens along its slanted edge, from the far side
+   of the page. */
+@keyframes s-pf-open {
+    from {
+        clip-path: polygon(100% 0, 100% 0, 100% 100%, 100% 100%);
+    }
+}
+
+@keyframes s-pf-open-rtl {
+    from {
+        clip-path: polygon(0 0, 0 0, 0 100%, 0 100%);
+    }
+}
+
+@keyframes s-pf-settle {
+    from {
+        transform: scale(1.14);
+    }
+}
+
+/* The yellow line beside the cut, running up it from the foot. */
+@keyframes s-pf-run {
+    from {
+        clip-path: polygon(0 100%, 4px 100%, 4px 100%, 0 100%);
+    }
+}
+
+@keyframes s-pf-run-rtl {
+    from {
+        clip-path: polygon(
+            calc(100% - 4px) 100%,
+            100% 100%,
+            100% 100%,
+            calc(100% - 4px) 100%
+        );
+    }
+}
+
+@keyframes s-pf-line-up {
+    from {
+        transform: translateY(115%);
+    }
+}
+
+/* The jobs coming in when another sector is chosen. */
+@keyframes s-pf-swap {
+    from {
+        opacity: 0;
+        transform: translateY(18px);
+    }
+}
+
+@layer components {
+    /* ── The top of the page ────────────────────────────────────────────── */
+
+    /* Charcoal, with the picture cut out of it on the slant. On small
+       screens the picture lies under the words, its top edge sloping. */
+    .s-pf-top {
+        /* How far the cut leans, as a share of the picture's width. */
+        --lean: 16%;
+
+        position: relative;
+        isolation: isolate;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        padding-top: calc(var(--header-h) + clamp(26px, 4.4vw, 68px));
+        background: var(--color-coal);
+        color: #fff;
+    }
+
+    .s-pf-words {
+        position: relative;
+        z-index: 2;
+        padding-bottom: clamp(28px, 4vw, 44px);
+    }
+
+    .s-pf-title {
+        font-size: clamp(2.5rem, 5.3vw, 4.5rem);
+        font-weight: 600;
+        line-height: 1.04;
+    }
+
+    [dir='rtl'] .s-pf-title {
+        font-size: clamp(2.2rem, 4.4vw, 3.7rem);
+        line-height: 1.3;
+    }
+
+    /* Each line of the heading rises out of its own slot. */
+    .s-pf-line {
+        display: block;
+        overflow: hidden;
+        margin-bottom: -0.12em;
+        padding-bottom: 0.12em;
+    }
+
+    .s-pf-line > span {
+        display: block;
+        animation: s-pf-line-up 0.95s var(--ease) both;
+        animation-delay: calc(0.15s + var(--rise, 0) * 0.13s);
+    }
+
+    /* The sentence under the heading, led by the slanted tick. */
+    .s-pf-intro {
+        position: relative;
+        max-width: 40ch;
+        margin: clamp(1.3rem, 2.2vw, 1.9rem) 0 0;
+        padding-inline-start: 2.3rem;
+        color: rgb(255 255 255 / 0.8);
+        font-size: clamp(1rem, 1.25vw, 1.12rem);
+        line-height: 1.62;
+    }
+
+    .s-pf-intro::before {
+        content: '';
+        position: absolute;
+        inset-block-start: 0.4em;
+        inset-inline-start: 0;
+        width: 21px;
+        height: 16px;
+        background: var(--color-brand);
+        clip-path: polygon(30% 0, 100% 0, 70% 100%, 0 100%);
+    }
+
+    [dir='rtl'] .s-pf-intro::before {
+        transform: scaleX(-1);
+    }
+
+    .s-pf-shot {
+        position: relative;
+        order: 2;
+        height: clamp(210px, 54vw, 330px);
+        clip-path: polygon(0 15%, 100% 0, 100% 100%, 0 100%);
+    }
+
+    .s-pf-shot img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: 50% 64%;
+        animation: s-pf-settle 2.4s var(--ease) both;
+    }
+
+    .s-pf-cut {
+        display: none;
+    }
+
+    @media (min-width: 900px) {
+        .s-pf-top {
+            display: block;
+            min-height: clamp(450px, 60vh, 548px);
+        }
+
+        .s-pf-words {
+            padding-bottom: clamp(40px, 5vw, 64px);
+        }
+
+        .s-pf-title {
+            max-width: 9.5em;
+        }
+
+        .s-pf-intro {
+            max-width: 41ch;
+        }
+
+        .s-pf-shot {
+            position: absolute;
+            inset-block: 0;
+            inset-inline-end: 0;
+            z-index: 0;
+            width: 58%;
+            height: auto;
+            clip-path: polygon(var(--lean) 0, 100% 0, 100% 100%, 0 100%);
+            animation: s-pf-open 1.35s var(--ease) 0.1s backwards;
+        }
+
+        [dir='rtl'] .s-pf-shot {
+            clip-path: polygon(
+                0 0,
+                calc(100% - var(--lean)) 0,
+                100% 100%,
+                0 100%
+            );
+            animation-name: s-pf-open-rtl;
+        }
+
+        /* Shade under the menu, whose words are white. */
+        .s-pf-shot::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(
+                180deg,
+                rgb(var(--rgb-coal) / 0.8) 0,
+                rgb(var(--rgb-coal) / 0.34) var(--header-h),
+                rgb(var(--rgb-coal) / 0) calc(var(--header-h) + 96px)
+            );
+        }
+
+        .s-pf-shot img {
+            object-position: 46% 50%;
+        }
+
+        /* The line beside the cut: the picture's own shape, moved a little
+           toward the words and narrowed to a stroke. */
+        .s-pf-cut {
+            position: absolute;
+            inset-block: 0;
+            inset-inline-end: 20px;
+            z-index: 1;
+            display: block;
+            width: 58%;
+            background: var(--color-brand);
+            clip-path: polygon(
+                var(--lean) 0,
+                calc(var(--lean) + 4px) 0,
+                4px 100%,
+                0 100%
+            );
+            /* It starts below the menu, so it does not cross its words. */
+            mask-image: linear-gradient(
+                180deg,
+                transparent calc(var(--header-h) + 4px),
+                #000 calc(var(--header-h) + 54px)
+            );
+            pointer-events: none;
+            animation: s-pf-run 1.05s var(--ease) 0.75s backwards;
+        }
+
+        [dir='rtl'] .s-pf-cut {
+            clip-path: polygon(
+                calc(100% - var(--lean) - 4px) 0,
+                calc(100% - var(--lean)) 0,
+                100% 100%,
+                calc(100% - 4px) 100%
+            );
+            animation-name: s-pf-run-rtl;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .s-pf-shot,
+        .s-pf-shot img,
+        .s-pf-cut,
+        .s-pf-line > span,
+        .s-pf-grid {
+            animation: none !important;
+        }
+    }
+
+    /* ── The row of sectors ─────────────────────────────────────────────── */
+
+    .s-pf-filter {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.2rem clamp(1.1rem, 2.4vw, 2.2rem);
+        margin-bottom: clamp(36px, 5vw, 68px);
+        border-bottom: 1px solid var(--color-line);
+    }
+
+    .s-pf-filter button {
+        position: relative;
+        display: inline-flex;
+        align-items: baseline;
+        gap: 0.45rem;
+        padding: 0.3rem 0 0.95rem;
+        border: 0;
+        background: none;
+        color: var(--color-dim);
+        font-family: var(--font-display);
+        font-size: clamp(1.02rem, 1.5vw, 1.28rem);
+        font-weight: 600;
+        letter-spacing: -0.01em;
+        cursor: pointer;
+        transition: color 0.3s;
+    }
+
+    [dir='rtl'] .s-pf-filter button {
+        letter-spacing: 0;
+    }
+
+    .s-pf-filter bdi {
+        color: var(--color-dim);
+        font-size: 0.72rem;
+        font-weight: 600;
+    }
+
+    .s-pf-filter button::after {
+        content: '';
+        position: absolute;
+        inset: auto 0 -1px;
+        height: 3px;
+        background: var(--color-brand);
+        transform: scaleX(0);
+        transform-origin: 0 50%;
+        transition: transform 0.45s var(--ease);
+    }
+
+    [dir='rtl'] .s-pf-filter button::after {
+        transform-origin: 100% 50%;
+    }
+
+    .s-pf-filter button:hover,
+    .s-pf-filter button.is-on {
+        color: var(--color-ink);
+    }
+
+    .s-pf-filter button.is-on::after {
+        transform: scaleX(1);
+    }
+
+    .s-pf-filter button.is-on bdi {
+        color: var(--color-brand-deep);
+    }
+
+    /* ── The jobs ───────────────────────────────────────────────────────── */
+
+    .s-pf-grid {
+        display: grid;
+        gap: clamp(48px, 7vw, 88px) clamp(28px, 4.6vw, 68px);
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        animation: s-pf-swap 0.6s var(--ease) both;
+    }
+
+    /* The picture: uncovered from its foot as the job comes on screen,
+       drifting against its frame as the page moves (--y, set by the
+       page), and drawn a little closer under the pointer. */
+    .s-pf-pic {
+        position: relative;
+        aspect-ratio: 3 / 2;
+        margin: 0;
+        overflow: hidden;
+        border-radius: clamp(10px, 1vw, 14px);
+        background: var(--color-mist);
+        clip-path: inset(0 round clamp(10px, 1vw, 14px));
+        transition: clip-path 1.15s var(--ease);
+    }
+
+    .s-pf-job.is-wait .s-pf-pic {
+        clip-path: inset(100% 0 0 round clamp(10px, 1vw, 14px));
+    }
+
+    .s-pf-pic img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        scale: 1.12;
+        translate: 0 calc(var(--y, 0) * -26px);
+        transition: scale 1.5s var(--ease);
+    }
+
+    .s-pf-job.is-wait .s-pf-pic img {
+        scale: 1.3;
+    }
+
+    .s-pf-job:hover .s-pf-pic img {
+        scale: 1.17;
+    }
+
+    .s-pf-pic figcaption {
+        position: absolute;
+        inset-block-start: 14px;
+        inset-inline-start: 14px;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.55rem;
+        padding: 0.36rem 0.85rem 0.36rem 0.7rem;
+        border-radius: 999px;
+        background: #fff;
+        box-shadow: 0 10px 24px -14px rgb(var(--rgb-coal) / 0.6);
+        color: var(--color-ink);
+        font-size: 0.8rem;
+        font-weight: 600;
+        line-height: 1.2;
+    }
+
+    .s-pf-pic figcaption bdi {
+        color: var(--color-brand-deep);
+    }
+
+    .s-pf-text {
+        padding-top: 1.35rem;
+        transition:
+            opacity 0.9s var(--ease) 0.18s,
+            transform 0.9s var(--ease) 0.18s;
+    }
+
+    .s-pf-job.is-wait .s-pf-text {
+        opacity: 0;
+        transform: translateY(22px);
+    }
+
+    .s-pf-place {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+        margin: 0;
+        color: var(--color-brand-deep);
+        font-size: 0.85rem;
+        font-weight: 600;
+    }
+
+    .s-pf-place svg {
+        flex: none;
+        width: 15px;
+        height: 15px;
+    }
+
+    .s-pf-job h3 {
+        max-width: 22ch;
+        margin-top: 0.5rem;
+        font-size: clamp(1.45rem, 2.2vw, 1.95rem);
+        line-height: 1.12;
+    }
+
+    [dir='rtl'] .s-pf-job h3 {
+        line-height: 1.45;
+    }
+
+    .s-pf-body {
+        max-width: 54ch;
+        margin: 0.7rem 0 0;
+        color: var(--color-graphite);
+        font-size: 0.98rem;
+    }
+
+    .s-pf-facts {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        margin: 1.3rem 0 0;
+        border-top: 1px solid var(--color-line);
+    }
+
+    .s-pf-facts > div {
+        padding: 0.85rem 0.8rem 0.85rem 0;
+        border-bottom: 1px solid var(--color-line);
+    }
+
+    [dir='rtl'] .s-pf-facts > div {
+        padding: 0.85rem 0 0.85rem 0.8rem;
+    }
+
+    .s-pf-facts dt {
+        color: var(--color-dim);
+        font-size: 0.76rem;
+        font-weight: 500;
+        line-height: 1.3;
+    }
+
+    .s-pf-facts dd {
+        margin: 0.25rem 0 0;
+        color: var(--color-ink);
+        font-size: 0.95rem;
+        font-weight: 600;
+        line-height: 1.2;
+    }
+
+    .s-pf-facts .s-num {
+        font-size: 1.3rem;
+    }
+
+    /* The services that went with the job, as one line. */
+    .s-pf-with {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 0.25rem 0.5rem;
+        margin: 0.95rem 0 0;
+        color: var(--color-dim);
+        font-size: 0.86rem;
+    }
+
+    .s-pf-with span {
+        margin-inline-end: 0.35rem;
+    }
+
+    .s-pf-with b {
+        color: var(--color-ink);
+        font-weight: 600;
+    }
+
+    .s-pf-with b + b::before {
+        content: '/';
+        margin-inline-end: 0.5rem;
+        color: var(--color-brand);
+        font-weight: 700;
+    }
+
+    @media (min-width: 560px) {
+        .s-pf-facts {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+    }
+
+    /* Two abreast, the second column set lower than the first. */
+    @media (min-width: 900px) {
+        .s-pf-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .s-pf-job:nth-child(even) {
+            margin-top: clamp(56px, 8vw, 124px);
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .s-pf-pic,
+        .s-pf-pic img,
+        .s-pf-text {
+            transition: none;
+        }
+    }
+}

@@ -1,0 +1,1875 @@
+/*
+ * KLC public site: the leasing page.
+ *
+ * Kept apart from site.css, which it follows in app.css. It uses that
+ * file's colours, type, easing, buttons and section styles, and nothing
+ * from the other pages' own files; only what belongs to this page is here:
+ *
+ *   the top of the page  (.s-lh, .s-rail)
+ *   the term planner     (.s-plan)
+ *   the term sheet       (.s-sheet)
+ *   who brings what      (.s-cover, .s-switch, .s-extras)
+ *   how a hire runs      (.s-run)
+ */
+
+/* The picture at the top comes in along its road as the page opens, and
+   after that drifts very slowly. */
+@keyframes s-lh-arrive {
+    from {
+        opacity: 0;
+        transform: translate3d(-3.5%, 0, 0);
+    }
+}
+
+@keyframes s-lh-drift {
+    from {
+        transform: scale(1) translate3d(-0.7%, 0, 0);
+    }
+
+    to {
+        transform: scale(1.04) translate3d(0.7%, 0, 0);
+    }
+}
+
+@keyframes s-lh-line-up {
+    from {
+        transform: translateY(115%);
+    }
+}
+
+/* A figure or a value stepping in when it changes. */
+@keyframes s-lease-tick {
+    from {
+        opacity: 0;
+        transform: translateY(0.38em);
+    }
+}
+
+@keyframes s-word-in {
+    from {
+        transform: translateY(130%);
+    }
+}
+
+/* The word that leaves goes well clear of its slot and is then put out of
+   sight, so the tail of a letter cannot show at the slot's edge. */
+@keyframes s-word-out {
+    to {
+        transform: translateY(-130%);
+        visibility: hidden;
+    }
+}
+
+/* The line over a term on the rail, filling while the heading rests on
+   that term's word. */
+@keyframes s-dwell {
+    from {
+        clip-path: inset(0 100% 0 0);
+    }
+
+    to {
+        clip-path: inset(0);
+    }
+}
+
+@keyframes s-dwell-rtl {
+    from {
+        clip-path: inset(0 0 0 100%);
+    }
+
+    to {
+        clip-path: inset(0);
+    }
+}
+
+@keyframes s-bar-up {
+    from {
+        scale: 1 0;
+    }
+}
+
+@keyframes s-swap-in {
+    from {
+        opacity: 0;
+        transform: translateY(14px);
+    }
+}
+
+@keyframes s-row-in {
+    from {
+        opacity: 0;
+        transform: translateY(18px);
+    }
+}
+
+/* A line of the list that has just changed hands. */
+@keyframes s-moved {
+    0%,
+    45% {
+        background: rgb(var(--rgb-brand) / 0.2);
+        box-shadow: 0 0 0 6px rgb(var(--rgb-brand) / 0.2);
+    }
+}
+
+@layer components {
+    .klc-site {
+        /* 1 where the page reads left to right, -1 where it reads right
+           to left, for things that slide sideways. */
+        --dir: 1;
+        --toward: to right;
+    }
+
+    .klc-site[dir='rtl'] {
+        --dir: -1;
+        --toward: to left;
+    }
+
+    /* ── The top of the page ────────────────────────────────────────────── */
+
+    /* Charcoal, open, with nothing boxed: the words, a picture of a KLC
+       crane on the road clearing out of the charcoal beside them, and the
+       four terms on a fine rail along the foot. */
+    .s-lh {
+        /* How deep the rail at the foot is. On wide screens the crane is
+           centred in the space between the menu and the rail. */
+        --rail-h: 5.75rem;
+
+        position: relative;
+        isolation: isolate;
+        overflow: hidden;
+        padding-top: calc(var(--header-h) + clamp(20px, 2.9vw, 46px));
+        background: var(--color-coal);
+        color: #fff;
+    }
+
+    /* Shade over the picture: under the menu, whose words are white, and
+       at the foot, where the rail is. */
+    .s-lh::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background:
+            linear-gradient(
+                180deg,
+                rgb(var(--rgb-coal) / 0.7) 0,
+                rgb(var(--rgb-coal) / 0.3) var(--header-h),
+                rgb(var(--rgb-coal) / 0) calc(var(--header-h) + 80px)
+            ),
+            linear-gradient(
+                0deg,
+                rgb(var(--rgb-coal) / 0.94) 0,
+                rgb(var(--rgb-coal) / 0.8) var(--rail-h),
+                rgb(var(--rgb-coal) / 0) calc(var(--rail-h) + 110px)
+            );
+        pointer-events: none;
+    }
+
+    /* The picture. On small screens it is the crane alone, across the
+       page between the words and the rail, clearing out of the charcoal
+       above and below it. */
+    .s-lh-bg {
+        position: relative;
+        z-index: -2;
+        width: min(100%, 680px);
+        margin: clamp(2px, 1.2vw, 12px) auto 0;
+        aspect-ratio: 2080 / 1240;
+        mask-image:
+            linear-gradient(
+                180deg,
+                transparent 0,
+                #000 20%,
+                #000 82%,
+                transparent 100%
+            ),
+            linear-gradient(
+                90deg,
+                transparent 0,
+                #000 7%,
+                #000 93%,
+                transparent 100%
+            );
+        mask-composite: intersect;
+    }
+
+    .s-lh-bg picture {
+        display: block;
+        height: 100%;
+        animation: s-lh-arrive 1.5s var(--ease) 0.15s backwards;
+    }
+
+    .s-lh-bg img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        animation: s-lh-drift 26s ease-in-out infinite alternate;
+    }
+
+    @media (min-width: 760px) {
+        /* On wider screens the whole road, running off the far edge of the
+           page. The cut is 3475 by 2160 and the crane is 0.509 of the way
+           down it, between 0.20 and 0.71 of the way across from the side
+           the words are on: those figures come from
+           storage/app/leasing-hero. So at this width the crane is clear of
+           the words, and stops short of the hook that hangs in the margin. */
+        .s-lh-bg {
+            position: absolute;
+            inset-inline-end: 0;
+            top: calc(
+                var(--header-h) + (100% - var(--header-h) - var(--rail-h)) / 2
+            );
+            width: 68.5vw;
+            margin: 0;
+            aspect-ratio: 3475 / 2160;
+            translate: 0 -50.9%;
+            mask-image:
+                linear-gradient(
+                    var(--toward),
+                    transparent 0,
+                    rgb(0 0 0 / 0.5) 9%,
+                    #000 20%
+                ),
+                linear-gradient(
+                    180deg,
+                    transparent 0,
+                    #000 12%,
+                    #000 88%,
+                    transparent 100%
+                );
+        }
+    }
+
+    /* Wider than the picture was made for: it stops growing, stays by
+       the words, and clears at its far edge as well. */
+    @media (min-width: 1921px) {
+        .s-lh-bg {
+            inset-inline-end: calc(50vw - 960px);
+            width: 1316px;
+            mask-image:
+                linear-gradient(
+                    var(--toward),
+                    transparent 0,
+                    rgb(0 0 0 / 0.5) 9%,
+                    #000 20%,
+                    #000 84%,
+                    transparent 100%
+                ),
+                linear-gradient(
+                    180deg,
+                    transparent 0,
+                    #000 12%,
+                    #000 88%,
+                    transparent 100%
+                );
+        }
+    }
+
+    /* The heading: set light, in two lines, with the word that rolls set
+       heavy and in yellow. */
+    .s-lh-title {
+        font-size: clamp(2.3rem, 4.5vw, 4.25rem);
+        font-weight: 300;
+        line-height: 1.06;
+        text-wrap: nowrap;
+    }
+
+    [dir='rtl'] .s-lh-title {
+        font-size: clamp(2.05rem, 3.9vw, 3.6rem);
+        font-weight: 400;
+        line-height: 1.3;
+    }
+
+    /* Each line of the heading rises out of its own slot. The slot is a
+       little deeper than the line, so the tails of the letters are not
+       cut off, and takes the extra back so the lines stay as close. */
+    .s-lh-line {
+        display: block;
+        overflow: clip;
+        margin-block: -0.06em -0.16em;
+        padding-block: 0.06em 0.16em;
+    }
+
+    .s-lh-line > span {
+        display: block;
+        animation: s-lh-line-up 1.05s var(--ease) backwards;
+        animation-delay: calc(0.12s + var(--rise, 0) * 0.13s);
+    }
+
+    /* The heading as one plain sentence: for screen readers, and shown in
+       place of the rolling one where motion is not wanted. */
+    .s-lh-plain {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
+    .s-lh-live {
+        display: block;
+    }
+
+    /* The second line: "by the", then the rolling word. The word leaving
+       and the word arriving share one place. */
+    .s-lh-line > .s-lh-second {
+        display: flex;
+        align-items: baseline;
+        column-gap: 0.24em;
+    }
+
+    .s-lh-roll {
+        display: inline-grid;
+        justify-items: start;
+    }
+
+    .s-lh-word {
+        grid-area: 1 / 1;
+        font-weight: 800;
+    }
+
+    [dir='rtl'] .s-lh-word {
+        font-weight: 700;
+    }
+
+    .s-lh-word.is-in {
+        animation: s-word-in 0.8s var(--ease) both;
+    }
+
+    .s-lh-word.is-out {
+        animation: s-word-out 0.8s var(--ease) both;
+    }
+
+    /* The description, hung on a fine yellow line. */
+    .s-lh-intro {
+        /* Never so wide that it runs under the crane. */
+        max-width: min(40ch, 100%);
+        margin-top: clamp(1rem, 1.6vw, 1.5rem);
+        padding-inline-start: 1.05rem;
+        border-inline-start: 2px solid var(--color-brand);
+        color: rgb(255 255 255 / 0.82);
+        font-size: clamp(0.96rem, 1.1vw, 1.06rem);
+        line-height: 1.65;
+    }
+
+    @media (min-width: 760px) {
+        .s-lh-intro {
+            max-width: min(40ch, 39vw);
+        }
+    }
+
+    /* The four terms, on a rail along the foot: a fine line over each,
+       and a yellow one that runs along it while the heading rests on that
+       term's word. */
+    .s-rail {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: clamp(16px, 2.6vw, 44px);
+        margin: 0;
+        padding: 0 0 clamp(12px, 1.6vw, 22px);
+        list-style: none;
+    }
+
+    @media (min-width: 720px) {
+        .s-rail {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+    }
+
+    @media (min-width: 760px) {
+        .s-lh-foot {
+            margin-top: clamp(30px, 4vw, 62px);
+        }
+    }
+
+    .s-rail li {
+        position: relative;
+        border-top: 1px solid rgb(255 255 255 / 0.22);
+    }
+
+    .s-rail li::before {
+        content: '';
+        position: absolute;
+        inset-inline: 0;
+        top: -1px;
+        height: 2px;
+        background: var(--color-brand);
+        opacity: 0;
+    }
+
+    .s-rail li.is-on::before {
+        opacity: 1;
+        animation: s-dwell var(--dwell, 2.8s) linear both;
+    }
+
+    [dir='rtl'] .s-rail li.is-on::before {
+        animation-name: s-dwell-rtl;
+    }
+
+    /* While the visitor is pointing at the rail the line stays full. */
+    .s-rail.is-held li.is-on::before {
+        animation: none;
+    }
+
+    .s-rail button {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) 16px;
+        column-gap: 0.7rem;
+        align-items: baseline;
+        width: 100%;
+        padding: 0.85rem 0 0.5rem;
+        color: #fff;
+        text-align: start;
+        cursor: pointer;
+    }
+
+    .s-rail-no {
+        grid-row: 1 / span 2;
+        color: rgb(255 255 255 / 0.42);
+        font-family: var(--font-display);
+        font-size: 0.72rem;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        letter-spacing: 0.08em;
+        transition: color 0.3s ease;
+    }
+
+    .s-rail-name {
+        grid-column: 2;
+        font-family: var(--font-display);
+        font-size: clamp(1.02rem, 1.32vw, 1.24rem);
+        font-weight: 700;
+        letter-spacing: -0.012em;
+        line-height: 1.25;
+        white-space: nowrap;
+        transition: color 0.3s ease;
+    }
+
+    [dir='rtl'] .s-rail-name {
+        font-family: var(--font-arabic);
+        letter-spacing: 0;
+    }
+
+    .s-rail-span {
+        grid-column: 2;
+        color: rgb(255 255 255 / 0.62);
+        font-size: 0.8rem;
+        line-height: 1.5;
+        white-space: nowrap;
+    }
+
+    .s-rail svg {
+        grid-row: 1 / span 2;
+        grid-column: 3;
+        align-self: center;
+        width: 16px;
+        height: 16px;
+        color: var(--color-brand);
+        opacity: 0;
+        transform: translateY(-5px);
+        transition:
+            opacity 0.3s ease,
+            transform 0.4s var(--ease);
+    }
+
+    .s-rail li.is-on .s-rail-no,
+    .s-rail li.is-on .s-rail-name {
+        color: var(--color-brand);
+    }
+
+    .s-rail li.is-on svg {
+        opacity: 1;
+        transform: none;
+    }
+
+    .s-rail button:focus-visible {
+        outline: 2px solid var(--color-brand);
+        outline-offset: 4px;
+        border-radius: 4px;
+    }
+
+    /* ── The term planner ───────────────────────────────────────────────── */
+
+    .s-plan {
+        display: grid;
+        overflow: clip;
+        border: 1px solid var(--color-line);
+        border-radius: 24px;
+        background: #fff;
+        box-shadow: 0 50px 100px -60px rgb(var(--rgb-coal) / 0.5);
+    }
+
+    @media (min-width: 1024px) {
+        .s-plan {
+            grid-template-columns: minmax(0, 1.62fr) minmax(0, 1fr);
+        }
+    }
+
+    .s-plan-main {
+        min-width: 0;
+        padding: clamp(22px, 3.2vw, 44px);
+        container-type: inline-size;
+    }
+
+    .s-plan-top {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 0.8rem 2rem;
+    }
+
+    .s-plan-read {
+        margin: 0;
+    }
+
+    .s-plan-read span {
+        display: block;
+        color: var(--color-brand-deep);
+        font-family: var(--font-display);
+        font-size: 0.86rem;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+    }
+
+    [dir='rtl'] .s-plan-read span {
+        font-size: 1rem;
+        letter-spacing: 0;
+    }
+
+    .s-plan-read b {
+        display: block;
+        margin-top: 0.35rem;
+        color: var(--color-ink);
+        font-size: clamp(3rem, 5.6vw, 4.8rem);
+        line-height: 0.95;
+    }
+
+    [dir='rtl'] .s-plan-read b {
+        line-height: 1.25;
+    }
+
+    /* Drawn afresh for each length, so the figure steps in. */
+    .s-plan-read bdi {
+        display: inline-block;
+        animation: s-lease-tick 0.35s var(--ease) backwards;
+    }
+
+    .s-plan-read small {
+        margin-inline-start: 0.4rem;
+        color: var(--color-brand-deep);
+        font-size: 0.36em;
+        letter-spacing: 0;
+    }
+
+    .s-plan-key {
+        max-width: 17rem;
+        margin: 0;
+        color: var(--color-dim);
+        font-size: 0.82rem;
+        line-height: 1.45;
+    }
+
+    @media (min-width: 640px) {
+        .s-plan-key {
+            text-align: end;
+        }
+    }
+
+    /* The bars. Each column is one stop on the scale below; --at is the
+       stop the scale is on and --rate how tall that stop's bar is. */
+    .s-plan-chart {
+        --bars-h: clamp(132px, 16.5vw, 224px);
+
+        position: relative;
+        margin-top: 1.4rem;
+        padding-top: 3.3rem;
+    }
+
+    /* The daily rate, as a dashed line across the top of the bars. */
+    .s-plan-base {
+        position: absolute;
+        inset-inline: 0;
+        bottom: var(--bars-h);
+        border-top: 1px dashed rgb(var(--rgb-coal) / 0.3);
+    }
+
+    .s-plan-base i {
+        position: absolute;
+        inset-inline-end: 0;
+        bottom: 5px;
+        color: var(--color-dim);
+        font-size: 0.74rem;
+        font-style: normal;
+        font-weight: 500;
+        line-height: 1;
+    }
+
+    .s-plan-bars {
+        display: grid;
+        grid-template-columns: repeat(var(--count), minmax(0, 1fr));
+        align-items: end;
+        height: var(--bars-h);
+    }
+
+    .s-plan-bar {
+        height: calc(var(--h) * 100%);
+        margin-inline: clamp(1.5px, 0.6cqw, 5px);
+        border-radius: 6px 6px 0 0;
+        background: #eceef2;
+        transform-origin: 50% 100%;
+        cursor: pointer;
+        transition: background-color 0.35s;
+    }
+
+    .s-plan-bar:hover {
+        background: #dde1e8;
+    }
+
+    /* The bars of the term the scale is in, then the one it is on. */
+    .s-plan-bar.is-term {
+        background: #ffe391;
+    }
+
+    .s-plan-bar.is-on {
+        background: var(--color-brand);
+        box-shadow: 0 14px 22px -12px rgb(var(--rgb-brand-deep) / 0.7);
+    }
+
+    .s-plan.is-wait .s-plan-bar {
+        scale: 1 0;
+    }
+
+    .s-plan.is-in .s-plan-bar {
+        animation: s-bar-up 0.8s var(--ease) backwards;
+        animation-delay: calc(0.1s + var(--i) * 26ms);
+    }
+
+    /* The marker over the bar the scale is on: a pin and a label. The
+       label keeps inside the chart at either end of the scale. */
+    .s-plan-pin,
+    .s-plan-tag {
+        position: absolute;
+        transition:
+            inset-inline-start 0.4s var(--ease),
+            bottom 0.4s var(--ease),
+            opacity 0.4s;
+    }
+
+    .s-plan-pin {
+        inset-inline-start: calc((var(--at) + 0.5) / var(--count) * 100%);
+        bottom: calc(var(--rate) * var(--bars-h) + 3px);
+        width: 2px;
+        height: 12px;
+        margin-inline-start: -1px;
+        border-radius: 2px;
+        background: var(--color-coal);
+    }
+
+    .s-plan-tag {
+        inset-inline-start: clamp(
+            4.6rem,
+            calc((var(--at) + 0.5) / var(--count) * 100%),
+            calc(100% - 4.6rem)
+        );
+        bottom: calc(var(--rate) * var(--bars-h) + 15px);
+        padding: 0.5rem 0.85rem;
+        border-radius: 999px;
+        background: var(--color-coal);
+        color: #fff;
+        font-size: 0.82rem;
+        font-weight: 600;
+        line-height: 1;
+        white-space: nowrap;
+        translate: calc(-50% * var(--dir)) 0;
+    }
+
+    .s-plan.is-wait .s-plan-pin,
+    .s-plan.is-wait .s-plan-tag {
+        opacity: 0;
+    }
+
+    /* The scale. It is set in from each end by half a column, so its
+       handle stands under the middle of the bar it has chosen. */
+    .s-plan-range {
+        --thumb: 2rem;
+        --fill: calc(var(--at) / (var(--count) - 1) * 100%);
+
+        display: block;
+        width: calc(100% - 100% / var(--count) + var(--thumb));
+        height: 2.6rem;
+        margin: 0.15rem 0 0;
+        margin-inline-start: calc(50% / var(--count) - var(--thumb) / 2);
+        background: transparent;
+        cursor: grab;
+        appearance: none;
+    }
+
+    .s-plan-range:active {
+        cursor: grabbing;
+    }
+
+    .s-plan-range::-webkit-slider-runnable-track {
+        height: 6px;
+        border-radius: 6px;
+        background: linear-gradient(
+            var(--toward),
+            var(--color-brand) var(--fill),
+            rgb(var(--rgb-coal) / 0.14) var(--fill)
+        );
+    }
+
+    .s-plan-range::-moz-range-track {
+        height: 6px;
+        border-radius: 6px;
+        background: rgb(var(--rgb-coal) / 0.14);
+    }
+
+    .s-plan-range::-moz-range-progress {
+        height: 6px;
+        border-radius: 6px;
+        background: var(--color-brand);
+    }
+
+    .s-plan-range::-webkit-slider-thumb {
+        width: var(--thumb);
+        height: var(--thumb);
+        margin-top: calc(3px - var(--thumb) / 2);
+        border: 3px solid #fff;
+        border-radius: 50%;
+        background: radial-gradient(
+            circle,
+            var(--color-brand) 0 27%,
+            var(--color-coal) 31%
+        );
+        box-shadow:
+            0 0 0 2px var(--color-coal),
+            0 10px 18px -6px rgb(var(--rgb-coal) / 0.6);
+        appearance: none;
+        transition: transform 0.2s;
+    }
+
+    .s-plan-range::-moz-range-thumb {
+        box-sizing: border-box;
+        width: var(--thumb);
+        height: var(--thumb);
+        border: 3px solid #fff;
+        border-radius: 50%;
+        background: radial-gradient(
+            circle,
+            var(--color-brand) 0 27%,
+            var(--color-coal) 31%
+        );
+        box-shadow:
+            0 0 0 2px var(--color-coal),
+            0 10px 18px -6px rgb(var(--rgb-coal) / 0.6);
+        transition: transform 0.2s;
+    }
+
+    .s-plan-range:hover::-webkit-slider-thumb,
+    .s-plan-range:focus-visible::-webkit-slider-thumb {
+        transform: scale(1.12);
+    }
+
+    .s-plan-range:hover::-moz-range-thumb,
+    .s-plan-range:focus-visible::-moz-range-thumb {
+        transform: scale(1.12);
+    }
+
+    /* The four terms under the scale, each as wide as the stops it
+       covers. They are also buttons that take the scale to that term. */
+    .s-plan-zones {
+        display: grid;
+        grid-template-columns: repeat(var(--count), minmax(0, 1fr));
+        margin-top: 0.1rem;
+    }
+
+    .s-plan-zone {
+        position: relative;
+        grid-column: span var(--n);
+        min-width: 0;
+        padding: 0.8rem 0.2rem 0.3rem;
+        border: 0;
+        background: none;
+        color: var(--color-dim);
+        font: inherit;
+        line-height: 1.25;
+        text-align: center;
+        cursor: pointer;
+    }
+
+    /* A bracket over each term. */
+    .s-plan-zone::before {
+        content: '';
+        position: absolute;
+        inset-inline: 3px;
+        top: 0;
+        height: 3px;
+        border-radius: 3px;
+        background: rgb(var(--rgb-coal) / 0.12);
+        transition: background-color 0.35s;
+    }
+
+    .s-plan-zone b {
+        display: block;
+        color: var(--color-graphite);
+        font-family: var(--font-display);
+        font-size: 1rem;
+        font-weight: 700;
+        transition: color 0.35s;
+    }
+
+    .s-plan-zone span {
+        display: block;
+        margin-top: 0.1rem;
+        font-size: 0.76rem;
+    }
+
+    .s-plan-zone:hover::before {
+        background: rgb(var(--rgb-coal) / 0.3);
+    }
+
+    .s-plan-zone[aria-pressed='true']::before {
+        background: var(--color-brand);
+    }
+
+    .s-plan-zone[aria-pressed='true'] b {
+        color: var(--color-ink);
+    }
+
+    /* Where the narrowest term cannot hold its second line, all drop it;
+       narrower still, the four share the width evenly. */
+    @container (max-width: 600px) {
+        .s-plan-zone span {
+            display: none;
+        }
+    }
+
+    @container (max-width: 470px) {
+        .s-plan-zones {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 4px;
+        }
+
+        .s-plan-zone {
+            grid-column: auto;
+        }
+
+        .s-plan-zone b {
+            font-size: 0.84rem;
+            white-space: nowrap;
+        }
+    }
+
+    .s-plan-note {
+        margin: 1.3rem 0 0;
+        color: var(--color-dim);
+        font-size: 0.82rem;
+        line-height: 1.5;
+    }
+
+    /* The term the scale is in, on charcoal. */
+    .s-plan-side {
+        position: relative;
+        isolation: isolate;
+        display: flex;
+        flex-direction: column;
+        overflow: clip;
+        padding: clamp(24px, 3.2vw, 44px);
+        background: var(--color-coal);
+        color: #fff;
+    }
+
+    .s-plan-side::before {
+        content: '';
+        position: absolute;
+        inset-inline-end: -40%;
+        bottom: -38%;
+        z-index: -1;
+        width: 130%;
+        height: 80%;
+        background: radial-gradient(
+            closest-side,
+            rgb(var(--rgb-brand) / 0.26),
+            rgb(var(--rgb-brand) / 0)
+        );
+    }
+
+    .s-plan-swap {
+        animation: s-swap-in 0.5s var(--ease) backwards;
+    }
+
+    .s-plan-name {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem 0.9rem;
+        margin-top: 0.8rem;
+        font-size: clamp(2.3rem, 3.5vw, 3.1rem);
+    }
+
+    .s-plan-flag {
+        padding: 0.36rem 0.72rem;
+        border-radius: 999px;
+        background: var(--color-brand);
+        color: var(--color-ink);
+        font-family: var(--font-site);
+        font-size: 0.7rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        line-height: 1.2;
+        text-transform: uppercase;
+    }
+
+    [dir='rtl'] .s-plan-flag {
+        font-size: 0.8rem;
+        letter-spacing: 0;
+    }
+
+    .s-plan-line {
+        margin: 0.7rem 0 0;
+        color: rgb(255 255 255 / 0.78);
+        font-size: 1.02rem;
+        line-height: 1.5;
+    }
+
+    .s-plan-facts {
+        margin: 1.5rem 0 0;
+    }
+
+    .s-plan-facts div {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 1.2rem;
+        padding: 0.78rem 0;
+        border-top: 1px solid rgb(255 255 255 / 0.13);
+        animation: s-swap-in 0.5s var(--ease) backwards;
+        animation-delay: calc(0.07s + var(--i) * 55ms);
+    }
+
+    .s-plan-facts dt {
+        color: rgb(255 255 255 / 0.62);
+        font-size: 0.88rem;
+        line-height: 1.35;
+    }
+
+    .s-plan-facts dd {
+        margin: 0;
+        color: #fff;
+        font-size: 0.98rem;
+        font-weight: 600;
+        line-height: 1.35;
+        text-align: end;
+    }
+
+    /* What a longer hire would bring. */
+    .s-plan-next {
+        display: flex;
+        gap: 0.7rem;
+        margin: 0.7rem 0 0;
+        padding: 0.9rem 1rem;
+        border-radius: 12px;
+        background: rgb(255 255 255 / 0.07);
+        color: rgb(255 255 255 / 0.82);
+        font-size: 0.88rem;
+        line-height: 1.45;
+        min-height: calc(2.9em + 1.8rem);
+    }
+
+    .s-plan-next svg {
+        flex: none;
+        width: 17px;
+        height: 17px;
+        margin-top: 0.14rem;
+        color: var(--color-brand);
+    }
+
+    [dir='rtl'] .s-plan-next svg {
+        transform: scaleX(-1);
+    }
+
+    .s-plan-side .s-plan-cta {
+        width: 100%;
+        margin-top: auto;
+    }
+
+    .s-plan-side .s-plan-swap {
+        margin-bottom: 1.6rem;
+    }
+
+    /* ── The term sheet ─────────────────────────────────────────────────── */
+
+    /* A table drawn as a grid: the first column names each row, then one
+       column for each term. --col is the term chosen. */
+    .s-sheet {
+        --label: 1.3;
+        --all: calc(var(--label) + 4);
+
+        position: relative;
+        border: 1px solid var(--color-line);
+        border-radius: 20px;
+        background: #fff;
+    }
+
+    .s-sheet-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1.3fr) repeat(4, minmax(0, 1fr));
+    }
+
+    .s-sheet-row > * {
+        position: relative;
+        z-index: 1;
+        min-width: 0;
+        padding: 1.02rem 1.3rem;
+        border-top: 1px solid var(--color-line);
+    }
+
+    .s-sheet-head > * {
+        border-top: 0;
+    }
+
+    .s-sheet-row > [role='rowheader'] {
+        color: var(--color-dim);
+        font-size: 0.92rem;
+        line-height: 1.4;
+    }
+
+    .s-sheet-row > [role='cell'] {
+        color: var(--color-graphite);
+        font-size: 0.95rem;
+        line-height: 1.4;
+        transition: color 0.4s;
+    }
+
+    .s-sheet-row > [role='cell'].is-on {
+        color: var(--color-ink);
+        font-weight: 600;
+    }
+
+    /* The chosen column, raised on a card that slides across. */
+    .s-sheet-glow {
+        position: absolute;
+        inset-block: -12px;
+        inset-inline-start: calc(var(--label) / var(--all) * 100%);
+        z-index: 0;
+        width: calc(100% / var(--all));
+        border: 1.5px solid var(--color-brand);
+        border-radius: 18px;
+        background: #fffdf4;
+        box-shadow: 0 36px 60px -36px rgb(var(--rgb-brand-deep) / 0.55);
+        translate: calc(var(--col) * 100% * var(--dir)) 0;
+        transition: translate 0.65s var(--ease);
+    }
+
+    .s-sheet-glow::before {
+        content: '';
+        position: absolute;
+        inset-inline: 18px;
+        top: -1.5px;
+        height: 4px;
+        border-radius: 0 0 4px 4px;
+        background: var(--color-brand);
+    }
+
+    .s-sheet-corner {
+        align-self: end;
+        color: var(--color-dim);
+        font-size: 0.82rem;
+        font-weight: 600;
+    }
+
+    .s-sheet-head > [role='columnheader']:not(.s-sheet-corner) {
+        padding: 0;
+    }
+
+    .s-sheet-head button {
+        position: relative;
+        display: block;
+        width: 100%;
+        height: 100%;
+        padding: 1.5rem 1.3rem 1.15rem;
+        border: 0;
+        background: none;
+        color: var(--color-dim);
+        font: inherit;
+        text-align: start;
+        cursor: pointer;
+    }
+
+    .s-sheet-head b {
+        display: block;
+        color: var(--color-graphite);
+        font-family: var(--font-display);
+        font-size: clamp(1.25rem, 1.9vw, 1.6rem);
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        line-height: 1.15;
+        transition: color 0.4s;
+    }
+
+    [dir='rtl'] .s-sheet-head b {
+        letter-spacing: 0;
+        line-height: 1.4;
+    }
+
+    .s-sheet-head small {
+        display: block;
+        margin-top: 0.25rem;
+        font-size: 0.84rem;
+        line-height: 1.3;
+    }
+
+    .s-sheet-head .is-on b,
+    .s-sheet-head button:hover b {
+        color: var(--color-ink);
+    }
+
+    /* The usual term is flagged: a tab over the top edge of its column. */
+    .s-sheet-head i {
+        position: absolute;
+        inset-inline-start: 1.3rem;
+        top: 0;
+        padding: 0.3rem 0.62rem;
+        border-radius: 999px;
+        background: var(--color-coal);
+        color: #fff;
+        font-size: 0.66rem;
+        font-style: normal;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        line-height: 1.2;
+        text-transform: uppercase;
+        white-space: nowrap;
+        translate: 0 -50%;
+        transition: translate 0.5s var(--ease);
+    }
+
+    [dir='rtl'] .s-sheet-head i {
+        font-size: 0.76rem;
+        letter-spacing: 0;
+    }
+
+    /* On the raised card it rides up with the card's edge. */
+    .s-sheet-head .is-on i {
+        translate: 0 calc(-50% - 12px);
+    }
+
+    .s-sheet-go {
+        color: var(--color-brand-deep);
+        font-size: 0.9rem;
+        font-weight: 600;
+        line-height: 1.3;
+    }
+
+    .s-sheet-go svg {
+        display: inline;
+        width: 15px;
+        height: 15px;
+        margin-inline-start: 0.4rem;
+        vertical-align: -2px;
+        transition: transform 0.25s;
+    }
+
+    .s-sheet-go:hover svg {
+        transform: translateX(4px);
+    }
+
+    [dir='rtl'] .s-sheet-go:hover svg {
+        transform: scaleX(-1) translateX(4px);
+    }
+
+    .s-sheet-foot > * {
+        padding-block: 1.2rem 1.35rem;
+    }
+
+    .s-sheet-note {
+        max-width: 78ch;
+        margin: 1.9rem 0 0;
+        color: var(--color-dim);
+        font-size: 0.9rem;
+        line-height: 1.55;
+    }
+
+    /* The rows come in one after another, then the card. */
+    .s-sheet.is-wait .s-sheet-row,
+    .s-sheet.is-wait .s-sheet-glow {
+        opacity: 0;
+    }
+
+    .s-sheet.is-in .s-sheet-row {
+        animation: s-row-in 0.7s var(--ease) backwards;
+        animation-delay: calc(var(--r, 0) * 55ms);
+    }
+
+    .s-sheet.is-in .s-sheet-glow {
+        animation: s-fade 0.7s 0.5s ease backwards;
+    }
+
+    /* Small screens: the terms are tabs, and one column shows. */
+    @media (max-width: 860px) {
+        .s-sheet {
+            overflow: clip;
+        }
+
+        .s-sheet-glow,
+        .s-sheet-corner,
+        .s-sheet-head small,
+        .s-sheet-head i,
+        .s-sheet-foot > :first-child,
+        .s-sheet-row > [role='cell']:not(.is-on) {
+            display: none;
+        }
+
+        .s-sheet-row.s-sheet-head {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 4px;
+            padding: 6px;
+            border-bottom: 1px solid var(--color-line);
+            background: var(--color-mist);
+        }
+
+        .s-sheet-head button {
+            padding: 0.72rem 0.2rem;
+            border-radius: 12px;
+            text-align: center;
+            transition: background-color 0.3s;
+        }
+
+        .s-sheet-head b {
+            font-size: 0.9rem;
+            white-space: nowrap;
+        }
+
+        .s-sheet-head .is-on button {
+            background: var(--color-coal);
+        }
+
+        .s-sheet-head .is-on b {
+            color: #fff;
+        }
+
+        .s-sheet-row {
+            grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+        }
+
+        .s-sheet-row > * {
+            padding: 0.9rem 1rem;
+        }
+
+        .s-sheet-row > [role='rowheader'] {
+            font-size: 0.86rem;
+        }
+
+        /* The value steps in when another term is chosen. */
+        .s-sheet-row > [role='cell'].is-on {
+            animation: s-lease-tick 0.35s var(--ease) backwards;
+        }
+
+        .s-sheet-row.s-sheet-foot {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .s-sheet-foot > [role='cell'].is-on {
+            padding: 1rem;
+            animation: none;
+        }
+    }
+
+    /* ── Who brings what ────────────────────────────────────────────────── */
+
+    .s-cover {
+        display: grid;
+        align-items: start;
+        gap: 2.6rem clamp(32px, 5vw, 80px);
+    }
+
+    @media (min-width: 1024px) {
+        .s-cover {
+            grid-template-columns: minmax(0, 0.84fr) minmax(0, 1.16fr);
+        }
+    }
+
+    /* The switch between the two ways to hire: a yellow tab slides under
+       the one chosen. */
+    .s-switch {
+        position: relative;
+        display: inline-grid;
+        grid-template-columns: 1fr 1fr;
+        margin-top: 2rem;
+        padding: 5px;
+        border: 1px solid rgb(255 255 255 / 0.22);
+        border-radius: 999px;
+        background: rgb(255 255 255 / 0.06);
+    }
+
+    .s-switch::before {
+        content: '';
+        position: absolute;
+        inset-block: 5px;
+        inset-inline-start: 5px;
+        width: calc(50% - 5px);
+        border-radius: 999px;
+        background: var(--color-brand);
+        box-shadow: 0 12px 22px -12px rgb(var(--rgb-brand) / 0.9);
+        transition: translate 0.55s var(--ease);
+    }
+
+    .s-switch[data-mode='bare']::before {
+        translate: calc(100% * var(--dir)) 0;
+    }
+
+    .s-switch button {
+        position: relative;
+        z-index: 1;
+        height: 2.95rem;
+        padding: 0 1.5rem;
+        border: 0;
+        border-radius: 999px;
+        background: none;
+        color: rgb(255 255 255 / 0.82);
+        font: inherit;
+        font-size: 0.96rem;
+        font-weight: 600;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: color 0.35s;
+    }
+
+    .s-switch button[aria-pressed='true'] {
+        color: var(--color-ink);
+    }
+
+    @media (max-width: 400px) {
+        .s-switch button {
+            padding: 0 1rem;
+            font-size: 0.88rem;
+        }
+    }
+
+    .s-cover-note {
+        max-width: 44ch;
+        margin: 1.4rem 0 0;
+        color: rgb(255 255 255 / 0.62);
+        font-size: 0.9rem;
+        line-height: 1.55;
+    }
+
+    /* The two lists. Both boxes are as tall as the longer list, so the
+       block keeps its height when the lines change hands. */
+    .s-cover-lists {
+        display: grid;
+        gap: 14px;
+    }
+
+    @media (min-width: 640px) {
+        .s-cover-lists {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    .s-cover-list {
+        padding: 1.25rem 1.3rem 0.7rem;
+        border: 1px solid rgb(255 255 255 / 0.14);
+        border-radius: 18px;
+        background: rgb(255 255 255 / 0.045);
+    }
+
+    .s-cover-list.is-ours {
+        border-color: rgb(var(--rgb-brand) / 0.45);
+        background: rgb(var(--rgb-brand) / 0.06);
+    }
+
+    .s-cover-list h3 {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.8rem;
+        margin: 0 0 0.75rem;
+        color: #fff;
+        font-family: var(--font-display);
+        font-size: 1.28rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        line-height: 1.2;
+    }
+
+    [dir='rtl'] .s-cover-list h3 {
+        letter-spacing: 0;
+    }
+
+    /* How many lines are in the list. */
+    .s-cover-list h3 bdi {
+        display: grid;
+        flex: none;
+        place-items: center;
+        min-width: 2.1rem;
+        height: 2.1rem;
+        overflow: hidden;
+        border-radius: 999px;
+        background: rgb(255 255 255 / 0.12);
+        font-size: 1rem;
+    }
+
+    .s-cover-list.is-ours h3 bdi {
+        background: var(--color-brand);
+        color: var(--color-ink);
+    }
+
+    .s-cover-list h3 bdi span {
+        animation: s-lease-tick 0.45s var(--ease) backwards;
+    }
+
+    .s-cover-list ul {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .s-cover-list li {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 0.85rem;
+        padding: 0.72rem 0;
+        border-top: 1px solid rgb(255 255 255 / 0.1);
+        border-radius: 2px;
+        color: rgb(255 255 255 / 0.88);
+        font-size: 0.94rem;
+        line-height: 1.4;
+    }
+
+    .s-cover-ico {
+        display: grid;
+        flex: none;
+        place-items: center;
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        background: rgb(255 255 255 / 0.08);
+        color: rgb(255 255 255 / 0.86);
+    }
+
+    .s-cover-ico svg {
+        width: 18px;
+        height: 18px;
+    }
+
+    .is-ours .s-cover-ico {
+        background: rgb(var(--rgb-brand) / 0.16);
+        color: var(--color-brand);
+    }
+
+    /* A line that has just crossed over travels above the others and
+       glows for a moment where it lands. */
+    .s-cover-list li.is-moved {
+        z-index: 2;
+        animation: s-moved 1.5s ease-out;
+    }
+
+    /* What can be added to any hire. */
+    .s-extras {
+        display: grid;
+        gap: 1rem 2.4rem;
+        margin-top: clamp(40px, 5vw, 68px);
+        padding-top: clamp(26px, 3vw, 38px);
+        border-top: 1px solid rgb(255 255 255 / 0.12);
+    }
+
+    @media (min-width: 1024px) {
+        .s-extras {
+            grid-template-columns: auto minmax(0, 1fr);
+            align-items: start;
+        }
+    }
+
+    .s-extras p {
+        margin: 0;
+        padding-top: 0.45rem;
+        color: #fff;
+        font-family: var(--font-display);
+        font-size: 1.12rem;
+        font-weight: 700;
+        line-height: 1.3;
+        white-space: nowrap;
+    }
+
+    .s-extras ul {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.55rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .s-extras li {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.56rem 1rem 0.56rem 0.75rem;
+        border: 1px solid rgb(255 255 255 / 0.2);
+        border-radius: 999px;
+        color: rgb(255 255 255 / 0.86);
+        font-size: 0.9rem;
+        line-height: 1.25;
+        transition:
+            border-color 0.3s,
+            background-color 0.3s,
+            color 0.3s;
+    }
+
+    [dir='rtl'] .s-extras li {
+        padding: 0.56rem 0.75rem 0.56rem 1rem;
+    }
+
+    .s-extras li svg {
+        flex: none;
+        width: 15px;
+        height: 15px;
+        color: var(--color-brand);
+        transition: rotate 0.4s var(--ease);
+    }
+
+    .s-extras li:hover {
+        border-color: var(--color-brand);
+        background: rgb(var(--rgb-brand) / 0.1);
+        color: #fff;
+    }
+
+    .s-extras li:hover svg {
+        rotate: 90deg;
+    }
+
+    /* ── How a hire runs ────────────────────────────────────────────────── */
+
+    /* Five steps along a line. --p is how far the page has been scrolled
+       through them, from 0 to 1 (leasing.tsx); each step works out from
+       it how much of its own length of line, --f, is filled. Stacked on
+       small screens, the line runs down the side. */
+    .s-run {
+        --p: 1;
+
+        display: grid;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .s-run-step {
+        --f: clamp(0, calc(var(--p) * var(--n) - var(--i)), 1);
+
+        position: relative;
+        min-height: 84px;
+        padding: 0.2rem 0 2.5rem;
+        padding-inline-start: 82px;
+    }
+
+    .s-run-step:last-child {
+        padding-bottom: 0;
+    }
+
+    /* The line: grey, and yellow over it as far as it is filled. */
+    .s-run-step::before,
+    .s-run-step::after {
+        content: '';
+        position: absolute;
+        inset-block: 0;
+        inset-inline-start: 27px;
+        width: 2px;
+    }
+
+    .s-run-step::before {
+        background: var(--color-line);
+    }
+
+    .s-run-step::after {
+        background: var(--color-brand);
+        clip-path: inset(0 0 calc((1 - var(--f)) * 100%) 0);
+    }
+
+    .s-run-step:last-child::before,
+    .s-run-step:last-child::after {
+        content: none;
+    }
+
+    /* While hire is charged the line is barrier tape. */
+    .s-run-step.is-hire::before,
+    .s-run-step.is-hire::after {
+        inset-inline-start: 22px;
+        width: 12px;
+        border-radius: 3px;
+    }
+
+    .s-run-step.is-hire::before {
+        background: repeating-linear-gradient(
+            -45deg,
+            #e4e7ec 0 7px,
+            #f3f4f7 7px 14px
+        );
+    }
+
+    .s-run-step.is-hire::after {
+        background: repeating-linear-gradient(
+            -45deg,
+            var(--color-brand) 0 7px,
+            var(--color-coal) 7px 14px
+        );
+    }
+
+    .s-run-node {
+        position: absolute;
+        inset-inline-start: 0;
+        top: 0;
+        z-index: 1;
+        display: grid;
+        place-items: center;
+        width: 56px;
+        height: 56px;
+        border: 2px solid var(--color-line);
+        border-radius: 50%;
+        background: #fff;
+        color: var(--color-dim);
+        transition:
+            background-color 0.5s,
+            border-color 0.5s,
+            color 0.5s,
+            box-shadow 0.5s,
+            scale 0.5s var(--ease);
+    }
+
+    .s-run-node svg {
+        width: 22px;
+        height: 22px;
+    }
+
+    .s-run-step[data-lit='true'] .s-run-node {
+        border-color: var(--color-brand);
+        background: var(--color-brand);
+        box-shadow: 0 0 0 7px rgb(var(--rgb-brand) / 0.18);
+        color: var(--color-ink);
+        scale: 1.04;
+    }
+
+    .s-run-meter {
+        display: inline-block;
+        margin-bottom: 0.55rem;
+        padding: 0.3rem 0.65rem;
+        border-radius: 999px;
+        background: var(--color-coal);
+        color: var(--color-brand);
+        font-size: 0.74rem;
+        font-weight: 600;
+        line-height: 1.2;
+        white-space: nowrap;
+        transition:
+            opacity 0.5s,
+            translate 0.5s var(--ease);
+    }
+
+    .s-run-step:not([data-lit='true']) .s-run-meter {
+        opacity: 0;
+        translate: 0 6px;
+    }
+
+    .s-run-num {
+        display: block;
+        color: var(--color-brand-deep);
+        font-size: 0.9rem;
+        letter-spacing: 0.1em;
+        line-height: 1;
+    }
+
+    .s-run-step h3 {
+        margin: 0.55rem 0;
+        color: var(--color-ink);
+        font-family: var(--font-display);
+        font-size: 1.42rem;
+        font-weight: 700;
+        letter-spacing: -0.025em;
+        line-height: 1.15;
+        transition: color 0.6s;
+    }
+
+    [dir='rtl'] .s-run-step h3 {
+        letter-spacing: 0;
+        line-height: 1.4;
+    }
+
+    .s-run-step:not([data-lit='true']) h3 {
+        color: var(--color-dim);
+    }
+
+    .s-run-step p {
+        max-width: 46ch;
+        margin: 0;
+        color: var(--color-dim);
+        font-size: 0.93rem;
+        line-height: 1.6;
+    }
+
+    /* The piece of paper each step turns on: a slip with one corner cut,
+       handed over as the line reaches the step. */
+    .s-run-paper {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-top: 1.1rem;
+        padding: 0.55rem 0.85rem 0.55rem 0.7rem;
+        border: 1px solid var(--color-line);
+        border-radius: 4px 14px 4px 4px;
+        background: #fff;
+        box-shadow: 0 14px 24px -16px rgb(var(--rgb-coal) / 0.55);
+        color: var(--color-graphite);
+        font-size: 0.84rem;
+        font-weight: 600;
+        line-height: 1.25;
+        rotate: -1.4deg;
+        transition:
+            opacity 0.6s,
+            translate 0.6s var(--ease),
+            rotate 0.6s var(--ease);
+    }
+
+    [dir='rtl'] .s-run-paper {
+        padding: 0.55rem 0.7rem 0.55rem 0.85rem;
+        border-radius: 14px 4px 4px 4px;
+        rotate: 1.4deg;
+    }
+
+    .s-run-paper svg {
+        flex: none;
+        width: 16px;
+        height: 16px;
+        color: var(--color-brand-deep);
+    }
+
+    .s-run-step:not([data-lit='true']) .s-run-paper {
+        opacity: 0;
+        rotate: -6deg;
+        translate: 0 -12px;
+    }
+
+    /* Wide screens: the steps side by side, the line across the top. */
+    @media (min-width: 1024px) {
+        .s-run {
+            grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+        }
+
+        .s-run-step,
+        .s-run-step:last-child {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            min-height: 0;
+            padding: 88px 0 0;
+            padding-inline-end: clamp(1.1rem, 2vw, 2rem);
+        }
+
+        /* The slips of paper stand on one line under the steps, however
+           long each step's words are. */
+        .s-run-step p {
+            margin-bottom: 1.3rem;
+        }
+
+        .s-run-paper {
+            margin-top: auto;
+        }
+
+        .s-run-step::before,
+        .s-run-step::after,
+        .s-run-step:last-child::before,
+        .s-run-step:last-child::after {
+            content: '';
+            inset-block: 27px auto;
+            inset-inline: 0;
+            width: auto;
+            height: 2px;
+        }
+
+        .s-run-step::after {
+            clip-path: inset(0 calc((1 - var(--f)) * 100%) 0 0);
+        }
+
+        [dir='rtl'] .s-run-step::after {
+            clip-path: inset(0 0 0 calc((1 - var(--f)) * 100%));
+        }
+
+        /* The line runs out past the last step. */
+        .s-run-step:last-child::before,
+        .s-run-step:last-child::after {
+            mask-image: linear-gradient(var(--toward), #000 30%, transparent);
+        }
+
+        .s-run-step.is-hire::before,
+        .s-run-step.is-hire::after {
+            inset-block: 22px auto;
+            inset-inline: 0;
+            width: auto;
+            height: 12px;
+        }
+
+        /* Over the tape, beside the step where the charge begins. */
+        .s-run-meter {
+            position: absolute;
+            inset-inline-start: 70px;
+            top: -9px;
+            margin: 0;
+        }
+
+        .s-run-step p {
+            max-width: 30ch;
+        }
+    }
+
+    /* ── Reduced motion ─────────────────────────────────────────────────── */
+
+    @media (prefers-reduced-motion: reduce) {
+        /* The heading is shown as one plain sentence. */
+        .s-lh-plain {
+            position: static;
+            width: auto;
+            height: auto;
+            overflow: visible;
+            clip-path: none;
+            white-space: normal;
+        }
+
+        .s-lh-live {
+            display: none;
+        }
+
+        .s-lh-bg picture,
+        .s-lh-bg img,
+        .s-lh-line > span,
+        .s-rail li.is-on::before,
+        .s-lh-word,
+        .s-plan-read bdi,
+        .s-plan-swap,
+        .s-plan-facts div,
+        .s-plan-bar,
+        .s-sheet-row,
+        .s-sheet-row > [role='cell'].is-on,
+        .s-sheet-glow,
+        .s-cover-list h3 bdi span,
+        .s-cover-list li.is-moved {
+            animation: none;
+        }
+
+        .s-rail svg,
+        .s-plan-pin,
+        .s-plan-tag,
+        .s-sheet-glow,
+        .s-sheet-head i,
+        .s-switch::before,
+        .s-run-node,
+        .s-run-meter,
+        .s-run-paper,
+        .s-run-step h3,
+        .s-extras li svg {
+            transition: none;
+        }
+    }
+}

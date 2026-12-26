@@ -1,0 +1,833 @@
+/*
+ * KLC public site: the dark, film-like top of the home page (hero-reel.tsx).
+ *
+ * Kept apart from site.css, which it follows in app.css. It uses that
+ * file's colours, type, easing and buttons; only what belongs to this
+ * section is here:
+ *
+ *   the held picture and its sky         (.s-hr, .s-hr-track, .s-hr-pin,
+ *                                         .s-hr-scene, .s-hr-grain)
+ *   the place behind each shot           (.s-hr-backs, .s-hr-back, .s-hr-veil)
+ *   the cranes and what is behind and
+ *   under them                           (.s-hr-stage, .s-hr-box, .s-hr-layer,
+ *                                         .s-hr-glow, .s-hr-ground, .s-hr-floor)
+ *   the words for each shot              (.s-hr-copies, .s-hr-copy)
+ *   the menu while it is over the picture (.s-header.is-over-reel)
+ *
+ * The script sets on .s-hr-pin --p (the whole scroll, 0 to 1) and --hr-hy
+ * (how far down the picture the cranes' ground line is), and on each
+ * .s-hr-layer and .s-hr-back --o (how much of it shows) and --t (how far
+ * through its own part of the scroll it is).
+ */
+
+@keyframes s-hr-line {
+    from {
+        transform: translateY(108%);
+    }
+}
+
+@keyframes s-hr-up {
+    from {
+        opacity: 0;
+        transform: translateY(18px);
+    }
+}
+
+@keyframes s-hr-open {
+    from {
+        opacity: 0;
+    }
+}
+
+@keyframes s-hr-draw {
+    from {
+        transform: scaleX(0);
+    }
+}
+
+@layer components {
+    /* The theme laid over the photographs, here on the site's root because
+       the menu's strip repeats it: a shade on the words' side, and the
+       theme's coal coming down from the top, see-through, so the sky shows
+       under the menu. */
+    .klc-site {
+        --hr-shade: linear-gradient(
+            90deg,
+            rgb(var(--rgb-coal) / 0.56) 0%,
+            rgb(var(--rgb-coal) / 0.4) 26%,
+            rgb(var(--rgb-coal) / 0.13) 48%,
+            rgb(var(--rgb-coal) / 0) 62%
+        );
+        --hr-top: linear-gradient(
+            180deg,
+            rgb(var(--rgb-coal) / 0.62) 0,
+            rgb(var(--rgb-coal) / 0.4) var(--header-h),
+            rgb(var(--rgb-coal) / 0.12) calc(var(--header-h) + 110px),
+            rgb(var(--rgb-coal) / 0) calc(var(--header-h) + 210px)
+        );
+    }
+
+    .s-hr {
+        --hr-dir: 1;
+        /* The side the words are on: the camera eases in from there, so a
+           crane never grows over them. */
+        --hr-near: 16%;
+        /* How wide the words run before the cranes begin. */
+        --hr-text: clamp(350px, 32vw, 540px);
+        /* The sky: slate, a lighter shade of the theme's coal. The
+           photographs' tops run out into it (SKY in backs.py). */
+        --hr-sky: 65 75 84;
+        /* The ground the cranes stand on. */
+        --hr-ground: 66 76 84;
+        --hr-ground-near: 52 60 67;
+        /* How far down the picture the cranes' ground line is, until the
+           script has measured it. */
+        --hr-hy: 61svh;
+
+        position: relative;
+        background: rgb(var(--hr-ground-near));
+        color: #fff;
+    }
+
+    [dir='rtl'] .s-hr {
+        --hr-dir: -1;
+        --hr-near: 84%;
+    }
+
+    .s-hr-pin {
+        /* How wide the photographs' sheet is drawn: a little wider than
+           the screen, and wider still where the screen is tall. Worked
+           out here, where the script sets --hr-hy. */
+        --hr-bw: max(118vw, calc(var(--hr-hy) * 2.05));
+
+        position: relative;
+        isolation: isolate;
+        display: flex;
+        flex-direction: column;
+        min-height: max(100svh, 620px);
+        overflow: clip;
+    }
+
+    /* Held on screen while the page scrolls through the four shots; after
+       the last one it scrolls away with the page like any other section. */
+    @media (prefers-reduced-motion: no-preference) and (min-height: 540px) {
+        .s-hr-track {
+            height: 440svh;
+        }
+
+        .s-hr-pin {
+            position: sticky;
+            top: 0;
+            height: 100svh;
+            min-height: 0;
+        }
+    }
+
+    /* ── The backdrop ───────────────────────────────────────────────────── */
+
+    /* The sky the photographs come up out of: one flat slate, the colour
+       their tops run out into, so no photograph has an edge. */
+    .s-hr-scene {
+        position: absolute;
+        inset: 0;
+        z-index: -3;
+        background: rgb(var(--hr-sky));
+    }
+
+    /* ── The place behind each shot ─────────────────────────────────────── */
+
+    .s-hr-backs {
+        position: absolute;
+        inset: 0;
+        z-index: -3;
+    }
+
+    /* Turned round where the words are on the right, so each photograph's
+       subject keeps its side of the crane. */
+    [dir='rtl'] .s-hr-backs {
+        transform: scaleX(-1);
+    }
+
+    /* One photograph of the Emirates behind each crane, toned to the
+       theme. All four are on the same sheet (2400 x 1350, the ground line
+       64% down), which hangs from the cranes' ground line (--hr-hy): its
+       horizon stays behind the wheels on every screen. It is a little
+       wider than the screen, and wider still where the screen is tall,
+       so it reaches up to the menu; its subject (--fx across the sheet)
+       is held at --aim across the screen.
+
+       Each one dissolves in over the one before as the cranes change, and
+       while it is on it comes nearer and drifts across a little, as a
+       camera would. */
+    .s-hr-back {
+        --o: 0;
+        --t: 0;
+        --f: var(--fx, 0.5);
+        --bw: var(--hr-bw);
+        --aim: calc(50vw + (var(--f) - 0.5) * 118vw);
+
+        position: absolute;
+        top: calc(var(--hr-hy) - var(--bw) * 0.36);
+        left: clamp(
+            calc(100vw - var(--bw)),
+            calc(var(--aim) - var(--f) * var(--bw)),
+            0px
+        );
+        width: var(--bw);
+        aspect-ratio: 16 / 9;
+        opacity: var(--o);
+        transform: translate3d(
+                calc((0.5 - var(--t)) * 2.2% * var(--way, 1)),
+                0,
+                0
+            )
+            scale(calc(1.03 + var(--t) * 0.09));
+        transform-origin: calc(var(--f) * 100%) 64%;
+        will-change: opacity, transform;
+    }
+
+    /* Every other one drifts the other way, as a new camera move would. */
+    .s-hr-back:nth-child(even) {
+        --way: -1;
+    }
+
+    /* The Burj Khalifa rises over the crane's back, clear of the hook
+       that hangs in the page's margin. */
+    .s-hr-back:nth-child(1) {
+        --aim: calc(
+            100vw -
+                (var(--side) + clamp(50px, calc(var(--side) - 8px), 108px)) /
+                2 - 74px
+        );
+    }
+
+    /* The sun stands in the gap between the words and the crane. */
+    .s-hr-back:nth-child(2) {
+        --aim: calc(var(--side) + var(--hr-text) + 78px);
+    }
+
+    .s-hr-back.is-first {
+        --o: 1;
+    }
+
+    .s-hr-back img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    /* The theme laid over the photographs: the coal coming down from the
+       top and the shade on the words' side, both see-through. */
+    .s-hr-veil {
+        position: absolute;
+        inset: 0;
+        z-index: -2;
+        background: var(--hr-shade), var(--hr-top);
+        pointer-events: none;
+    }
+
+    [dir='rtl'] .s-hr-veil {
+        transform: scaleX(-1);
+    }
+
+    /* A trace of film grain over picture and crane alike, so the two read
+       as one piece of film. It follows the stage in the page, so it lies
+       over the crane and under the words. */
+    .s-hr-grain {
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        opacity: 0.05;
+        mix-blend-mode: overlay;
+        pointer-events: none;
+    }
+
+    /* ── The cranes ─────────────────────────────────────────────────────── */
+
+    .s-hr-stage {
+        position: absolute;
+        inset-block: calc(var(--header-h) + 8px) 34px;
+        inset-inline: calc(var(--side) + var(--hr-text) - 24px)
+            calc(var(--gutter) * 0.4);
+        z-index: -1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        pointer-events: none;
+    }
+
+    /* Beside the hook that hangs in the page's margin, not under it. */
+    @media (min-width: 1100px) {
+        .s-hr-stage {
+            inset-inline-end: calc(
+                (var(--side) + clamp(50px, calc(var(--side) - 8px), 108px)) /
+                    2 + 6px
+            );
+        }
+    }
+
+    /* Every crane is drawn on the same 16:10 sheet with its wheels on the
+       same line (87.5% down), so one shot dissolves into the next in place. */
+    .s-hr-box {
+        position: relative;
+        width: min(100%, calc((100svh - var(--header-h) - 42px) * 1.6));
+        aspect-ratio: 16 / 10;
+    }
+
+    /* A warm light low behind the crane, in the theme's yellow: it lifts
+       the crane off the photograph. It moves across a little as the film
+       runs. */
+    .s-hr-glow {
+        position: absolute;
+        top: 70%;
+        left: 52%;
+        width: 150%;
+        height: 96%;
+        background: radial-gradient(
+            closest-side,
+            rgb(250 214 130 / 0.34) 0%,
+            rgb(244 194 96 / 0.2) 38%,
+            rgb(226 170 84 / 0.07) 70%,
+            rgb(203 146 72 / 0) 100%
+        );
+        transform: translate3d(
+            calc(-50% + (var(--p, 0) - 0.5) * 7% * var(--hr-dir)),
+            -50%,
+            0
+        );
+    }
+
+    /* The floor, from the photograph's horizon down to the foot of the
+       picture: the theme's slate, see-through, so the water, the desert
+       or the dunes in front of each photograph show through it and every
+       crane still stands on one floor. It closes where the photograph's
+       sheet ends (0.19 of its width below the ground line). */
+    .s-hr-ground {
+        position: absolute;
+        inset-inline: -100vw;
+        top: calc(74% - 10px);
+        height: 130vh;
+        background: linear-gradient(
+            180deg,
+            rgb(var(--hr-ground) / 0) 0,
+            rgb(var(--hr-ground) / 0.26) 46px,
+            rgb(var(--hr-ground) / 0.48) 130px,
+            rgb(var(--hr-ground-near) / 0.74) calc(var(--hr-bw) * 0.13),
+            rgb(var(--hr-ground-near)) calc(var(--hr-bw) * 0.19)
+        );
+    }
+
+    /* The light the crane stands in: a soft pool on the ground. */
+    .s-hr-floor {
+        position: absolute;
+        inset-inline: -12%;
+        top: 68%;
+        height: 46%;
+        background: radial-gradient(
+            46% 42% at 50% 44%,
+            rgb(255 255 255 / 0.15),
+            rgb(255 255 255 / 0)
+        );
+        filter: blur(8px);
+    }
+
+    /* One shot fades into the next; while it is on, the camera eases in. */
+    .s-hr-layer {
+        --o: 0;
+        --t: 0;
+
+        position: absolute;
+        inset: 0;
+        opacity: var(--o);
+        transform: scale(calc(1 + var(--t) * 0.05));
+        transform-origin: var(--hr-near) 87.5%;
+        /* Nothing of the mirror below shows past its first reach. */
+        clip-path: inset(-30% -30% -20% -30%);
+        will-change: opacity, transform;
+    }
+
+    .s-hr-layer.is-first {
+        --o: 1;
+    }
+
+    .s-hr-layer img,
+    .s-hr-layer canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        /* A faint mirror of the crane in the floor, where the browser can. */
+        -webkit-box-reflect: below -25%
+            linear-gradient(
+                rgb(0 0 0 / 0.26) 12%,
+                rgb(0 0 0 / 0.08) 26%,
+                transparent 42%
+            );
+    }
+
+    /* ── The words ──────────────────────────────────────────────────────── */
+
+    .s-hr-inner {
+        display: flex;
+        flex: 1;
+        align-items: center;
+        width: 100%;
+        padding-block: calc(var(--header-h) + 1rem) 2.2rem;
+    }
+
+    .s-hr-copies {
+        display: grid;
+        width: var(--hr-text);
+        max-width: 100%;
+    }
+
+    .s-hr-copy {
+        grid-area: 1 / 1;
+        align-self: center;
+        visibility: hidden;
+        transition: visibility 0s 0.5s;
+    }
+
+    .s-hr-copy.is-on {
+        visibility: visible;
+        transition-delay: 0s;
+    }
+
+    /* The label: the site's slanted tick, then small capitals in white,
+       so the yellow is kept for the heading's own words. */
+    .s-hr-copy .s-eyebrow {
+        gap: 0.8rem;
+        color: rgb(255 255 255 / 0.88);
+        font-size: 0.72rem;
+        font-weight: 500;
+        letter-spacing: 0.2em;
+        text-shadow: 0 1px 14px rgb(var(--rgb-coal) / 0.55);
+        /* The tick stays beside the first line of a two-line label. */
+        align-items: flex-start;
+        line-height: 1.5;
+    }
+
+    .s-hr-copy .s-eyebrow::before {
+        margin-top: calc((1.5em - 12px) / 2);
+    }
+
+    /* A label of two halves is two lines: what, then (quieter) where. */
+    .s-hr-label > span {
+        display: block;
+    }
+
+    .s-hr-label-tail {
+        margin-top: 0.18rem;
+        color: rgb(255 255 255 / 0.58);
+    }
+
+    [dir='rtl'] .s-hr-copy .s-eyebrow {
+        font-size: 0.86rem;
+        letter-spacing: 0;
+    }
+
+    /* The heading: set lighter than the site's other headings, with its
+       accented words heavy and in a gold that runs from light to deep. */
+    .s-hr-title {
+        margin-top: 1.15rem;
+        font-size: clamp(2.3rem, min(3.8vw, 7.8svh), 4.4rem);
+        font-weight: 500;
+        letter-spacing: -0.03em;
+        line-height: 1.05;
+        text-shadow: 0 2px 34px rgb(var(--rgb-coal) / 0.5);
+    }
+
+    .s-hr-title .s-accent {
+        background: linear-gradient(
+            96deg,
+            #ffdb6b 0%,
+            var(--color-brand) 46%,
+            #e9a600 100%
+        );
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        font-weight: 700;
+        /* A shadow would lie over the gold, so it is cast as a filter. */
+        text-shadow: none;
+        filter: drop-shadow(0 2px 16px rgb(var(--rgb-coal) / 0.42));
+    }
+
+    /* Each line of a heading rises from behind its own edge. */
+    .s-hr-line {
+        display: block;
+        margin-block: -0.08em -0.14em;
+        padding-block: 0.08em 0.14em;
+        overflow: hidden;
+    }
+
+    .s-hr-line > span {
+        display: block;
+        transform: translateY(108%);
+        transition: transform 0.5s var(--ease);
+    }
+
+    .s-hr-copy.is-on .s-hr-line > span {
+        transform: none;
+        transition-duration: 0.9s;
+        transition-delay: calc(0.2s + var(--i, 0) * 0.1s);
+    }
+
+    .s-hr-copy.is-past .s-hr-line > span {
+        transform: translateY(-108%);
+    }
+
+    .s-hr-fade {
+        opacity: 0;
+        transform: translateY(18px);
+        transition:
+            opacity 0.4s,
+            transform 0.5s var(--ease);
+    }
+
+    .s-hr-copy.is-on .s-hr-fade {
+        opacity: 1;
+        transform: none;
+        transition-duration: 0.7s, 0.9s;
+        transition-delay: calc(0.25s + var(--i, 0) * 0.08s);
+    }
+
+    .s-hr-copy.is-past .s-hr-fade {
+        transform: translateY(-18px);
+    }
+
+    /* Under the heading a hairline runs the width of the words, led by a
+       short bar of yellow; it draws itself out from the heading's side. */
+    .s-hr-rule {
+        position: relative;
+        display: block;
+        width: min(100%, 27rem);
+        height: 1px;
+        margin-top: clamp(1.3rem, 2.8svh, 1.9rem);
+        background: linear-gradient(
+            90deg,
+            rgb(255 255 255 / 0.36),
+            rgb(255 255 255 / 0.03)
+        );
+        transform: scaleX(0);
+        transform-origin: 0 50%;
+        transition: transform 0.45s var(--ease);
+    }
+
+    .s-hr-rule::before {
+        content: '';
+        position: absolute;
+        inset-block: -1px;
+        inset-inline-start: 0;
+        width: 3.4rem;
+        border-radius: 3px;
+        background: var(--color-brand);
+    }
+
+    [dir='rtl'] .s-hr-rule {
+        background: linear-gradient(
+            270deg,
+            rgb(255 255 255 / 0.36),
+            rgb(255 255 255 / 0.03)
+        );
+        transform-origin: 100% 50%;
+    }
+
+    .s-hr-copy.is-on .s-hr-rule {
+        transform: none;
+        transition: transform 1.1s var(--ease) 0.4s;
+    }
+
+    .s-hr-lede {
+        max-width: 29.5rem;
+        margin: clamp(1.1rem, 2.4svh, 1.6rem) 0 0;
+        color: rgb(255 255 255 / 0.86);
+        font-size: clamp(0.98rem, 1.1vw, 1.08rem);
+        line-height: 1.78;
+        text-shadow: 0 1px 18px rgb(var(--rgb-coal) / 0.5);
+        /* Lines of even length, so no short last line is left over. */
+        text-wrap: balance;
+    }
+
+    .s-hr-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.9rem 1.7rem;
+        margin-top: clamp(1.5rem, 3.2svh, 2.3rem);
+    }
+
+    .s-hr-actions .s-btn-primary {
+        box-shadow:
+            0 18px 34px -18px rgb(var(--rgb-brand) / 0.85),
+            inset 0 1px 0 rgb(255 255 255 / 0.36);
+    }
+
+    /* The second link of each shot: open, not boxed. Its words stand on a
+       fine line and a ringed arrow follows them; both turn yellow under
+       the pointer. */
+    .s-hr-more {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.8rem;
+        color: #fff;
+        font-size: 1rem;
+        font-weight: 600;
+        line-height: 1;
+        white-space: nowrap;
+        text-shadow: 0 1px 14px rgb(var(--rgb-coal) / 0.5);
+    }
+
+    .s-hr-more-text {
+        position: relative;
+        padding-block: 0.5rem;
+    }
+
+    .s-hr-more-text::after {
+        content: '';
+        position: absolute;
+        inset-inline: 0;
+        bottom: 0;
+        height: 1.5px;
+        background: rgb(255 255 255 / 0.4);
+        transition: background-color 0.25s;
+    }
+
+    .s-hr-more-ring {
+        display: grid;
+        flex: none;
+        place-items: center;
+        width: 2.5rem;
+        height: 2.5rem;
+        border: 1.5px solid rgb(255 255 255 / 0.45);
+        border-radius: 50%;
+        transition:
+            background-color 0.25s,
+            border-color 0.25s,
+            color 0.25s,
+            transform 0.25s var(--ease);
+    }
+
+    .s-hr-more-ring svg {
+        display: block;
+        width: 16px;
+        height: 16px;
+    }
+
+    .s-hr-more:hover .s-hr-more-text::after {
+        background: var(--color-brand);
+    }
+
+    .s-hr-more:hover .s-hr-more-ring {
+        border-color: var(--color-brand);
+        background: var(--color-brand);
+        color: var(--color-ink);
+        text-shadow: none;
+        transform: translateX(4px);
+    }
+
+    [dir='rtl'] .s-hr-more:hover .s-hr-more-ring {
+        transform: translateX(-4px);
+    }
+
+    /* Where the words have less room, the two buttons still sit side by side. */
+    @media (max-width: 1199px) {
+        .s-hr-actions {
+            gap: 0.6rem;
+        }
+
+        .s-hr-actions .s-btn {
+            height: 3rem;
+            padding: 0 1.05rem;
+            font-size: 0.92rem;
+            white-space: nowrap;
+        }
+
+        .s-hr-more {
+            gap: 0.6rem;
+            font-size: 0.93rem;
+        }
+
+        .s-hr-more-ring {
+            width: 2.3rem;
+            height: 2.3rem;
+        }
+    }
+
+    /* ── The menu over the picture ──────────────────────────────────────── */
+
+    /* While the picture is on screen the menu keeps its clear look, and
+       while the picture is held it lies straight on the photograph. When
+       the picture scrolls away at the end the script sets --hr-away, and a
+       strip of the picture's own sky comes in behind the menu (the same
+       layers as .s-hr-veil over the sky colour): the words and cranes pass
+       out of sight under it instead of showing through the menu. */
+    .s-header.is-over-reel::before {
+        content: '';
+        position: absolute;
+        inset: 0 0 -26px;
+        z-index: -1;
+        background: var(--hr-shade), var(--hr-top), rgb(65 75 84);
+        mask-image: linear-gradient(180deg, #000 62%, transparent 100%);
+        opacity: var(--hr-away, 0);
+        transition: opacity 0.35s;
+        pointer-events: none;
+    }
+
+    [dir='rtl'] .s-header.is-over-reel::before {
+        transform: scaleX(-1);
+    }
+
+    /* ── The opening ────────────────────────────────────────────────────── */
+
+    /* The picture fades up, then the first words come in. After that it
+       rests on its first frame until the page is scrolled. */
+    @media (prefers-reduced-motion: no-preference) {
+        .s-hr-backs,
+        .s-hr-stage {
+            animation: s-hr-open 1.6s ease 0.1s backwards;
+        }
+
+        .s-hr-copy:first-child .s-hr-line > span {
+            animation: s-hr-line 1s var(--ease) backwards;
+            animation-delay: calc(0.45s + var(--i, 0) * 0.1s);
+        }
+
+        .s-hr-copy:first-child .s-hr-fade {
+            animation: s-hr-up 0.9s var(--ease) backwards;
+            animation-delay: calc(0.55s + var(--i, 0) * 0.09s);
+        }
+
+        .s-hr-copy:first-child .s-hr-rule {
+            animation: s-hr-draw 1.2s var(--ease) 0.8s backwards;
+        }
+    }
+
+    /* ── Narrow screens: words above, crane below ───────────────────────── */
+
+    @media (max-width: 899px) {
+        .s-hr {
+            --hr-text: 100%;
+            --hr-tall: min(46svh, 72vw, calc(100svh - var(--header-h) - 372px));
+        }
+
+        /* Room at the foot for the call bar the site shows once the page
+           has been scrolled a little (--p is set on the pinned box). */
+        .s-hr-pin {
+            --hr-foot: calc(16px + min(1, var(--p, 0) * 40) * 62px);
+        }
+
+        /* The words are above and the crane below: the photograph is
+           drawn larger, so its sky comes up behind the words, and the
+           theme's coal lies over the words from the top down instead of
+           from the side. Each photograph's subject stands over the
+           crane's back. */
+        .s-hr-pin {
+            --hr-bw: max(250vw, calc(var(--hr-hy) * 1.5));
+        }
+
+        .s-hr-back:nth-child(n) {
+            --aim: 64vw;
+        }
+
+        /* The sun, low beside the crane's back. */
+        .s-hr-back:nth-child(2) {
+            --aim: 88vw;
+        }
+
+        .s-hr-veil {
+            background:
+                linear-gradient(
+                    180deg,
+                    rgb(var(--rgb-coal) / 0) 0,
+                    rgb(var(--rgb-coal) / 0.3) 34%,
+                    rgb(var(--rgb-coal) / 0.2) 50%,
+                    rgb(var(--rgb-coal) / 0) 66%
+                ),
+                var(--hr-top);
+        }
+
+        .s-header.is-over-reel::before {
+            background: var(--hr-top), rgb(65 75 84);
+        }
+
+        .s-hr-inner {
+            align-items: flex-start;
+            padding-block: calc(var(--header-h) + 1.4rem) 0;
+        }
+
+        .s-hr-copy {
+            align-self: start;
+        }
+
+        .s-hr-title {
+            margin-top: 0.8rem;
+            font-size: clamp(2rem, 8.6vw, 3rem);
+        }
+
+        .s-hr-lede {
+            display: -webkit-box;
+            overflow: hidden;
+            font-size: 0.93rem;
+            line-height: 1.6;
+            text-wrap: wrap;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 4;
+            line-clamp: 4;
+        }
+
+        /* A tall phone has the room for the longest text in full. */
+        @media (min-height: 780px) {
+            .s-hr-lede {
+                -webkit-line-clamp: 5;
+                line-clamp: 5;
+            }
+        }
+
+        /* A shorter one gives the first text its fifth line by leaving
+           the label's second line out. */
+        @media (max-height: 779px) {
+            .s-hr-label > .s-hr-label-tail {
+                display: none;
+            }
+        }
+
+        @media (min-height: 720px) and (max-height: 779px) {
+            .s-hr-copy:first-child .s-hr-lede {
+                -webkit-line-clamp: 5;
+                line-clamp: 5;
+            }
+        }
+
+        .s-hr-actions {
+            flex-wrap: nowrap;
+        }
+
+        .s-hr-stage {
+            inset-block: auto var(--hr-foot);
+            inset-inline: 0;
+            height: var(--hr-tall);
+            align-items: flex-end;
+        }
+
+        .s-hr-box {
+            flex: none;
+            width: min(100%, calc(var(--hr-tall) * 1.6));
+        }
+    }
+
+    /* Short phones: a smaller crane and a shorter text, so neither covers
+       the other. */
+    @media (max-width: 899px) and (max-height: 719px) {
+        .s-hr {
+            --hr-tall: min(40svh, 64vw, calc(100svh - var(--header-h) - 408px));
+        }
+
+        .s-hr-lede {
+            -webkit-line-clamp: 3;
+            line-clamp: 3;
+        }
+    }
+}
