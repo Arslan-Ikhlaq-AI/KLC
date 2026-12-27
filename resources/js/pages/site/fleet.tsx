@@ -12,7 +12,6 @@ export default function Fleet() {
             <SiteHead title={t.meta.fleet} description={t.fleet.pageIntro} />
             <PageHero
                 image="img/dubai-skyline"
-                crumbs={[{ label: t.nav.fleet }]}
                 eyebrow={t.fleet.label}
                 lines={t.fleet.pageLines}
                 intro={t.fleet.pageIntro}

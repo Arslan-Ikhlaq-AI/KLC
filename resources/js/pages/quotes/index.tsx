@@ -13,7 +13,7 @@ import {
 import type { Paginated } from '@/components/admin/parts';
 import { Button } from '@/components/ui/button';
 import { money, PER } from '@/lib/rentals';
-import { place, tel, when, words } from '@/lib/admin';
+import { machinesOf, place, tel, when, words } from '@/lib/admin';
 import type { Quote } from './show';
 
 const URL = '/dashboard/quotes';
@@ -38,7 +38,7 @@ export default function QuotesIndex({
     return (
         <AdminPage
             title="Quote requests"
-            description="Click a status to change it. When a job is won, rent the crane out from here."
+            description="Click a status to change it. When a job is won, rent the machine out from here."
             actions={
                 <Button variant="outline" asChild>
                     <a href={`${URL}/export${query ? `?${query}` : ''}`}>
@@ -119,7 +119,7 @@ export default function QuotesIndex({
                                 </div>
                             </td>
                             <td>
-                                {words(quote.equipment)}
+                                {machinesOf(quote)}
                                 <div className="text-muted-foreground">
                                     {words(quote.duration)} ·{' '}
                                     {place(quote.emirate)}

@@ -197,7 +197,7 @@ export function Cranes() {
 
     return (
         <section
-            id="fleet"
+            id="cranes"
             className="s-cr s-mist s-pad"
             aria-labelledby="cranes-title"
         >

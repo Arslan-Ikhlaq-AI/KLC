@@ -6,10 +6,13 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
- * A crane that KLC rents out.
+ * A machine that KLC rents out. It is called a crane throughout the code
+ * because cranes were all KLC rented at first; "category" says what kind
+ * it is, by its slug on the site.
  *
  * @property int $id
  * @property string $name
+ * @property string $category
  * @property string|null $number
  * @property int|null $tonnes
  * @property float|null $daily_rate
@@ -28,7 +31,7 @@ class Crane extends Model
      * @var list<string>
      */
     protected $fillable = [
-        'name', 'number', 'tonnes', 'daily_rate', 'weekly_rate', 'monthly_rate', 'condition', 'notes', 'is_sample',
+        'name', 'category', 'number', 'tonnes', 'daily_rate', 'weekly_rate', 'monthly_rate', 'condition', 'notes', 'is_sample',
     ];
 
     /**

@@ -3,7 +3,6 @@ import { ArrowRight } from 'lucide-react';
 import { useLayoutEffect, useRef, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import {
-    Go,
     headingText,
     Lines,
     Picture,
@@ -13,10 +12,9 @@ import {
 import { ContactCard } from '@/components/site/quote-form';
 import { cn } from '@/lib/utils';
 import { useLocale } from '@/site/i18n';
+import { useArrival } from '@/site/use-arrival';
 
-const pad = (value: number) => String(value).padStart(2, '0');
-
-const sectorImages: Record<string, string> = {
+export const sectorImages: Record<string, string> = {
     construction: 'img/dubai-site',
     'oil-gas': 'img/refinery',
     marine: 'img/offshore',
@@ -25,13 +23,22 @@ const sectorImages: Record<string, string> = {
     infrastructure: 'img/szr-dusk',
 };
 
+/** The home page's own pictures, where a brighter one suits it better. */
+const homeImages: Record<string, string> = {
+    ...sectorImages,
+    construction: 'posts/crane-at-the-towers',
+    infrastructure: 'img/pf-bridge',
+};
+
 /**
- * The sectors as photograph tiles. The first and the last are wide, so
- * the six fill two even rows. Each leads to the quote form.
+ * Who KLC works for: six clear photographs in two rows of uneven widths,
+ * the second row the first one turned round, with the name and a sentence
+ * under each on the open ground (site-sectors.css). Each leads to the
+ * quote form. On phones they are one row to swipe through.
  */
 export function Sectors() {
     const { t, href } = useLocale();
-    const items = t.sectors.items;
+    const [list, state] = useArrival<HTMLUListElement>(0.15);
 
     return (
         <section id="sectors" className="s-mist s-pad">
@@ -43,42 +50,28 @@ export function Sectors() {
                     </Link>
                 </SectionHead>
 
-                <div className="s-tiles">
-                    {items.map((item, index) => {
-                        const wide = index === 0 || index === items.length - 1;
-                        const src = sectorImages[item.id];
-
-                        return (
-                            <Link
-                                key={item.id}
-                                href={href('/quote')}
-                                className={cn('s-tile', wide && 'is-wide')}
-                                data-reveal
-                            >
-                                <Picture
-                                    src={src}
-                                    sizes={pictureSizes(src)}
-                                    alt=""
-                                    display={
-                                        wide
-                                            ? '(min-width: 900px) 50vw, 100vw'
-                                            : '(min-width: 900px) 25vw, 50vw'
-                                    }
-                                />
-                                <Go />
-                                <span className="s-tile-text">
-                                    <small>
-                                        <bdi>{pad(index + 1)}</bdi>
-                                    </small>
-                                    <b>{item.name}</b>
-                                    <span className="s-tile-more">
-                                        <span>{item.body}</span>
-                                    </span>
+                <ul
+                    ref={list}
+                    className={cn('s-for', state === 'wait' && 'is-wait')}
+                >
+                    {t.sectors.items.map((item, i) => (
+                        <li key={item.id} style={{ '--i': i } as CSSProperties}>
+                            <Link href={href('/quote')} data-cursor="shape">
+                                <span className="s-for-photo">
+                                    <Picture
+                                        src={homeImages[item.id]}
+                                        sizes={[960, 1920]}
+                                        display="(min-width: 900px) 42vw, 80vw"
+                                    />
                                 </span>
+                                <h3>
+                                    <span>{item.name}</span>
+                                </h3>
+                                <p>{item.body}</p>
                             </Link>
-                        );
-                    })}
-                </div>
+                        </li>
+                    ))}
+                </ul>
             </div>
         </section>
     );
@@ -263,12 +256,11 @@ export function Contact({ lines, body }: { lines?: string[]; body?: string }) {
 }
 
 /**
- * The top of an inner page: a dark picture under the menu, with the trail
- * back to the home page, the heading and a line of introduction.
+ * The top of an inner page: a short dark picture under the menu, with the
+ * heading and a line of introduction.
  */
 export function PageHero({
     image,
-    crumbs,
     eyebrow,
     lines,
     intro,
@@ -276,15 +268,11 @@ export function PageHero({
 }: {
     /** Path under /media without the size suffix. */
     image: string;
-    /** The trail after "Home". The last one is the page itself. */
-    crumbs: { label: string; href?: string }[];
     eyebrow?: string;
     lines: string[];
     intro?: string;
     children?: ReactNode;
 }) {
-    const { t, href } = useLocale();
-
     return (
         <section className="s-page-hero s-on-dark">
             <div className="s-page-hero-bg" aria-hidden="true">
@@ -296,19 +284,6 @@ export function PageHero({
                 />
             </div>
             <div className="s-wrap">
-                <nav className="s-crumbs s-rise" aria-label="Breadcrumb">
-                    <Link href={href('/')}>{t.nav.home}</Link>
-                    {crumbs.map((crumb) => (
-                        <span key={crumb.label} className="contents">
-                            <span aria-hidden="true">/</span>
-                            {crumb.href ? (
-                                <Link href={crumb.href}>{crumb.label}</Link>
-                            ) : (
-                                <span aria-current="page">{crumb.label}</span>
-                            )}
-                        </span>
-                    ))}
-                </nav>
                 {eyebrow && (
                     <p
                         className="s-eyebrow s-rise"
@@ -318,14 +293,14 @@ export function PageHero({
                     </p>
                 )}
                 <h1
-                    className="s-display s-h1 s-rise mt-4 max-w-[16ch]"
+                    className="s-display s-h1 s-rise mt-3 max-w-[20ch]"
                     style={{ '--rise': 2 } as CSSProperties}
                 >
                     <Lines lines={lines} />
                 </h1>
                 {intro && (
                     <p
-                        className="s-lead s-rise mt-6 max-w-[56ch]"
+                        className="s-lead s-rise mt-4 max-w-[56ch]"
                         style={{ '--rise': 3 } as CSSProperties}
                     >
                         {intro}
@@ -333,7 +308,7 @@ export function PageHero({
                 )}
                 {children && (
                     <div
-                        className="s-rise mt-8 flex flex-wrap gap-3"
+                        className="s-rise mt-6 flex flex-wrap gap-3"
                         style={{ '--rise': 4 } as CSSProperties}
                     >
                         {children}

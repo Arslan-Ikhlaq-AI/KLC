@@ -64,14 +64,19 @@ class SiteController extends Controller
 
     public function quote(Request $request): Response
     {
+        // One machine or several, as "excavators,dump-trucks".
         $equipment = $request->query('equipment');
+        $equipment = array_values(array_intersect(
+            [...config('klc.fleet'), 'not-sure'],
+            is_string($equipment) ? explode(',', $equipment) : [],
+        ));
         $load = $request->query('load');
         $emirate = $request->query('emirate');
         $duration = $request->query('duration');
         $size = $request->query('size');
 
         return Inertia::render('site/quote', [
-            'equipment' => in_array($equipment, config('klc.fleet'), true) ? $equipment : null,
+            'equipment' => $equipment,
             'load' => is_numeric($load) && $load > 0 && $load <= 5000 ? (float) $load : null,
             'emirate' => in_array($emirate, config('klc.emirates'), true) ? $emirate : null,
             'duration' => in_array($duration, config('klc.durations'), true) ? $duration : null,

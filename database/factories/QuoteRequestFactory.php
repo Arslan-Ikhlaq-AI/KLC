@@ -29,7 +29,6 @@ class QuoteRequestFactory extends Factory
             'emirate' => fake()->randomElement(config('klc.emirates')),
             'site_location' => fake()->streetAddress(),
             'load_tonnes' => fake()->numberBetween(5, 200),
-            'with_operator' => true,
             'message' => fake()->sentence(),
             'locale' => 'en',
             'status' => 'new',

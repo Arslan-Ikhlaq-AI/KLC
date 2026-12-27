@@ -55,7 +55,7 @@ class SitePagesTest extends TestCase
     {
         $this->get('/quote?equipment=crawler-cranes&load=40&emirate=sharjah&duration=weekly&size=150')
             ->assertInertia(fn (Assert $page) => $page
-                ->where('equipment', 'crawler-cranes')
+                ->where('equipment', ['crawler-cranes'])
                 ->where('load', 40)
                 ->where('emirate', 'sharjah')
                 ->where('duration', 'weekly')
@@ -63,7 +63,7 @@ class SitePagesTest extends TestCase
 
         $this->get('/quote?equipment=spaceship&load=-3&emirate=qatar&duration=forever&size=60')
             ->assertInertia(fn (Assert $page) => $page
-                ->where('equipment', null)
+                ->where('equipment', [])
                 ->where('load', null)
                 ->where('emirate', null)
                 ->where('duration', null)

@@ -1,20 +1,19 @@
-import { MapPin } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { Link } from '@inertiajs/react';
+import { ArrowRight } from 'lucide-react';
+import { useState } from 'react';
 import type { CSSProperties } from 'react';
 import { useScrollFrame } from '@/components/site/chrome';
 import {
-    CountUp,
+    headingText,
     Picture,
-    pictureSizes,
     renderAccent,
+    SectionHead,
 } from '@/components/site/primitives';
+import { sectorImages } from '@/components/site/sections/bottom';
 import { cn } from '@/lib/utils';
-import { JOBS, PORTFOLIO_SECTORS } from '@/site/content/portfolio';
-import type { Job, PortfolioSector } from '@/site/content/portfolio';
+import { CLIENTS, SITE_MACHINES } from '@/site/content/portfolio';
 import { useLocale } from '@/site/i18n';
 import { useArrival } from '@/site/use-arrival';
-
-const pad = (value: number) => String(value).padStart(2, '0');
 
 /**
  * The top of the portfolio page. A KLC crane at work, seen from above, is
@@ -61,178 +60,248 @@ export function PortfolioHero() {
 }
 
 /**
- * One job: its picture, which is uncovered from the foot as it comes on
- * screen and then drifts a little as the page is scrolled, and under it
- * where it was, what was done, the figures and the services that went
- * with it.
+ * The companies that rent from KLC: their names, set large on hairlines,
+ * with one picture that stays beside them. The name nearest the middle of
+ * the screen is the one shown, so scrolling down the list turns the
+ * pictures over; pointing at a name (or reaching it with the keyboard)
+ * shows that one instead. On phones each name opens its own picture when
+ * it is tapped.
  */
-function JobPlate({ job, index }: { job: Job; index: number }) {
+export function PortfolioClients() {
     const { t } = useLocale();
-    const p = t.portfolio;
-    const words = p.jobs[job.id];
-    const [ref, state] = useArrival<HTMLLIElement>(0.18);
-    const short = (id: string) =>
-        t.services.items.find((item) => item.id === id)?.short ?? id;
+    const c = t.portfolio.clients;
+    const [scrolled, setScrolled] = useState(0);
+    const [pointed, setPointed] = useState<number | null>(null);
+    const [tapped, setTapped] = useState<number | null>(0);
+    const [list, state] = useArrival<HTMLUListElement>(0.12);
+    const active = pointed ?? scrolled;
+
+    useScrollFrame(() => {
+        const rows = list.current?.children;
+
+        if (!rows) {
+            return;
+        }
+
+        const middle = window.innerHeight * 0.52;
+        let best = 0;
+        let least = Infinity;
+
+        for (let i = 0; i < rows.length; i++) {
+            const box = rows[i].getBoundingClientRect();
+            const off = Math.abs(box.top + box.height / 2 - middle);
+
+            if (off < least) {
+                least = off;
+                best = i;
+            }
+        }
+
+        setScrolled(best);
+    }, 'portfolio-clients');
 
     return (
-        <li
-            ref={ref}
-            data-job
-            className={cn(
-                's-pf-job',
-                state === 'wait' && 'is-wait',
-                state === 'in' && 'is-in',
-            )}
-        >
-            <figure className="s-pf-pic">
-                <Picture
-                    src={job.image}
-                    sizes={
-                        job.image.startsWith('img/pf-')
-                            ? [960, 1920]
-                            : pictureSizes(job.image)
-                    }
-                    display="(min-width: 900px) 46vw, 100vw"
+        <section id="clients" className="s-pc s-pad">
+            <div className="s-wrap">
+                <SectionHead
+                    eyebrow={c.label}
+                    lines={c.lines}
+                    intro={c.intro}
                 />
-                <figcaption>
-                    <bdi className="s-num">{pad(index + 1)}</bdi>
-                    {p.sectors[job.sector]}
-                </figcaption>
-            </figure>
 
-            <div className="s-pf-text">
-                <p className="s-pf-place">
-                    <MapPin aria-hidden="true" />
-                    {words.place}
-                </p>
-                <h3 className="s-display">{words.title}</h3>
-                <p className="s-pf-body">{words.body}</p>
+                <div className="s-pc-body">
+                    <ul
+                        ref={list}
+                        className={cn(
+                            's-pc-list',
+                            state === 'wait' && 'is-wait',
+                        )}
+                        onPointerLeave={() => setPointed(null)}
+                    >
+                        {CLIENTS.map((client, i) => (
+                            <li
+                                key={client.id}
+                                className={cn(
+                                    's-pc-row',
+                                    i === active && 'is-on',
+                                    i === tapped && 'is-open',
+                                )}
+                                style={{ '--i': i } as CSSProperties}
+                            >
+                                <button
+                                    type="button"
+                                    aria-expanded={i === tapped}
+                                    onPointerEnter={(event) => {
+                                        if (event.pointerType === 'mouse') {
+                                            setPointed(i);
+                                        }
+                                    }}
+                                    onFocus={() => setPointed(i)}
+                                    onBlur={() => setPointed(null)}
+                                    onClick={() =>
+                                        setTapped(i === tapped ? null : i)
+                                    }
+                                >
+                                    <bdi className="s-pc-name">
+                                        {client.name}
+                                    </bdi>
+                                    <span className="s-pc-trade">
+                                        {c.trades[client.id]}
+                                    </span>
+                                </button>
+                                <div className="s-pc-inline">
+                                    <div>
+                                        <Picture
+                                            src={`img/cl-${client.id}`}
+                                            sizes={[750, 1500]}
+                                            display="100vw"
+                                        />
+                                    </div>
+                                </div>
+                            </li>
+                        ))}
+                    </ul>
 
-                <dl className="s-pf-facts">
-                    <div>
-                        <dt>{p.facts.crane}</dt>
-                        <dd>
-                            <bdi className="s-num">
-                                <CountUp value={job.crane} />
-                            </bdi>{' '}
-                            {t.estimator.tonnes}
-                        </dd>
+                    <div className="s-pc-side" aria-hidden="true">
+                        <div className="s-pc-frame">
+                            {CLIENTS.map((client, i) => (
+                                <div
+                                    key={client.id}
+                                    className={cn(
+                                        's-pc-shot',
+                                        i === active && 'is-on',
+                                        i < active && 'is-past',
+                                    )}
+                                >
+                                    <Picture
+                                        src={`img/cl-${client.id}`}
+                                        sizes={[750, 1500]}
+                                        display="44vw"
+                                    />
+                                </div>
+                            ))}
+                        </div>
                     </div>
-                    <div>
-                        <dt>{p.facts.load}</dt>
-                        <dd>
-                            <bdi className="s-num">
-                                <CountUp value={job.load} />
-                            </bdi>{' '}
-                            {t.estimator.tonnes}
-                        </dd>
-                    </div>
-                    <div>
-                        <dt>{p.facts[job.reach.kind]}</dt>
-                        <dd>
-                            <bdi className="s-num">
-                                <CountUp value={job.reach.value} />
-                            </bdi>{' '}
-                            {t.estimator.metres}
-                        </dd>
-                    </div>
-                    <div>
-                        <dt>{p.facts.site}</dt>
-                        <dd className="s-num">{words.site}</dd>
-                    </div>
-                </dl>
-
-                <p className="s-pf-with">
-                    <span>{p.facts.services}</span>
-                    {job.services.map((id) => (
-                        <b key={id}>{short(id)}</b>
-                    ))}
-                </p>
+                </div>
+                <p className="s-pc-note">{c.note}</p>
             </div>
-        </li>
+        </section>
     );
 }
 
 /**
- * The jobs, two abreast with the second column set lower, under a row of
- * sectors that narrows them down.
+ * The industries, as tall photographs side by side on the charcoal. One
+ * stands open with its words; pointing at another, tapping it or reaching
+ * it with the keyboard opens that one and the rest draw in. On phones they
+ * lie one under another and open the same way.
  */
-export function PortfolioWork() {
-    const { t } = useLocale();
-    const p = t.portfolio;
-    const [sector, setSector] = useState<PortfolioSector | 'all'>('all');
-    const grid = useRef<HTMLOListElement>(null);
-    const jobs = JOBS.filter(
-        (job) => sector === 'all' || job.sector === sector,
-    );
-    const count = (id: PortfolioSector) =>
-        JOBS.filter((job) => job.sector === id).length;
-
-    // Each picture drifts against its frame as it crosses the screen.
-    useScrollFrame(() => {
-        const el = grid.current;
-
-        if (
-            !el ||
-            window.matchMedia('(prefers-reduced-motion: reduce)').matches
-        ) {
-            return;
-        }
-
-        for (const plate of el.querySelectorAll<HTMLElement>('[data-job]')) {
-            const box = plate.getBoundingClientRect();
-
-            if (box.bottom < -200 || box.top > window.innerHeight + 200) {
-                continue;
-            }
-
-            const middle = box.top + Math.min(box.height, 420) / 2;
-            const drift =
-                (middle - window.innerHeight / 2) / window.innerHeight;
-
-            plate.style.setProperty(
-                '--y',
-                Math.min(1, Math.max(-1, drift)).toFixed(3),
-            );
-        }
-    }, `portfolio-${sector}`);
-
-    const tabs: { id: PortfolioSector | 'all'; label: string; n: number }[] = [
-        { id: 'all', label: p.all, n: JOBS.length },
-        ...PORTFOLIO_SECTORS.map((id) => ({
-            id,
-            label: p.sectors[id],
-            n: count(id),
-        })),
-    ];
+export function PortfolioIndustries() {
+    const { t, href } = useLocale();
+    const p = t.portfolio.industries;
+    const [open, setOpen] = useState(0);
+    const [ref, state] = useArrival<HTMLUListElement>(0.2);
 
     return (
-        <section id="work" className="s-pf s-pad">
+        <section id="industries" className="s-pi s-on-dark s-pad">
             <div className="s-wrap">
-                <div className="s-pf-filter" role="group" aria-label={p.filter}>
-                    {tabs.map((tab) => (
-                        <button
-                            key={tab.id}
-                            type="button"
-                            className={cn(tab.id === sector && 'is-on')}
-                            aria-pressed={tab.id === sector}
-                            onClick={() => setSector(tab.id)}
+                <SectionHead
+                    eyebrow={p.label}
+                    lines={p.lines}
+                    intro={p.intro}
+                />
+                <ul
+                    ref={ref}
+                    className={cn('s-pi-row', state === 'wait' && 'is-wait')}
+                >
+                    {t.sectors.items.map((item, i) => (
+                        <li
+                            key={item.id}
+                            className={cn('s-pi-item', i === open && 'is-open')}
+                            style={{ '--i': i } as CSSProperties}
+                            onPointerEnter={(event) => {
+                                if (event.pointerType === 'mouse') {
+                                    setOpen(i);
+                                }
+                            }}
                         >
-                            {tab.label}
-                            <bdi className="s-num">{pad(tab.n)}</bdi>
-                        </button>
+                            <Picture
+                                src={sectorImages[item.id]}
+                                sizes={[960, 1920]}
+                                display="(min-width: 900px) 50vw, 100vw"
+                            />
+                            <h3>
+                                <button
+                                    type="button"
+                                    aria-expanded={i === open}
+                                    onFocus={() => setOpen(i)}
+                                    onClick={() => setOpen(i)}
+                                >
+                                    <span>{item.name}</span>
+                                </button>
+                            </h3>
+                            <div className="s-pi-words" inert={i !== open}>
+                                <p>{item.body}</p>
+                                <Link
+                                    href={href('/quote')}
+                                    className="s-arrow-link"
+                                >
+                                    {p.action}
+                                    <ArrowRight
+                                        className="s-flip"
+                                        aria-hidden="true"
+                                    />
+                                </Link>
+                            </div>
+                        </li>
                     ))}
-                </div>
+                </ul>
+            </div>
+        </section>
+    );
+}
 
-                {jobs.length > 0 ? (
-                    <ol key={sector} ref={grid} className="s-pf-grid">
-                        {jobs.map((job, index) => (
-                            <JobPlate key={job.id} job={job} index={index} />
-                        ))}
-                    </ol>
-                ) : (
-                    <p className="s-muted">{p.empty}</p>
-                )}
+/**
+ * The machines that go to those sites: the four parts of the fleet, each
+ * with its own machines standing on the page, unboxed. They roll in a
+ * little as they come on screen.
+ */
+export function PortfolioMachines() {
+    const { t, href } = useLocale();
+    const p = t.portfolio.machines;
+    const [ref, state] = useArrival<HTMLUListElement>(0.2);
+
+    return (
+        <section className="s-pm s-pad">
+            <div className="s-wrap">
+                <header className="s-pm-head" data-reveal>
+                    <h2 className="s-display s-h3">{headingText(p.lines)}</h2>
+                    <Link href={href('/fleet')} className="s-arrow-link">
+                        {p.link}
+                        <ArrowRight className="s-flip" aria-hidden="true" />
+                    </Link>
+                </header>
+                <ul
+                    ref={ref}
+                    className={cn('s-pm-row', state === 'wait' && 'is-wait')}
+                >
+                    {SITE_MACHINES.map((machine, i) => (
+                        <li
+                            key={machine.id}
+                            style={{ '--i': i } as CSSProperties}
+                        >
+                            <Link href={href(`/fleet#${machine.id}`)}>
+                                <img
+                                    src={`/media/hero-reel/${machine.image}-${machine.image === 'tip' ? 1000 : 1200}.webp`}
+                                    alt=""
+                                    loading="lazy"
+                                    decoding="async"
+                                />
+                                <b>{p.items[machine.id].name}</b>
+                                <span>{p.items[machine.id].body}</span>
+                            </Link>
+                        </li>
+                    ))}
+                </ul>
             </div>
         </section>
     );

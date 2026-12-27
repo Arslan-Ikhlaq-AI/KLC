@@ -11,6 +11,7 @@ import {
 import { History } from '@/components/admin/rentals';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { words } from '@/lib/admin';
 import type { Crane, Rental } from '@/lib/rentals';
 
 const URL = '/dashboard/cranes';
@@ -18,12 +19,16 @@ const URL = '/dashboard/cranes';
 export default function CraneForm({
     crane,
     rentals,
+    categories,
 }: {
     crane: Crane | null;
+    /** The kinds of machine listed on the site, by slug. */
+    categories: string[];
     rentals: Rental[];
 }) {
     const form = useForm({
         name: crane?.name ?? '',
+        category: crane?.category ?? 'mobile-cranes',
         number: crane?.number ?? '',
         tonnes: crane?.tonnes?.toString() ?? '',
         daily_rate: crane?.daily_rate?.toString() ?? '',
@@ -49,8 +54,8 @@ export default function CraneForm({
     } as const;
 
     return (
-        <AdminPage narrow title={crane ? crane.name : 'Add a crane'}>
-            <Head title={crane ? crane.name : 'Add a crane'} />
+        <AdminPage narrow title={crane ? crane.name : 'Add a machine'}>
+            <Head title={crane ? crane.name : 'Add a machine'} />
             <form
                 className="grid gap-6"
                 onSubmit={(event) => {
@@ -63,7 +68,7 @@ export default function CraneForm({
                     }
                 }}
             >
-                <Panel title="The crane">
+                <Panel title="The machine">
                     <div className="grid gap-5 sm:grid-cols-2">
                         <Field
                             id="name"
@@ -78,16 +83,30 @@ export default function CraneForm({
                             />
                         </Field>
                         <Field
+                            id="category"
+                            label="Kind of machine"
+                            error={errors.category}
+                            className="sm:col-span-2"
+                        >
+                            <Choice {...bind('category')}>
+                                {categories.map((category) => (
+                                    <option key={category} value={category}>
+                                        {words(category)}
+                                    </option>
+                                ))}
+                            </Choice>
+                        </Field>
+                        <Field
                             id="number"
                             label="Plate or fleet number"
-                            hint="Tells two cranes of the same size apart."
+                            hint="Tells two machines of the same kind apart."
                             error={errors.number}
                         >
                             <Input {...bind('number')} />
                         </Field>
                         <Field
                             id="tonnes"
-                            label="Size in tonnes"
+                            label="Size in tonnes, if it has one"
                             error={errors.tonnes}
                         >
                             <Input {...bind('tonnes')} type="number" min={1} />
@@ -95,7 +114,7 @@ export default function CraneForm({
                         <Field
                             id="condition"
                             label="Condition"
-                            hint="A sold crane keeps its past rentals in the totals."
+                            hint="A sold machine keeps its past rentals in the totals."
                             error={errors.condition}
                         >
                             <Choice {...bind('condition')}>
@@ -142,7 +161,7 @@ export default function CraneForm({
                     </Field>
                 </Panel>
                 <Button className="w-fit" disabled={form.processing}>
-                    {crane ? 'Save' : 'Add crane'}
+                    {crane ? 'Save' : 'Add machine'}
                 </Button>
             </form>
 
@@ -159,7 +178,7 @@ export default function CraneForm({
                         className="w-fit text-muted-foreground"
                     >
                         <Trash2 aria-hidden="true" />
-                        Delete this crane
+                        Delete this machine
                     </Button>
                 </ConfirmDelete>
             )}
@@ -169,7 +188,7 @@ export default function CraneForm({
 
 CraneForm.layout = {
     breadcrumbs: [
-        { title: 'Cranes', href: URL },
-        { title: 'Crane', href: '#' },
+        { title: 'Machines', href: URL },
+        { title: 'Machine', href: '#' },
     ],
 };

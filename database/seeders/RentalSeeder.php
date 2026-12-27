@@ -9,7 +9,7 @@ use App\Support\DemoData;
 use Illuminate\Database\Seeder;
 
 /**
- * MADE-UP cranes, customers and rentals, prices included, to see the
+ * MADE-UP machines, customers and rentals, prices included, to see the
  * tracking at work. "Remove sample data" on the dashboard takes them away.
  *
  *     php artisan db:seed --class=RentalSeeder
@@ -39,7 +39,18 @@ class RentalSeeder extends Seeder
             'monthly_rate' => $row[3],
             'condition' => $index === 5 ? 'workshop' : 'ready',
             'is_sample' => true,
-        ]));
+        ]))->concat(collect([
+            ['30 t excavator', 'excavators', 30, 1200, 7000, 22000], ['5 t forklift', 'forklifts', 5, 450, 2500, 7500],
+        ])->map(fn (array $row, int $index) => Crane::query()->create([
+            'name' => $row[0],
+            'category' => $row[1],
+            'number' => 'SAMPLE-'.($index + 8),
+            'tonnes' => $row[2],
+            'daily_rate' => $row[3],
+            'weekly_rate' => $row[4],
+            'monthly_rate' => $row[5],
+            'is_sample' => true,
+        ])));
 
         $customers = collect([
             ['Omar Haddad', 'Sample Contracting'], ['Priya Nair', 'Example Facades'], ['Daniel Costa', 'Demo Steelworks'],
@@ -58,6 +69,7 @@ class RentalSeeder extends Seeder
             [1, 2, 'daily', 6, null, 4], [2, 3, 'weekly', 130, 103, null], [2, 0, 'monthly', 75, 12, null],
             [3, 2, 'monthly', 110, 21, null], [3, 1, 'weekly', 16, null, -2], [4, 4, 'daily', 58, 47, null],
             [4, 3, 'daily', -5, null, 12], [5, 0, 'monthly', 145, 30, null], [6, 3, 'daily', 40, 34, null],
+            [7, 0, 'monthly', 35, null, 25], [8, 4, 'weekly', 12, null, 9],
         ];
 
         foreach ($rentals as [$crane, $customer, $period, $out, $back, $due]) {

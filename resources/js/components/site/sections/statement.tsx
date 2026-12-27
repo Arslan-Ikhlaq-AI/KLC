@@ -13,7 +13,7 @@ const TO = 0.64;
 type Run = { accent: boolean; first: number; words: string[] };
 
 /**
- * "KLC rents out *the cranes*. *Your crew* runs it" as runs of words, each
+ * "KLC rents out *every machine*. *Your crew* runs it" as runs of words, each
  * word numbered along the sentence. The starred runs are the accented
  * ones.
  */

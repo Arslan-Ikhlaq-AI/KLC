@@ -177,7 +177,9 @@ class RentalTest extends TestCase
     public function test_cranes_and_customers_are_managed(): void
     {
         $this->post('/dashboard/cranes', ['name' => 'Another', 'number' => 'K-1', 'condition' => 'ready'])->assertSessionHasErrors('number');
-        $this->post('/dashboard/cranes', ['name' => 'Another', 'number' => 'K-2', 'daily_rate' => '1800.50', 'condition' => 'ready'])->assertSessionHasNoErrors();
+        $this->post('/dashboard/cranes', ['name' => 'Another', 'number' => 'K-2', 'category' => 'spaceship', 'condition' => 'ready'])->assertSessionHasErrors('category');
+        $this->post('/dashboard/cranes', ['name' => 'Another', 'number' => 'K-2', 'category' => 'excavators', 'daily_rate' => '1800.50', 'condition' => 'ready'])->assertSessionHasNoErrors();
+        $this->assertSame('excavators', Crane::query()->where('number', 'K-2')->sole()->category);
         $this->put("/dashboard/cranes/{$this->crane->id}", ['name' => 'Renamed', 'number' => 'K-1', 'condition' => 'workshop'])->assertSessionHasNoErrors();
         $this->post('/dashboard/customers', ['name' => 'Bilal', 'email' => 'nope'])->assertSessionHasErrors('email');
         $this->rental('daily', 100, '2026-12-01');
@@ -236,7 +238,7 @@ class RentalTest extends TestCase
         $this->rental('daily', 100, '2026-12-01');
         $this->seed(RentalSeeder::class);
         $this->seed(RentalSeeder::class);
-        $this->assertSame([8, 13], [Crane::query()->count(), Rental::query()->count()]);
+        $this->assertSame([10, 15], [Crane::query()->count(), Rental::query()->count()]);
 
         // No sample has a crane in two places.
         foreach (Rental::query()->get() as $rental) {

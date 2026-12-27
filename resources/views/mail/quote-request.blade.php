@@ -9,13 +9,12 @@
 | **Customer** | {{ Str::headline($quote->customer_type) }} |
 | **Phone** | {{ $quote->phone }} |
 | **Email** | {{ $quote->email }} |
-| **Equipment** | {{ Str::headline($quote->equipment) }} |
+| **Machines** | {{ $quote->machines() }} |
 | **Hire term** | {{ Str::headline($quote->duration) }} |
 | **Start date** | {{ $quote->start_date?->toDateString() ?: '—' }} |
 | **Emirate** | {{ Str::headline($quote->emirate) }} |
 | **Site** | {{ $quote->site_location ?: '—' }} |
 | **Load (t)** | {{ $quote->load_tonnes ?? '—' }} |
-| **Operator** | {{ $quote->with_operator ? 'Yes' : 'No' }} |
 | **Came from** | {{ $quote->source ?: '—' }} |
 | **Language** | {{ $quote->locale === 'ar' ? 'Arabic' : 'English' }} |
 </x-mail::table>

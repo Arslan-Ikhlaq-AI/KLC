@@ -8,7 +8,7 @@ Hiring a crane usually starts with a phone call, and it still can. But a site en
 
 ### See the whole fleet
 
-Thirteen categories of equipment are listed, from mobile, rough terrain and crawler cranes to earthmoving plant, forklifts and low-bed trailers. Each has its range and the work it is usually hired for. Mobile cranes run from 50 to 1,000 tonnes.
+Sixteen categories of equipment are listed, from mobile, rough terrain and crawler cranes to earthmoving plant, forklifts and low-bed trailers. Each has its range and the work it is usually hired for. Mobile cranes run from 50 to 1,000 tonnes.
 
 [Browse the fleet](/fleet)
 

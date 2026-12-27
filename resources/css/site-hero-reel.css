@@ -53,16 +53,16 @@
     .klc-site {
         --hr-shade: linear-gradient(
             90deg,
-            rgb(var(--rgb-coal) / 0.56) 0%,
-            rgb(var(--rgb-coal) / 0.4) 26%,
-            rgb(var(--rgb-coal) / 0.13) 48%,
+            rgb(var(--rgb-coal) / 0.36) 0%,
+            rgb(var(--rgb-coal) / 0.23) 26%,
+            rgb(var(--rgb-coal) / 0.04) 48%,
             rgb(var(--rgb-coal) / 0) 62%
         );
         --hr-top: linear-gradient(
             180deg,
-            rgb(var(--rgb-coal) / 0.62) 0,
-            rgb(var(--rgb-coal) / 0.4) var(--header-h),
-            rgb(var(--rgb-coal) / 0.12) calc(var(--header-h) + 110px),
+            rgb(var(--rgb-coal) / 0.34) 0,
+            rgb(var(--rgb-coal) / 0.15) var(--header-h),
+            rgb(var(--rgb-coal) / 0.03) calc(var(--header-h) + 110px),
             rgb(var(--rgb-coal) / 0) calc(var(--header-h) + 210px)
         );
     }
@@ -108,11 +108,11 @@
         overflow: clip;
     }
 
-    /* Held on screen while the page scrolls through the four shots; after
+    /* Held on screen while the page scrolls through the five shots; after
        the last one it scrolls away with the page like any other section. */
     @media (prefers-reduced-motion: no-preference) and (min-height: 540px) {
         .s-hr-track {
-            height: 440svh;
+            height: 520svh;
         }
 
         .s-hr-pin {
@@ -202,7 +202,7 @@
     }
 
     /* The sun stands in the gap between the words and the crane. */
-    .s-hr-back:nth-child(2) {
+    .s-hr-back:nth-child(3) {
         --aim: calc(var(--side) + var(--hr-text) + 78px);
     }
 
@@ -247,6 +247,8 @@
     /* ── The cranes ─────────────────────────────────────────────────────── */
 
     .s-hr-stage {
+        --hr-over: 0px;
+
         position: absolute;
         inset-block: calc(var(--header-h) + 8px) 34px;
         inset-inline: calc(var(--side) + var(--hr-text) - 24px)
@@ -264,6 +266,10 @@
             inset-inline-end: calc(
                 (var(--side) + clamp(50px, calc(var(--side) - 8px), 108px)) /
                     2 + 6px
+            );
+            --hr-over: calc(
+                (var(--side) + clamp(50px, calc(var(--side) - 8px), 108px)) /
+                    2 - 8px
             );
         }
     }
@@ -312,9 +318,9 @@
         background: linear-gradient(
             180deg,
             rgb(var(--hr-ground) / 0) 0,
-            rgb(var(--hr-ground) / 0.26) 46px,
-            rgb(var(--hr-ground) / 0.48) 130px,
-            rgb(var(--hr-ground-near) / 0.74) calc(var(--hr-bw) * 0.13),
+            rgb(var(--hr-ground) / 0.03) 46px,
+            rgb(var(--hr-ground) / 0.1) 130px,
+            rgb(var(--hr-ground-near) / 0.34) calc(var(--hr-bw) * 0.13),
             rgb(var(--hr-ground-near)) calc(var(--hr-bw) * 0.19)
         );
     }
@@ -352,8 +358,7 @@
         --o: 1;
     }
 
-    .s-hr-layer img,
-    .s-hr-layer canvas {
+    .s-hr-layer img {
         display: block;
         width: 100%;
         height: 100%;
@@ -365,6 +370,31 @@
                 rgb(0 0 0 / 0.08) 26%,
                 transparent 42%
             );
+    }
+
+    /* The first shot stands closer to the camera: its sheet starts where the
+       words end and runs on past the box, under the hook, to the edge of
+       the screen (--hr-over is that extra width), a little lower down. */
+    .s-hr-layer.is-wide img {
+        position: absolute;
+        inset-inline-start: 0;
+        bottom: -9%;
+        width: calc(100% + var(--hr-over));
+        max-width: none;
+        height: auto;
+        aspect-ratio: 16 / 10;
+    }
+
+    /* The crane on the road rolls forward into its place as its part of the
+       scroll begins, slowing to a stop. One sharp picture, moved: nothing
+       is drawn frame by frame. */
+    .s-hr-layer.is-driven img {
+        transform: translate3d(
+            calc((1 - var(--t)) * (1 - var(--t)) * (1 - var(--t)) * 14%),
+            0,
+            0
+        );
+        will-change: transform;
     }
 
     /* ── The words ──────────────────────────────────────────────────────── */
@@ -379,6 +409,8 @@
 
     .s-hr-copies {
         display: grid;
+        /* No wider than its place, however long a link in it is. */
+        grid-template-columns: minmax(0, 1fr);
         width: var(--hr-text);
         max-width: 100%;
     }
@@ -421,6 +453,13 @@
     .s-hr-label-tail {
         margin-top: 0.18rem;
         color: rgb(255 255 255 / 0.58);
+    }
+
+    /* The Arabic lines run fuller, up to the first machine. */
+    @media (min-width: 900px) {
+        [dir='rtl'] .s-hr-lede {
+            max-width: calc(var(--hr-text) - 72px);
+        }
     }
 
     [dir='rtl'] .s-hr-copy .s-eyebrow {
@@ -733,7 +772,7 @@
         }
 
         /* The sun, low beside the crane's back. */
-        .s-hr-back:nth-child(2) {
+        .s-hr-back:nth-child(3) {
             --aim: 88vw;
         }
 

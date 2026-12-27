@@ -1,0 +1,235 @@
+/*
+ * The lift estimator on the home page: three sliders on one side, the
+ * crane they shape on the other (a canvas, resources/js/site/crane-stage.ts)
+ * and under both one white bar with the answer and the way to a quote.
+ */
+@layer components {
+    .s-es {
+        padding-block: clamp(84px, 10vw, 152px);
+        background: linear-gradient(
+            180deg,
+            #fffdf6 0%,
+            var(--color-brand-tint) 100%
+        );
+    }
+
+    .s-es-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1.5rem clamp(32px, 5vw, 84px);
+        align-items: end;
+    }
+
+    /* On a phone the crane comes before the sliders, so it can be seen
+       moving while they are dragged. */
+    .s-es-side {
+        display: contents;
+    }
+
+    .s-es-form {
+        order: 1;
+    }
+
+    .s-es-title {
+        margin-top: 0.9rem;
+        font-size: clamp(2.1rem, 3.7vw, 3.5rem);
+    }
+
+    .s-es-intro {
+        max-width: 40ch;
+        margin: 0.9rem 0 0;
+        color: var(--color-graphite);
+        font-size: 1.06rem;
+    }
+
+    .s-es-form {
+        display: grid;
+        gap: 1.15rem;
+        margin-top: 0;
+    }
+
+    .s-es-slider {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 0.3rem 1rem;
+        align-items: baseline;
+        color: var(--color-graphite);
+        font-weight: 500;
+    }
+
+    .s-es-slider bdi {
+        color: var(--color-ink);
+        font-size: 1.9rem;
+        line-height: 1;
+        font-variant-numeric: tabular-nums;
+    }
+
+    /* The weight comes first and reads largest. */
+    .s-es-slider:first-child bdi {
+        font-size: clamp(2.8rem, 4vw, 3.6rem);
+    }
+
+    .s-es-slider:first-child > span {
+        color: var(--color-ink);
+        font-size: 1.15rem;
+        font-weight: 600;
+    }
+
+    .s-es-slider small {
+        margin-inline-start: 0.22em;
+        color: var(--color-brand-deep);
+        font-size: 0.55em;
+    }
+
+    .s-es-slider input {
+        --track: linear-gradient(
+            to right,
+            var(--color-brand) calc(var(--p) * 100%),
+            rgb(var(--rgb-brand-deep) / 0.2) 0
+        );
+
+        grid-column: 1 / -1;
+        width: 100%;
+        height: 32px;
+        margin: 0;
+        appearance: none;
+        background: var(--track) center / 100% 6px no-repeat;
+        cursor: grab;
+    }
+
+    [dir='rtl'] .s-es-slider input {
+        --track: linear-gradient(
+            to left,
+            var(--color-brand) calc(var(--p) * 100%),
+            rgb(var(--rgb-brand-deep) / 0.2) 0
+        );
+    }
+
+    .s-es-slider input:active {
+        cursor: grabbing;
+    }
+
+    .s-es-slider input::-webkit-slider-thumb {
+        width: 30px;
+        height: 30px;
+        appearance: none;
+        border: 8px solid #fff;
+        border-radius: 50%;
+        background: var(--color-coal);
+        box-shadow: 0 2px 10px rgb(var(--rgb-coal) / 0.28);
+        transition: border-width 0.2s ease;
+    }
+
+    .s-es-slider input::-moz-range-thumb {
+        box-sizing: border-box;
+        width: 30px;
+        height: 30px;
+        border: 8px solid #fff;
+        border-radius: 50%;
+        background: var(--color-coal);
+        box-shadow: 0 2px 10px rgb(var(--rgb-coal) / 0.28);
+    }
+
+    .s-es-slider input:hover::-webkit-slider-thumb {
+        border-width: 6px;
+    }
+
+    .s-es-slider input:focus-visible {
+        outline: 2px solid var(--color-coal);
+        outline-offset: 4px;
+        border-radius: 8px;
+    }
+
+    .s-es-ground {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.8rem;
+        align-items: center;
+        justify-content: space-between;
+        color: var(--color-graphite);
+        font-weight: 500;
+    }
+
+    .s-es-stage {
+        display: block;
+        width: 100%;
+        height: clamp(280px, 74vw, 460px);
+    }
+
+    .s-es-answer {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1.2rem 2rem;
+        align-items: center;
+        justify-content: space-between;
+        margin-top: clamp(1.4rem, 2vw, 1.8rem);
+        padding: clamp(1.1rem, 1.7vw, 1.4rem) clamp(1.3rem, 2.6vw, 2.2rem);
+        border-radius: 22px;
+        background: #fff;
+        box-shadow: 0 18px 50px -24px rgb(var(--rgb-brand-deep) / 0.4);
+    }
+
+    .s-es-label {
+        margin: 0;
+        color: var(--color-dim);
+        font-size: 0.95rem;
+    }
+
+    .s-es-crane {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.2rem 1rem;
+        align-items: baseline;
+        margin: 0.3rem 0 0;
+        color: var(--color-ink);
+    }
+
+    .s-es-crane bdi {
+        font-size: clamp(2.4rem, 3.6vw, 3.2rem);
+        line-height: 1;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .s-es-crane small {
+        margin-inline-start: 0.16em;
+        color: var(--color-brand-deep);
+        font-size: 0.5em;
+    }
+
+    .s-es-crane > span {
+        font-family: var(--font-display);
+        font-size: clamp(1.2rem, 1.8vw, 1.5rem);
+        font-weight: 700;
+    }
+
+    .s-es-note {
+        margin: 1rem 0 0;
+        color: var(--color-dim);
+        font-size: 0.86rem;
+    }
+
+    @media (max-width: 599px) {
+        .s-es-answer > a {
+            width: 100%;
+        }
+    }
+
+    @media (min-width: 960px) {
+        .s-es-grid {
+            grid-template-columns: minmax(0, 0.72fr) minmax(0, 1fr);
+        }
+
+        .s-es-side {
+            display: block;
+        }
+
+        .s-es-form {
+            margin-top: clamp(1.5rem, 2.4vw, 2.2rem);
+        }
+
+        .s-es-stage {
+            height: 100%;
+            min-height: 500px;
+        }
+    }
+}

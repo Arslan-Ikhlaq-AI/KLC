@@ -10,8 +10,13 @@
 @import './site-hero-crane.css';
 @import './site-hero-reel.css';
 @import './site-statement.css';
+@import './site-machines.css';
 @import './site-cranes.css';
+@import './site-lifts.css';
+@import './site-sectors.css';
+@import './site-estimator.css';
 @import './site-cookies.css';
+@import './site-quote.css';
 
 @source '../views';
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';

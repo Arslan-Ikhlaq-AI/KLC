@@ -60,28 +60,24 @@ export const DEFAULT_STOP = TERM_START.monthly;
 /** The percentage a term's working day is below the daily rate. */
 export const termSaving = (id: TermId): number => 100 - TERM_RATE[id];
 
-/** The two ways to hire: with KLC's operator, or the machine alone. */
-export type HireMode = 'crewed' | 'bare';
-
 type Side = 'ours' | 'yours';
 
 /**
- * Who provides each part of a hire, in both ways of hiring. The parts
- * whose side differs between the two are the ones that change hands when
- * the switch is thrown.
+ * Who provides each part of a hire. KLC rents out the machine and keeps it
+ * working; the people who run it are the customer's.
  */
-export const COVER: { id: CoverId; crewed: Side; bare: Side }[] = [
-    { id: 'machine', crewed: 'ours', bare: 'ours' },
-    { id: 'operator', crewed: 'ours', bare: 'yours' },
-    { id: 'checks', crewed: 'ours', bare: 'yours' },
-    { id: 'timesheet', crewed: 'ours', bare: 'yours' },
-    { id: 'service', crewed: 'ours', bare: 'ours' },
-    { id: 'breakdown', crewed: 'ours', bare: 'ours' },
-    { id: 'insurance', crewed: 'ours', bare: 'ours' },
-    { id: 'ground', crewed: 'yours', bare: 'yours' },
-    { id: 'passes', crewed: 'yours', bare: 'yours' },
-    { id: 'fuel', crewed: 'yours', bare: 'yours' },
-    { id: 'supervisor', crewed: 'yours', bare: 'yours' },
+export const COVER: { id: CoverId; side: Side }[] = [
+    { id: 'machine', side: 'ours' },
+    { id: 'service', side: 'ours' },
+    { id: 'breakdown', side: 'ours' },
+    { id: 'insurance', side: 'ours' },
+    { id: 'operator', side: 'yours' },
+    { id: 'checks', side: 'yours' },
+    { id: 'timesheet', side: 'yours' },
+    { id: 'supervisor', side: 'yours' },
+    { id: 'ground', side: 'yours' },
+    { id: 'passes', side: 'yours' },
+    { id: 'fuel', side: 'yours' },
 ];
 
 export type CoverId =
@@ -112,15 +108,15 @@ export const HIRE_STEPS = [2, 3];
 export const leasingEn = {
     label: 'Leasing',
     description:
-        'Hire a crane or machine by the day, week, month or year. See what each term covers, how the day rate steps down, who brings what, and how a hire runs from order to off-hire.',
+        'Rent any machine by the day, week, month or year. See what each term covers, how the day rate steps down, who brings what, and how a hire runs from order to off-hire.',
     hero: {
         // The heading: the first line stands, and the second is "by" and
         // then one of the four words, rolling. "title" is the same
         // heading as one sentence.
-        lead: 'Hire a crane',
+        lead: 'Rent any machine',
         by: 'by the',
         words: ['day.', 'week.', 'month.', 'year.'],
-        title: 'Hire a crane by the day, week, month or year.',
+        title: 'Rent any machine by the day, week, month or year.',
         intro: 'Four hire terms, from a single shift to a machine that stays for the whole project. The longer it stays, the less each working day costs.',
         panel: 'The four hire terms',
     },
@@ -130,7 +126,7 @@ export const leasingEn = {
             id: 'daily',
             name: 'Daily',
             span: '1 to 6 days',
-            line: 'Single lifts, deliveries and shutdown shifts.',
+            line: 'Single lifts, one-day digs and deliveries.',
             quote: 'Quote a daily hire',
             next: 'Need it for seven days or more? The weekly rate applies.',
         },
@@ -204,7 +200,7 @@ export const leasingEn = {
     sheet: {
         label: 'The terms, side by side',
         lines: ['What each term', '*comes with.*'],
-        intro: 'The same machine and the same crew on every term. What changes is how the hire is measured, invoiced and ended.',
+        intro: 'The same machine and the same upkeep on every term. What changes is how the hire is measured, invoiced and ended.',
         corner: 'Term',
         // One value per term, in the order of TERM_IDS. {n} in the rate
         // row is filled from TERM_RATE.
@@ -289,15 +285,13 @@ export const leasingEn = {
     },
     cover: {
         label: 'What the rate covers',
-        lines: ['With our crew,', 'or *with yours.*'],
-        intro: 'Every hire is priced as a list, so you can see who brings what before you sign. Switch between the two ways to hire and watch the list change hands.',
-        switch: 'Way to hire',
-        modes: { crewed: 'With operator', bare: 'Machine only' },
+        lines: ['What we bring,', '*what you bring.*'],
+        intro: 'KLC rents out the machine and keeps it working. Your people run it. Every hire is priced as a list, so you can see who brings what before you sign.',
         ours: 'KLC brings',
         yours: 'You provide',
         items: {
             machine: 'The machine, inspected and certified',
-            operator: 'A certified operator',
+            operator: 'A licensed operator or driver',
             checks: 'Daily checks and greasing',
             timesheet: 'The timesheet of hours worked',
             service: 'Servicing and repairs',
@@ -306,19 +300,17 @@ export const leasingEn = {
             ground: 'Firm, level ground and clear access',
             passes: 'Site passes and inductions',
             fuel: 'Fuel, unless you add it to the hire',
-            supervisor:
-                'A lifting supervisor and signaller, unless you add ours',
+            supervisor: 'For cranes, a lifting supervisor and signaller',
         },
-        note: 'Cranes always go out with a KLC operator. Earthmoving plant, forklifts and trucks can be hired either way.',
+        note: 'The same split applies to every machine, from a forklift to a 1,000-tonne crane.',
         extrasLabel: 'Add to any hire',
         extras: [
-            'Riggers and signallers',
-            'A lifting supervisor',
-            'Lift plan and method statement',
+            'Delivery and collection',
+            'Permits and escorts',
+            'Buckets, breakers and forks',
             'Slings, shackles and spreader beams',
             'Fuel supply',
-            'Transport, permits and escorts',
-            'A second operator for night shifts',
+            'More machines on the same contract',
         ],
     },
     run: {
@@ -334,12 +326,12 @@ export const leasingEn = {
             },
             {
                 title: 'We mobilise',
-                body: 'Transport, permits and escorts are booked. The machine’s inspection certificate, insurance and operator’s papers reach you before it does, ready for your gate pass.',
+                body: 'Transport, permits and escorts are booked. The machine’s inspection certificate and insurance reach you before it does, ready for your gate pass.',
                 paper: 'Certificate pack',
             },
             {
                 title: 'On hire',
-                body: 'The hire starts when the machine reaches site ready to work. The operator keeps a timesheet and your site representative signs it each day.',
+                body: 'The hire starts when the machine reaches site ready to work. Your site keeps a timesheet of the hours worked and signs it each day.',
                 paper: 'Daily timesheet',
             },
             {
@@ -360,7 +352,7 @@ export const leasingEn = {
         items: [
             {
                 q: 'What counts as a day?',
-                a: 'One shift of up to 10 hours on site, with the operator’s one-hour break inside it. Hours beyond that are charged by the hour at the same rate.',
+                a: 'One shift of up to 10 hours on site, with a one-hour break inside it. Hours beyond that are charged by the hour at the same rate.',
             },
             {
                 q: 'When does the hire start and stop?',
@@ -403,13 +395,13 @@ export type LeasingCopy = typeof leasingEn;
 export const leasingAr: LeasingCopy = {
     label: 'التأجير',
     description:
-        'استأجر رافعة أو آلة باليوم أو بالأسبوع أو بالشهر أو بالسنة. تعرّف على ما تشمله كل مدة، وكيف ينخفض السعر اليومي كلما طالت، ومن يوفّر ماذا، وكيف يسير الإيجار من الطلب حتى إنهائه.',
+        'استأجر أي آلة باليوم أو بالأسبوع أو بالشهر أو بالسنة. تعرّف على ما تشمله كل مدة، وكيف ينخفض السعر اليومي كلما طالت، ومن يوفّر ماذا، وكيف يسير الإيجار من الطلب حتى إنهائه.',
     hero: {
         // In Arabic "by the" is part of each word.
-        lead: 'استأجر رافعة',
+        lead: 'استأجر أي آلة',
         by: '',
         words: ['باليوم.', 'بالأسبوع.', 'بالشهر.', 'بالسنة.'],
-        title: 'استأجر رافعة باليوم أو بالأسبوع أو بالشهر أو بالسنة.',
+        title: 'استأجر أي آلة باليوم أو بالأسبوع أو بالشهر أو بالسنة.',
         intro: 'أربع مدد للإيجار، من مناوبة واحدة إلى آلة تبقى معك طوال المشروع. كلما طالت المدة انخفضت تكلفة يوم العمل.',
         panel: 'مدد الإيجار الأربع',
     },
@@ -418,7 +410,7 @@ export const leasingAr: LeasingCopy = {
             id: 'daily',
             name: 'يومي',
             span: '1 – 6 أيام',
-            line: 'للرفعات المنفردة والتوريدات ومناوبات الإيقاف.',
+            line: 'للرفعات المنفردة وأعمال الحفر ليوم واحد والتوريدات.',
             quote: 'اطلب سعر الإيجار اليومي',
             next: 'تحتاجها سبعة أيام أو أكثر؟ يُطبَّق السعر الأسبوعي.',
         },
@@ -491,7 +483,7 @@ export const leasingAr: LeasingCopy = {
     sheet: {
         label: 'المدد جنبًا إلى جنب',
         lines: ['ما الذي تشمله', '*كل مدة.*'],
-        intro: 'الآلة نفسها والطاقم نفسه في كل المدد. ما يتغيّر هو طريقة احتساب الإيجار وفوترته وإنهائه.',
+        intro: 'الآلة نفسها والصيانة نفسها في كل المدد. ما يتغيّر هو طريقة احتساب الإيجار وفوترته وإنهائه.',
         corner: 'المدة',
         rows: [
             {
@@ -569,15 +561,13 @@ export const leasingAr: LeasingCopy = {
     },
     cover: {
         label: 'ما يشمله السعر',
-        lines: ['بطاقمنا', 'أو *بطاقمك.*'],
-        intro: 'يُسعَّر كل إيجار في بنود واضحة، فتعرف من يوفّر ماذا قبل التوقيع. بدّل بين طريقتَي الإيجار وشاهد البنود تنتقل.',
-        switch: 'طريقة الإيجار',
-        modes: { crewed: 'مع مشغّل', bare: 'الآلة فقط' },
+        lines: ['ما نوفّره نحن،', '*وما توفّره أنت.*'],
+        intro: 'تؤجّر KLC الآلة وتحافظ على جاهزيتها، ويشغّلها طاقمك. يُسعَّر كل إيجار في بنود واضحة، فتعرف من يوفّر ماذا قبل التوقيع.',
         ours: 'توفّره KLC',
         yours: 'توفّره أنت',
         items: {
             machine: 'الآلة، مفحوصة ومعتمدة',
-            operator: 'مشغّل معتمد',
+            operator: 'مشغّل أو سائق مرخّص',
             checks: 'الفحص اليومي والتشحيم',
             timesheet: 'سجل ساعات العمل',
             service: 'الصيانة والإصلاحات',
@@ -586,18 +576,17 @@ export const leasingAr: LeasingCopy = {
             ground: 'أرض ثابتة ومستوية ومدخل سالك',
             passes: 'تصاريح الدخول والتعريف بالموقع',
             fuel: 'الوقود، ما لم تُضفه إلى الإيجار',
-            supervisor: 'مشرف رفع ومُؤشِّر، ما لم تُضف طاقمنا',
+            supervisor: 'للرافعات، مشرف رفع ومُؤشِّر',
         },
-        note: 'تخرج الرافعات دائمًا مع مشغّل من KLC. أما معدات الحفر والرافعات الشوكية والشاحنات فتُؤجَّر بالطريقتين.',
+        note: 'ينطبق هذا على كل آلة، من الرافعة الشوكية إلى رافعة 1000 طن.',
         extrasLabel: 'أضف إلى أي إيجار',
         extras: [
-            'عمال ربط ومؤشِّرون',
-            'مشرف رفع',
-            'خطة رفع وبيان طريقة العمل',
+            'التوصيل والاستلام',
+            'التصاريح والمرافقة',
+            'جواريف وكسّارات وشوك',
             'حبال ومشابك وعوارض توزيع',
             'توريد الوقود',
-            'النقل والتصاريح والمرافقة',
-            'مشغّل ثانٍ للمناوبات الليلية',
+            'آلات أخرى ضمن العقد نفسه',
         ],
     },
     run: {
@@ -613,12 +602,12 @@ export const leasingAr: LeasingCopy = {
             },
             {
                 title: 'نجهّز الآلة',
-                body: 'نحجز النقل والتصاريح والمرافقة. تصلك شهادة فحص الآلة وتأمينها وأوراق المشغّل قبل وصولها، جاهزة لتصريح الدخول.',
+                body: 'نحجز النقل والتصاريح والمرافقة. تصلك شهادة فحص الآلة وتأمينها قبل وصولها، جاهزة لتصريح الدخول.',
                 paper: 'ملف الشهادات',
             },
             {
                 title: 'بدء الإيجار',
-                body: 'يبدأ الإيجار عند وصول الآلة إلى الموقع جاهزة للعمل. يدوّن المشغّل سجل الساعات ويوقّعه ممثل موقعك كل يوم.',
+                body: 'يبدأ الإيجار عند وصول الآلة إلى الموقع جاهزة للعمل. يدوّن موقعك سجل ساعات العمل ويوقّعه كل يوم.',
                 paper: 'سجل الساعات اليومي',
             },
             {
@@ -639,7 +628,7 @@ export const leasingAr: LeasingCopy = {
         items: [
             {
                 q: 'ما الذي يُحتسب يومًا؟',
-                a: 'مناوبة واحدة حتى 10 ساعات في الموقع، تتخللها ساعة استراحة للمشغّل. ما زاد على ذلك يُحتسب بالساعة وبالسعر نفسه.',
+                a: 'مناوبة واحدة حتى 10 ساعات في الموقع، تتخللها ساعة استراحة. ما زاد على ذلك يُحتسب بالساعة وبالسعر نفسه.',
             },
             {
                 q: 'متى يبدأ الإيجار ومتى ينتهي؟',

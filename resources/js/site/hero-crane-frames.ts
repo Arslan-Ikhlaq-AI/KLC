@@ -5,16 +5,3 @@
  * (storage/app/hero-film/crane-hero).
  */
 export const FRAMES = { a: 37, b: 35, large: 1400, small: 760 };
-
-/**
- * The same for the self-playing opening (hero-reel.tsx), in
- * public/media/hero-reel: the turn has every frame at the large width
- * and every second one at the small width.
- */
-export const REEL = {
-    a: 73,
-    b: 35,
-    smallCount: { a: 37, b: 35 },
-    large: 1280,
-    small: 720,
-};

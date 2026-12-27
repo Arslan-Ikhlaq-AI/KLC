@@ -846,12 +846,6 @@
         padding-block: clamp(56px, 6.4vw, 100px) clamp(72px, 9vw, 140px);
     }
 
-    /* The page has its heading at the top, so this one is set a size
-       smaller than it is on the fleet pages. */
-    .s-brief .s-contact-copy .s-h2 {
-        font-size: clamp(2rem, 3.5vw, 3.2rem);
-    }
-
     /* The glow in the corner of the dark panel drifts slowly. */
     .s-brief .s-contact-copy::before {
         animation: s-glow 9s ease-in-out infinite alternate;
@@ -866,7 +860,7 @@
 
     @media (min-width: 1024px) {
         .s-brief .s-contact-copy .s-lead {
-            margin-bottom: 2.2rem;
+            margin-bottom: 1.5rem;
         }
 
         .s-brief-list {

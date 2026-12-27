@@ -87,7 +87,7 @@ class RentalController extends Controller
                 'before_or_equal:'.Rental::today()->toDateString(),
             ],
         ], [
-            'returned_on.after_or_equal' => 'This is before the crane went out.',
+            'returned_on.after_or_equal' => 'This is before the machine went out.',
             'returned_on.before_or_equal' => 'This day has not come yet.',
         ]));
 
@@ -136,7 +136,7 @@ class RentalController extends Controller
         ], $report->rows());
 
         return Csv::download("klc-rentals-{$report->from->format('Y-m')}.csv", [
-            'Crane', 'Number', 'Customer', 'Price (AED)', 'Per', 'Went out', 'Came back', 'Days this month', 'This month (AED)',
+            'Machine', 'Number', 'Customer', 'Price (AED)', 'Per', 'Went out', 'Came back', 'Days this month', 'This month (AED)',
         ], [...$rows, ['Total', '', '', '', '', '', '', array_sum(array_column($report->rows(), 'days')), $report->total()]]);
     }
 

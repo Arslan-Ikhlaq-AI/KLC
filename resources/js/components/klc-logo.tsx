@@ -125,13 +125,22 @@ export function KlcLogo({ label = 'KLC', className, ...props }: LogoProps) {
     );
 }
 
-export function KlcEmblem({ label = 'KLC', className, ...props }: LogoProps) {
+export function KlcEmblem({
+    label = 'KLC',
+    name,
+    className,
+    ...props
+}: LogoProps & {
+    /** A line set under the drawing, as wide as the letters. */
+    name?: string;
+}) {
     const id = useId();
     const [x, y, width, height] = VIEW.emblem.split(' ');
+    const full = Number(height) + (name ? 136 : 0);
 
     return (
         <svg
-            viewBox={VIEW.emblem}
+            viewBox={`${x} ${y} ${width} ${full}`}
             fill="none"
             {...naming(label)}
             className={cn('w-auto shrink-0', className)}
@@ -203,6 +212,24 @@ export function KlcEmblem({ label = 'KLC', className, ...props }: LogoProps) {
                 className="fill-current"
             />
             <Load id={`${id}block`} />
+
+            {name && (
+                <text
+                    x={Number(x) + Number(width) / 2}
+                    y="938"
+                    textAnchor="middle"
+                    textLength="1130"
+                    direction="ltr"
+                    className="fill-current"
+                    style={{
+                        fontFamily: 'var(--font-display)',
+                        fontSize: 146,
+                        fontWeight: 800,
+                    }}
+                >
+                    {name}
+                </text>
+            )}
         </svg>
     );
 }

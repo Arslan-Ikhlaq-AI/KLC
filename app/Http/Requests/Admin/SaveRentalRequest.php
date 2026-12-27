@@ -40,11 +40,11 @@ class SaveRentalRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'crane_id.required' => 'Choose a crane.',
+            'crane_id.required' => 'Choose a machine.',
             'customer_id.required_without' => 'Choose a customer, or add a new one.',
             'rate.required' => 'Enter the price.',
-            'due_on.after_or_equal' => 'This is before the crane goes out.',
-            'returned_on.after_or_equal' => 'This is before the crane went out.',
+            'due_on.after_or_equal' => 'This is before the machine goes out.',
+            'returned_on.after_or_equal' => 'This is before the machine went out.',
             'returned_on.before_or_equal' => 'This day has not come yet. Use "Due back" for a planned return.',
         ];
     }
@@ -92,7 +92,7 @@ class SaveRentalRequest extends FormRequest
         $day = fn (CarbonImmutable $date): string => $date->format('j M Y');
         $until = $clash->takenUntil();
 
-        return "This crane is with {$clash->customer->label()} from {$day($clash->starts_on)}"
+        return "This machine is with {$clash->customer->label()} from {$day($clash->starts_on)}"
             .($until ? " to {$day($until)}." : ', with no return date.')
             .($clash->returned_on ? '' : ' Mark that rental as returned, or change its dates, first.');
     }

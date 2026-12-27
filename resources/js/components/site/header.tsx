@@ -30,10 +30,19 @@ const PAGES: Record<string, string> = {
 
 const GROUPS = Object.keys(fleetGroups) as FleetGroup[];
 
+/** The machine that stands over each group in the fleet panel. */
+const GROUP_PICTURES: Record<FleetGroup, string> = {
+    lifting: 'crane-600.webp',
+    earthmoving: 'excavator-400.webp',
+    handling: 'forklift-300.webp',
+    transport: 'tipper-400.webp',
+};
+
 /**
  * The menu. Every page opens on a dark picture, so at the top of the page
  * the bar is clear with white text; once the page is scrolled it turns to
- * paper. The fleet link opens a panel listing every category. On small
+ * paper. The fleet link opens a panel with a picture and
+ * the machines' names for each kind of work. On small
  * screens the links open as a full-screen sheet.
  */
 export function Header() {
@@ -248,6 +257,11 @@ export function Header() {
                             <div className="s-mega">
                                 {GROUPS.map((group) => (
                                     <div key={group}>
+                                        <img
+                                            src={`/media/machines/${GROUP_PICTURES[group]}`}
+                                            alt=""
+                                            loading="lazy"
+                                        />
                                         <h4>{fleetGroups[group][locale]}</h4>
                                         {fleet
                                             .filter(
@@ -259,40 +273,34 @@ export function Header() {
                                                     href={href(
                                                         `/fleet/${item.slug}`,
                                                     )}
+                                                    aria-current={
+                                                        path ===
+                                                        `/fleet/${item.slug}`
+                                                            ? 'page'
+                                                            : undefined
+                                                    }
                                                     onClick={shutMega}
                                                 >
                                                     {item.name[locale]}
-                                                    <bdi>
-                                                        {item.range[locale]}
-                                                    </bdi>
+                                                    <ArrowRight
+                                                        className="s-flip"
+                                                        aria-hidden="true"
+                                                    />
                                                 </Link>
                                             ))}
                                     </div>
                                 ))}
-                                <div className="s-mega-foot">
-                                    <Link
-                                        href={href('/fleet')}
-                                        className="s-arrow-link"
-                                        onClick={shutMega}
-                                    >
-                                        {t.fleet.all}
-                                        <ArrowRight
-                                            className="s-flip"
-                                            aria-hidden="true"
-                                        />
-                                    </Link>
-                                    <Link
-                                        href={href('/#estimator')}
-                                        className="s-arrow-link"
-                                        onClick={shutMega}
-                                    >
-                                        {t.nav.estimator}
-                                        <ArrowRight
-                                            className="s-flip"
-                                            aria-hidden="true"
-                                        />
-                                    </Link>
-                                </div>
+                                <Link
+                                    href={href('/fleet')}
+                                    className="s-mega-all"
+                                    onClick={shutMega}
+                                >
+                                    {t.fleet.all}
+                                    <ArrowRight
+                                        className="s-flip"
+                                        aria-hidden="true"
+                                    />
+                                </Link>
                             </div>
                         </div>
                         {links.slice(2).map((link) => (

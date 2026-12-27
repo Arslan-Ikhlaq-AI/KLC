@@ -32,12 +32,12 @@ export default function RentalsIndex({
     return (
         <AdminPage
             title="Rentals"
-            description="Which crane is with which customer, and at what price."
+            description="Which machine is with which customer, and at what price."
             actions={
                 <Button asChild>
                     <Link href={`${URL}/create`}>
                         <Plus aria-hidden="true" />
-                        Rent out a crane
+                        Rent out a machine
                     </Link>
                 </Button>
             }
@@ -65,7 +65,7 @@ export default function RentalsIndex({
                 />
                 <SearchBox
                     value={filters.q}
-                    placeholder="Crane or customer"
+                    placeholder="Machine or customer"
                     onSearch={(q) => visit(URL, { q, show: filters.show })}
                 />
             </div>
@@ -73,12 +73,12 @@ export default function RentalsIndex({
                 <Empty>
                     {filters.q || filters.show
                         ? 'No rentals match this.'
-                        : 'No rentals yet. Press “Rent out a crane” to record the first one.'}
+                        : 'No rentals yet. Press “Rent out a machine” to record the first one.'}
                 </Empty>
             ) : (
                 <Table
                     headings={[
-                        'Crane',
+                        'Machine',
                         'Customer',
                         'Price',
                         'Dates',

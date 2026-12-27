@@ -1,0 +1,164 @@
+/*
+ * KLC public site: "Who we work for" on the home page (Sectors in
+ * sections/bottom.tsx).
+ *
+ * Kept apart from site.css, which it follows in app.css. Nothing lies on
+ * the photographs: no shade, number or button. The words stand under them
+ * on the open ground. The photographs uncover themselves once, one after
+ * another; --i is each one's place in the order.
+ */
+
+@layer components {
+    /* Phones: one row to swipe, running out to the edge of the screen. */
+    .s-for {
+        display: flex;
+        gap: 16px;
+        margin: 0 calc(var(--gutter) * -1);
+        padding: 0 var(--gutter) 6px;
+        overflow-x: auto;
+        scroll-padding-inline: var(--gutter);
+        scroll-snap-type: x mandatory;
+        scrollbar-width: none;
+        list-style: none;
+    }
+
+    .s-for::-webkit-scrollbar {
+        display: none;
+    }
+
+    .s-for li {
+        flex: 0 0 min(78%, 21rem);
+        min-width: 0;
+        scroll-snap-align: start;
+    }
+
+    .s-for a {
+        display: block;
+        color: var(--color-ink);
+    }
+
+    .s-for-photo {
+        display: block;
+        height: clamp(15rem, 23vw, 20rem);
+        overflow: hidden;
+        border-radius: clamp(12px, 1.2vw, 18px);
+        clip-path: inset(0 round clamp(12px, 1.2vw, 18px));
+        transition: clip-path 1.1s var(--ease) calc(var(--i) * 0.09s);
+    }
+
+    .s-for-photo img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: scale 1.4s var(--ease);
+    }
+
+    .s-for h3 {
+        margin-top: 1.15rem;
+        font-family: var(--font-display);
+        font-size: clamp(1.3rem, 1.75vw, 1.6rem);
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        line-height: 1.2;
+    }
+
+    [dir='rtl'] .s-for h3 {
+        letter-spacing: 0;
+        line-height: 1.5;
+    }
+
+    /* The platform stands right of the middle of its photograph. */
+    .s-for li:nth-child(3) img {
+        object-position: 78% 50%;
+    }
+
+    /* A yellow line draws itself under the name that is pointed at. */
+    .s-for h3 span {
+        padding-bottom: 0.16em;
+        background: linear-gradient(var(--color-brand), var(--color-brand)) left
+            bottom / 0 2px no-repeat;
+        transition: background-size 0.6s var(--ease);
+    }
+
+    [dir='rtl'] .s-for h3 span {
+        background-position: right bottom;
+    }
+
+    .s-for p {
+        max-width: 44ch;
+        margin-top: 0.45rem;
+        color: var(--color-dim);
+        font-size: 0.95rem;
+        line-height: 1.6;
+    }
+
+    .s-for h3,
+    .s-for p {
+        transition:
+            opacity 0.8s ease calc(0.3s + var(--i) * 0.09s),
+            translate 0.8s var(--ease) calc(0.3s + var(--i) * 0.09s);
+    }
+
+    .s-for a:hover img,
+    .s-for a:focus-visible img {
+        scale: 1.04;
+    }
+
+    .s-for a:hover h3 span,
+    .s-for a:focus-visible h3 span {
+        background-size: 100% 2px;
+    }
+
+    .s-for.is-wait .s-for-photo {
+        clip-path: inset(100% 0 0 round clamp(12px, 1.2vw, 18px));
+    }
+
+    .s-for.is-wait img {
+        scale: 1.12;
+    }
+
+    .s-for.is-wait h3,
+    .s-for.is-wait p {
+        opacity: 0;
+        translate: 0 14px;
+    }
+
+    @media (min-width: 700px) {
+        .s-for {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: clamp(36px, 4vw, 56px) clamp(18px, 2vw, 28px);
+            margin: 0;
+            padding: 0;
+            overflow: visible;
+        }
+    }
+
+    /* Wide, middle, narrow; then narrow, middle, wide. */
+    @media (min-width: 1000px) {
+        .s-for {
+            grid-template-columns: repeat(12, minmax(0, 1fr));
+        }
+
+        .s-for li {
+            grid-column: span 4;
+        }
+
+        .s-for li:first-child,
+        .s-for li:last-child {
+            grid-column: span 5;
+        }
+
+        .s-for li:nth-child(3),
+        .s-for li:nth-child(4) {
+            grid-column: span 3;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .s-for *,
+        .s-for h3 span {
+            transition: none;
+        }
+    }
+}

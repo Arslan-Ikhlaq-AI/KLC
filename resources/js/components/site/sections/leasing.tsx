@@ -23,7 +23,7 @@ import {
     Wrench,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { useScrollFrame } from '@/components/site/chrome';
 import {
@@ -44,7 +44,7 @@ import {
     termSaving,
     termSpan,
 } from '@/site/content/leasing';
-import type { CoverId, HireMode, TermId } from '@/site/content/leasing';
+import type { CoverId, TermId } from '@/site/content/leasing';
 import { useLocale } from '@/site/i18n';
 import { useArrival } from '@/site/use-arrival';
 
@@ -583,83 +583,18 @@ const coverIcons: Record<CoverId, LucideIcon> = {
 };
 
 /**
- * Who brings what. Two lists on a dark band, KLC's and the customer's,
- * and a switch between the two ways to hire: with KLC's operator, or the
- * machine alone. Throwing the switch sends the operator, the daily checks
- * and the timesheet across to the other list, each line travelling from
- * where it was to where it now belongs. Under the lists, what can be
- * added to any hire.
+ * Who brings what: two lists on a dark band, KLC's and the customer's, and
+ * under them what can be added to any hire. KLC sends machines, not people,
+ * so the operator is always on the customer's side.
  */
 export function HireCover() {
     const { t } = useLocale();
     const c = t.leasing.cover;
-    const [mode, setMode] = useState<HireMode>('crewed');
-    // Lines that changed hands are marked once the switch has been used.
-    const [thrown, setThrown] = useState(false);
-    const lists = useRef<HTMLDivElement>(null);
-    // Where each line stood just before the switch was thrown.
-    const before = useRef(new Map<string, DOMRect>());
-
-    const choose = (next: HireMode) => {
-        if (next === mode) {
-            return;
-        }
-
-        before.current.clear();
-        lists.current
-            ?.querySelectorAll<HTMLElement>('[data-part]')
-            .forEach((el) =>
-                before.current.set(
-                    el.dataset.part ?? '',
-                    el.getBoundingClientRect(),
-                ),
-            );
-        setThrown(true);
-        setMode(next);
-    };
-
-    // Each line starts from where it stood and travels to its new place.
-    useLayoutEffect(() => {
-        const was = before.current;
-
-        if (was.size && !noMotion()) {
-            lists.current
-                ?.querySelectorAll<HTMLElement>('[data-part]')
-                .forEach((el) => {
-                    const from = was.get(el.dataset.part ?? '');
-
-                    if (!from) {
-                        return;
-                    }
-
-                    const to = el.getBoundingClientRect();
-                    const dx = from.left - to.left;
-                    const dy = from.top - to.top;
-
-                    if (Math.abs(dx) < 1 && Math.abs(dy) < 1) {
-                        return;
-                    }
-
-                    el.animate(
-                        [
-                            { transform: `translate(${dx}px, ${dy}px)` },
-                            { transform: 'translate(0, 0)' },
-                        ],
-                        {
-                            duration: Math.abs(dx) > 1 ? 780 : 560,
-                            easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)',
-                        },
-                    );
-                });
-        }
-
-        was.clear();
-    }, [mode]);
 
     const sides = (['ours', 'yours'] as const).map((side) => ({
         side,
         title: c[side],
-        parts: COVER.filter((part) => part[mode] === side),
+        parts: COVER.filter((part) => part.side === side),
     }));
 
     return (
@@ -673,27 +608,10 @@ export function HireCover() {
                         </h2>
                         <p className="s-lead mt-5 max-w-[46ch]">{c.intro}</p>
 
-                        <div
-                            className="s-switch"
-                            role="group"
-                            aria-label={c.switch}
-                            data-mode={mode}
-                        >
-                            {(['crewed', 'bare'] as const).map((id) => (
-                                <button
-                                    key={id}
-                                    type="button"
-                                    aria-pressed={mode === id}
-                                    onClick={() => choose(id)}
-                                >
-                                    {c.modes[id]}
-                                </button>
-                            ))}
-                        </div>
                         <p className="s-cover-note">{c.note}</p>
                     </div>
 
-                    <div ref={lists} className="s-cover-lists" data-reveal>
+                    <div className="s-cover-lists" data-reveal>
                         {sides.map(({ side, title, parts }) => (
                             <div
                                 key={side}
@@ -702,26 +620,15 @@ export function HireCover() {
                                 <h3>
                                     {title}
                                     <bdi className="s-num">
-                                        <span key={parts.length}>
-                                            {parts.length}
-                                        </span>
+                                        <span>{parts.length}</span>
                                     </bdi>
                                 </h3>
                                 <ul>
                                     {parts.map((part) => {
                                         const Icon = coverIcons[part.id];
-                                        const moves = part.crewed !== part.bare;
 
                                         return (
-                                            <li
-                                                key={part.id}
-                                                data-part={part.id}
-                                                className={cn(
-                                                    moves &&
-                                                        thrown &&
-                                                        'is-moved',
-                                                )}
-                                            >
+                                            <li key={part.id}>
                                                 <span className="s-cover-ico">
                                                     <Icon aria-hidden="true" />
                                                 </span>

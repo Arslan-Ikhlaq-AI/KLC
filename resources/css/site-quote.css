@@ -1,0 +1,417 @@
+/*
+ * KLC public site: asking for a quote.
+ *
+ *   the top of the quote page        (.s-qh)
+ *   the form, here and on the other
+ *   pages that carry it              (.s-form-box)
+ *   the machines field in that form  (.s-pick)
+ *
+ * Follows site.css and site-contact.css in app.css, and sets their card
+ * and form styles smaller.
+ */
+
+@layer components {
+    /* ── The top of the page ────────────────────────────────────────────── */
+
+    .s-qh {
+        position: relative;
+        isolation: isolate;
+        overflow: hidden;
+        padding: calc(var(--header-h) + clamp(22px, 3vw, 44px)) 0
+            clamp(14px, 1.6vw, 24px);
+        background: var(--color-coal);
+        color: #fff;
+    }
+
+    .s-qh-bg {
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+    }
+
+    .s-qh-bg img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: 50% 54%;
+        filter: brightness(1.22);
+    }
+
+    /* Shade under the menu and behind the words. */
+    .s-qh-bg::after {
+        --to: 90deg;
+
+        content: '';
+        position: absolute;
+        inset: 0;
+        background:
+            linear-gradient(
+                180deg,
+                rgb(var(--rgb-coal) / 0.8) 0,
+                rgb(var(--rgb-coal) / 0) 170px
+            ),
+            linear-gradient(
+                var(--to),
+                rgb(var(--rgb-coal) / 0.94) 0,
+                rgb(var(--rgb-coal) / 0.8) 30%,
+                rgb(var(--rgb-coal) / 0) 62%
+            );
+    }
+
+    [dir='rtl'] .s-qh-bg::after {
+        --to: 270deg;
+    }
+
+    .s-qh-title {
+        font-size: clamp(2.1rem, 3.5vw, 3.2rem);
+        font-weight: 600;
+        line-height: 1.08;
+    }
+
+    [dir='rtl'] .s-qh-title {
+        line-height: 1.35;
+    }
+
+    .s-qh-intro {
+        max-width: 38ch;
+        margin-top: 0.9rem;
+        color: rgb(255 255 255 / 0.86);
+        font-size: 1rem;
+        line-height: 1.6;
+    }
+
+    .s-qh-machines {
+        width: 100%;
+        max-width: 520px;
+        height: auto;
+        margin: 1rem auto 0;
+    }
+
+    @media (min-width: 1024px) {
+        .s-qh .s-wrap {
+            display: grid;
+            grid-template-columns: 0.72fr 1.28fr;
+            align-items: center;
+            gap: 2rem;
+        }
+
+        .s-qh-machines {
+            max-width: none;
+            margin: clamp(10px, 2vw, 30px) 0 0;
+        }
+    }
+
+    @media (max-width: 1023px) {
+        .s-qh-bg::after {
+            background: linear-gradient(
+                180deg,
+                rgb(var(--rgb-coal) / 0.92) 0,
+                rgb(var(--rgb-coal) / 0.8) 52%,
+                rgb(var(--rgb-coal) / 0.15) 100%
+            );
+        }
+    }
+
+    .s-quote-band {
+        padding-block: clamp(28px, 3.6vw, 56px) clamp(64px, 8vw, 120px);
+    }
+
+    /* ── The form ───────────────────────────────────────────────────────── */
+
+    .s-contact .s-contact-copy,
+    .s-contact .s-form-box {
+        padding: clamp(20px, 2.8vw, 40px);
+    }
+
+    .s-contact .s-contact-copy .s-h2 {
+        margin-top: 0.7rem;
+        font-size: clamp(1.7rem, 2.5vw, 2.3rem);
+    }
+
+    .s-contact .s-contact-copy .s-lead {
+        margin-top: 0.8rem;
+        font-size: 1rem;
+    }
+
+    /* Beside the full form the ways to call are a narrow column. */
+    @media (min-width: 1024px) {
+        .s-contact.is-full {
+            grid-template-columns: 0.56fr 1.44fr;
+        }
+    }
+
+    /* On small screens the form comes first, the ways to call after it. */
+    @media (max-width: 1023px) {
+        .s-contact.is-full .s-form-box {
+            order: -1;
+        }
+    }
+
+    .s-contact.is-full .s-contact-info {
+        margin-top: 1.4rem;
+    }
+
+    .s-contact.is-full .s-contact-info li > * {
+        gap: 0.8rem;
+        padding: 0.75rem 0;
+    }
+
+    .s-contact.is-full .s-ci-icon {
+        width: 38px;
+        height: 38px;
+    }
+
+    .s-contact.is-full .s-ci-value {
+        font-size: 1.05rem;
+    }
+
+    .s-form-title {
+        color: var(--color-ink);
+        font-family: var(--font-display);
+        font-size: 1.25rem;
+        font-weight: 700;
+        line-height: 1.3;
+    }
+
+    .s-form-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.6rem 1rem;
+    }
+
+    .s-form-head .s-choice {
+        gap: 0;
+        padding: 3px;
+        border-radius: 10px;
+        background: var(--color-mist);
+    }
+
+    .s-form-head .s-choice label {
+        height: 2.1rem;
+        padding: 0 0.85rem;
+        border: 0;
+        border-radius: 8px;
+        background: none;
+        font-size: 0.88rem;
+    }
+
+    .s-form-head .s-choice label:has(:checked) {
+        background: var(--color-coal);
+    }
+
+    .s-form-grid {
+        display: grid;
+        gap: 0.9rem 1rem;
+        margin-top: 1rem;
+    }
+
+    .s-form-box .s-field {
+        gap: 0.35rem;
+        min-width: 0;
+    }
+
+    /* Plain words in place of small spaced capitals: easier to read. */
+    .s-form-box .s-field-label {
+        color: var(--color-graphite);
+        font-size: 0.9rem;
+        font-weight: 500;
+        letter-spacing: 0;
+        line-height: 1.4;
+        text-transform: none;
+    }
+
+    .s-form-box .s-field-label i {
+        letter-spacing: 0;
+    }
+
+    .s-form-box .s-input {
+        min-height: 2.85rem;
+        padding-block: 0.55rem;
+        border-width: 1px;
+        border-color: var(--color-line);
+        border-radius: 10px;
+        line-height: 1.5;
+    }
+
+    .s-form-box .s-input:hover {
+        border-color: #b9c0ca;
+    }
+
+    .s-form-box .s-input:focus {
+        border-color: var(--color-brand);
+    }
+
+    .s-form-box .s-input:is([aria-invalid='true'], [data-invalid]) {
+        border-color: #c0473a;
+    }
+
+    .s-form-box textarea.s-input {
+        min-height: 4.6rem;
+    }
+
+    /* ── The machines field ─────────────────────────────────────────────── */
+
+    .s-pick {
+        position: relative;
+        z-index: 5;
+        outline: none;
+    }
+
+    .s-pick-field {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        text-align: start;
+        cursor: pointer;
+    }
+
+    .s-pick-field > svg {
+        flex: none;
+        width: 18px;
+        height: 18px;
+        color: var(--color-brand-deep);
+        transition: transform 0.25s;
+    }
+
+    .s-pick-field.is-open > svg {
+        transform: rotate(180deg);
+    }
+
+    .s-pick-value {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.3rem;
+        min-width: 0;
+        color: var(--color-dim);
+    }
+
+    .s-pick-value b {
+        padding: 0.1rem 0.6rem;
+        border-radius: 7px;
+        background: var(--color-coal);
+        color: #fff;
+        font-size: 0.88rem;
+        font-weight: 500;
+    }
+
+    .s-pick-list {
+        position: absolute;
+        inset-inline: 0;
+        top: calc(100% + 6px);
+        overflow: hidden;
+        border: 1px solid var(--color-line);
+        border-radius: 14px;
+        background: #fff;
+        box-shadow: 0 24px 50px -20px rgb(var(--rgb-coal) / 0.45);
+        animation: s-fade 0.18s ease;
+    }
+
+    .s-pick-list[hidden] {
+        display: none;
+    }
+
+    .s-pick-groups {
+        display: grid;
+        gap: 0.7rem 1rem;
+        max-height: 12.75rem;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        padding: 0.8rem;
+    }
+
+    @media (min-width: 640px) {
+        .s-pick-groups {
+            grid-template-columns: 1fr 1fr;
+        }
+
+        .s-contact.is-full .s-pick-groups {
+            max-height: 15.5rem;
+            grid-template-columns: repeat(auto-fit, minmax(178px, 1fr));
+        }
+    }
+
+    .s-pick-groups p {
+        padding: 0 0.5rem 0.2rem;
+        color: var(--color-dim);
+        font-size: 0.84rem;
+    }
+
+    .s-pick-one {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        min-height: 2.2rem;
+        padding: 0.2rem 0.5rem;
+        border-radius: 8px;
+        color: var(--color-ink);
+        font-size: 0.93rem;
+        line-height: 1.3;
+        cursor: pointer;
+    }
+
+    .s-pick-one:hover {
+        background: var(--color-mist);
+    }
+
+    .s-pick-one:has(:focus-visible) {
+        outline: 2px solid var(--color-brand-deep);
+        outline-offset: -2px;
+    }
+
+    .s-pick-box {
+        display: grid;
+        flex: none;
+        place-items: center;
+        width: 18px;
+        height: 18px;
+        border: 1.5px solid #b9c0ca;
+        border-radius: 5px;
+    }
+
+    .s-pick-box svg {
+        width: 13px;
+        height: 13px;
+        opacity: 0;
+        stroke-width: 3.4;
+    }
+
+    .s-pick-one:has(:checked) .s-pick-box {
+        border-color: var(--color-brand);
+        background: var(--color-brand);
+    }
+
+    .s-pick-one:has(:checked) .s-pick-box svg {
+        opacity: 1;
+    }
+
+    .s-pick-foot {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        padding: 0.5rem 0.8rem;
+        border-top: 1px solid var(--color-line);
+        background: #fff;
+    }
+
+    .s-pick-foot button {
+        flex: none;
+        height: 2.2rem;
+        padding: 0 1.1rem;
+        border-radius: 8px;
+        background: var(--color-coal);
+        color: #fff;
+        font-size: 0.9rem;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .s-pick-list {
+            animation: none;
+        }
+    }
+}

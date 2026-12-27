@@ -85,3 +85,10 @@ export async function shrink(file: File): Promise<File> {
         return file;
     }
 }
+
+/** Every machine a request asks for: "Mobile cranes, Forklifts". */
+export const machinesOf = (quote: {
+    equipment: string;
+    more_equipment: string[] | null;
+}): string =>
+    [quote.equipment, ...(quote.more_equipment ?? [])].map(words).join(', ');

@@ -1,5 +1,5 @@
 import { Link, usePage } from '@inertiajs/react';
-import { ArrowUpRight, Pause, Play } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { headingText } from '@/components/site/primitives';
@@ -170,8 +170,7 @@ const NAMES: Record<string, { side: 'left' | 'right' | 'over'; view?: View }> =
  * moves in on the north-east, where the other six sit close together.
  *
  * Pointing at an emirate, on the map or in the list, holds the tour on
- * it, and the button under the map stops and starts it. Each name opens
- * the quote form with that emirate chosen.
+ * it. Each name opens the quote form with that emirate chosen.
  *
  * The styles are under "Where we work" in site.css. Without scripts, or
  * for visitors who prefer reduced motion, the map is simply shown.
@@ -187,7 +186,6 @@ export function Coverage() {
     const [phase, setPhase] = useState<'still' | 'pending' | 'in' | 'live'>(
         'still',
     );
-    const [touring, setTouring] = useState(true);
     const [held, setHeld] = useState(false);
     const [onScreen, setOnScreen] = useState(false);
     const view = viewOf(active);
@@ -249,7 +247,7 @@ export function Coverage() {
 
     // The tour: on to the next emirate after a pause on this one.
     useEffect(() => {
-        if (phase !== 'live' || !touring || held || !onScreen) {
+        if (phase !== 'live' || held || !onScreen) {
             return;
         }
 
@@ -263,13 +261,13 @@ export function Coverage() {
         );
 
         return () => window.clearTimeout(timer);
-    }, [phase, touring, held, onScreen, active, dwell]);
+    }, [phase, held, onScreen, active, dwell]);
 
     const point = (id: EmirateId) => {
         setActive(id);
         setHeld(true);
     };
-    const running = phase === 'live' && touring && !held;
+    const running = phase === 'live' && !held;
     // The lit road waits for the map to have drawn itself.
     const drawn = phase === 'live' || phase === 'still';
 
@@ -504,22 +502,7 @@ export function Coverage() {
                                 </g>
                             </svg>
                         </div>
-                        <div className="s-reach-under">
-                            <p className="s-reach-note">{copy.note}</p>
-                            <button
-                                type="button"
-                                className="s-round s-reach-toggle"
-                                onClick={() => setTouring((on) => !on)}
-                                aria-label={touring ? copy.hold : copy.tour}
-                                title={touring ? copy.hold : copy.tour}
-                            >
-                                {touring ? (
-                                    <Pause aria-hidden="true" />
-                                ) : (
-                                    <Play aria-hidden="true" />
-                                )}
-                            </button>
-                        </div>
+                        <p className="s-reach-note">{copy.note}</p>
                     </div>
                 </div>
             </div>

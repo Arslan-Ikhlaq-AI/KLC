@@ -85,7 +85,7 @@ export default function RentalsReport({
     return (
         <AdminPage
             title="Monthly totals"
-            description="What your cranes earned, from the rentals you have recorded."
+            description="What your machines earned, from the rentals you have recorded."
             actions={
                 <Button variant="outline" asChild>
                     <a href={`${URL}/export?month=${month}`}>
@@ -130,7 +130,7 @@ export default function RentalsReport({
                 </p>
                 <p className="mt-2 text-sm text-white/75">
                     {out} of {cranes.length}{' '}
-                    {cranes.length === 1 ? 'crane' : 'cranes'} rented out
+                    {cranes.length === 1 ? 'machine' : 'machines'} rented out
                     {expected !== null &&
                         `, up to today. About ${round(expected)} by the end of the month if they stay out as planned.`}
                 </p>
@@ -230,17 +230,17 @@ export default function RentalsReport({
                     <Ranking
                         rows={customers}
                         say={round}
-                        empty="No cranes were out this month."
+                        empty="No machines were out this month."
                     />
                 </Panel>
             </div>
 
             {rows.length === 0 ? (
-                <Empty>No cranes were out in {name}.</Empty>
+                <Empty>No machines were out in {name}.</Empty>
             ) : (
                 <Table
                     headings={[
-                        'Crane',
+                        'Machine',
                         'Customer',
                         'Price',
                         'Dates',

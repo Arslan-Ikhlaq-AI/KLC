@@ -56,7 +56,7 @@ export type Article = PostCard & {
 export const blogEn = {
     // The listing page.
     lines: ['News & insight', '*from the field.*'],
-    intro: 'Company news from KLC, and plain guides to planning a lift: choosing the machine, moving it by road and getting a site ready.',
+    intro: 'Company news from KLC, and plain guides to renting machinery: choosing the machine, moving it by road and getting a site ready.',
     cover: 'Cover story',
     show: 'Show',
     tabs: { all: 'All', news: 'News', blog: 'Blog' },
@@ -99,13 +99,13 @@ export const blogEn = {
     published: 'Published',
     englishOnly: 'This post has not been translated yet.',
     ask: {
-        small: 'Have a lift like this coming up?',
+        small: 'Have a job like this coming up?',
         strong: 'Get a quote',
     },
     more: {
         label: 'Keep reading',
         lines: ['More from', '*the desk.*'],
-        intro: 'Other news and guides from the people who plan the lifts and send the machines.',
+        intro: 'Other news and guides from the people who send the machines.',
         all: 'See every post',
     },
 };
@@ -114,7 +114,7 @@ export type BlogCopy = typeof blogEn;
 
 export const blogAr: BlogCopy = {
     lines: ['أخبار ومقالات', '*من الميدان.*'],
-    intro: 'أخبار KLC، وإرشادات واضحة لتخطيط عملية الرفع: اختيار الآلة ونقلها على الطريق وتجهيز الموقع.',
+    intro: 'أخبار KLC، وإرشادات واضحة لاستئجار الآلات: اختيار الآلة ونقلها على الطريق وتجهيز الموقع.',
     cover: 'موضوع الغلاف',
     show: 'عرض',
     tabs: { all: 'الكل', news: 'الأخبار', blog: 'المدوّنة' },
@@ -156,13 +156,13 @@ export const blogAr: BlogCopy = {
     published: 'نُشر في',
     englishOnly: 'هذا المقال لم يُترجم بعد.',
     ask: {
-        small: 'لديك عملية رفع مشابهة قادمة؟',
+        small: 'لديك عمل مشابه قادم؟',
         strong: 'اطلب عرض سعر',
     },
     more: {
         label: 'تابع القراءة',
         lines: ['المزيد من', '*قسم التأجير.*'],
-        intro: 'أخبار وإرشادات أخرى ممن يخطّطون عمليات الرفع ويرسلون المعدات.',
+        intro: 'أخبار وإرشادات أخرى ممن يرسلون المعدات إلى المواقع.',
         all: 'اعرض كل المقالات',
     },
 };

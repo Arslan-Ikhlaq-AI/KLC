@@ -4,7 +4,7 @@ import { Boom } from '@/components/admin/boom';
 import { AdminPage, Empty, Panel, State } from '@/components/admin/parts';
 import { Plot } from '@/components/admin/plot';
 import { Button } from '@/components/ui/button';
-import { place, when, words } from '@/lib/admin';
+import { machinesOf, place, when, words } from '@/lib/admin';
 import { craneName, customerName, day, money, PER, round } from '@/lib/rentals';
 import type { Rental } from '@/lib/rentals';
 import { dashboard } from '@/routes';
@@ -25,6 +25,7 @@ type Summary = {
         name: string;
         company: string | null;
         equipment: string;
+        more_equipment: string[] | null;
         emirate: string;
         status: string;
         created_at: string;
@@ -136,7 +137,7 @@ export default function Dashboard({ summary }: { summary: Summary | null }) {
             )}
 
             <Panel
-                title="Cranes rented out"
+                title="Machines rented out"
                 action={
                     <Link
                         href="/dashboard/monthly-totals"
@@ -154,7 +155,7 @@ export default function Dashboard({ summary }: { summary: Summary | null }) {
                         <p className="mt-1 text-sm text-muted-foreground">
                             this month so far.{' '}
                             {summary.rentals.cranes === 0
-                                ? 'Add your cranes to start.'
+                                ? 'Add your machines to start.'
                                 : `${summary.rentals.out} of ${summary.rentals.cranes} cranes are out now.`}
                         </p>
                         <Button
@@ -172,8 +173,8 @@ export default function Dashboard({ summary }: { summary: Summary | null }) {
                             >
                                 <Plus aria-hidden="true" />
                                 {summary.rentals.cranes === 0
-                                    ? 'Add a crane'
-                                    : 'Rent out a crane'}
+                                    ? 'Add a machine'
+                                    : 'Rent out a machine'}
                             </Link>
                         </Button>
                     </div>
@@ -289,7 +290,7 @@ export default function Dashboard({ summary }: { summary: Summary | null }) {
                                                 <bdi>{quote.name}</bdi>
                                             </span>
                                             <span className="block truncate text-muted-foreground">
-                                                {words(quote.equipment)},{' '}
+                                                {machinesOf(quote)},{' '}
                                                 {place(quote.emirate)}
                                             </span>
                                         </span>

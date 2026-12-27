@@ -28,7 +28,7 @@ export default function CustomersIndex({
     return (
         <AdminPage
             title="Customers"
-            description="The people and companies you rent cranes to."
+            description="The people and companies you rent machines to."
             actions={
                 <Button asChild>
                     <Link href={`${URL}/create`}>
@@ -48,7 +48,7 @@ export default function CustomersIndex({
                 <Empty>
                     {filters.q
                         ? 'No customers match this.'
-                        : 'No customers yet. Add one here, or while you rent out a crane.'}
+                        : 'No customers yet. Add one here, or while you rent out a machine.'}
                 </Empty>
             ) : (
                 <Table
@@ -109,7 +109,7 @@ export default function CustomersIndex({
                             <td>
                                 {customer.out === 0
                                     ? '—'
-                                    : `${customer.out} ${customer.out === 1 ? 'crane' : 'cranes'}`}
+                                    : `${customer.out} ${customer.out === 1 ? 'machine' : 'machines'}`}
                             </td>
                             <td className="tabular-nums">{customer.rentals}</td>
                             <td className="whitespace-nowrap tabular-nums">

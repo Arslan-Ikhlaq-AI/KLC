@@ -2,13 +2,13 @@ import { useEffect, useRef } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import { useLocale } from '@/site/i18n';
 
-/** How long the yellow takes to catch up with the scroll, in milliseconds. */
+/** How long the lighter grey takes to catch up with the scroll, in milliseconds. */
 const GLIDE = 260;
 
 /**
  * Text cut into the pieces that rise one after another: single letters,
  * or whole words where the letters join (Arabic). `from` numbers them, so
- * the two halves of the name rise as one run.
+ * the two lines of the name rise as one run.
  */
 function pieces(text: string, byLetter: boolean, from: number) {
     const nodes: ReactNode[] = [];
@@ -37,22 +37,22 @@ function pieces(text: string, byLetter: boolean, from: number) {
 }
 
 /**
- * The name across the foot of the page: "KLC" solid, "Crane rental" in
- * outline. As it scrolls into view its letters rise into place one after
- * another, and as the page is scrolled on to its end the outlined half
- * fills with yellow from its first letter to its last; scrolling back up
- * drains it again.
+ * The company's full name across the foot of the page, in grey: "Kohsar
+ * Liftline" large, the rest of it on a smaller line of the same width. As
+ * it scrolls into view its letters rise into place one after another, and
+ * as the page is scrolled on to its end a lighter grey crosses both lines
+ * from the first letter to the last; scrolling back up drains it again.
  *
  * Without scripts, and for visitors who ask for reduced motion, it simply
- * stands there, half solid and half in outline.
+ * stands there in the lighter grey.
  */
 export function FooterWord() {
     const { t, locale } = useLocale();
     const ref = useRef<HTMLParagraphElement>(null);
-    const [solid, outline] = t.footer.word;
+    const [name, trade] = t.footer.word;
     const byLetter = locale !== 'ar';
-    const first = pieces(solid, byLetter, 0);
-    const second = pieces(outline, byLetter, first.next);
+    const first = pieces(name, byLetter, 0);
+    const second = pieces(trade, byLetter, first.next);
 
     useEffect(() => {
         const el = ref.current;
@@ -158,12 +158,18 @@ export function FooterWord() {
     }, [locale]);
 
     return (
-        <p ref={ref} className="s-footer-word" aria-hidden="true">
-            <span className="s-word-solid">{first.nodes}</span>{' '}
-            <span className="s-word-rest">
-                <span className="s-word-line">{second.nodes}</span>
-                <span className="s-word-fill">{second.nodes}</span>
-            </span>
+        <p
+            ref={ref}
+            className="s-footer-word"
+            role="img"
+            aria-label={`${name} ${trade}`}
+        >
+            {[first.nodes, second.nodes].map((nodes, row) => (
+                <span key={row} className="s-word-row">
+                    <span className="s-word-base">{nodes}</span>
+                    <span className="s-word-fill">{nodes}</span>
+                </span>
+            ))}
         </p>
     );
 }

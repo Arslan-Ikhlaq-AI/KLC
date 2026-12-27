@@ -5,8 +5,8 @@
 | KLC site configuration
 |--------------------------------------------------------------------------
 |
-| Everything under "company" is PLACEHOLDER data. Replace it with the real
-| details (or set the KLC_* values in .env) before the site goes live.
+| The contact details under "company" are KLC's own; a KLC_* value in .env
+| takes their place. The social links are still placeholders.
 |
 */
 
@@ -14,12 +14,12 @@ return [
 
     'company' => [
         'name' => env('KLC_NAME', 'KLC'),
-        'phone' => env('KLC_PHONE', '+971 4 000 0000'),
-        'whatsapp' => env('KLC_WHATSAPP', '97140000000'),
-        'email' => env('KLC_EMAIL', 'rentals@klc.example'),
+        'phone' => env('KLC_PHONE', '+971558602047'),
+        'whatsapp' => env('KLC_WHATSAPP', '971558602047'),
+        'email' => env('KLC_EMAIL', 'info@kliftline.com'),
         'address' => [
-            'en' => env('KLC_ADDRESS_EN', 'Head office address, Dubai, United Arab Emirates'),
-            'ar' => env('KLC_ADDRESS_AR', 'عنوان المكتب الرئيسي، دبي، الإمارات العربية المتحدة'),
+            'en' => env('KLC_ADDRESS_EN', 'Al Qusais Industrial Area 1, Dubai, United Arab Emirates'),
+            'ar' => env('KLC_ADDRESS_AR', 'منطقة القصيص الصناعية 1، دبي، الإمارات العربية المتحدة'),
         ],
         // Social profiles, shown as icons in the footer in this order. Each
         // points at the network's front page until the real profile link is
@@ -57,15 +57,18 @@ return [
         'rough-terrain-cranes',
         'crawler-cranes',
         'excavators',
+        'bulldozers',
         'wheel-loaders-graders',
         'backhoe-loaders',
         'road-rollers',
         'forklifts',
         'skid-steer-loaders',
         'telehandlers',
+        'boom-scissor-lifts',
         'boom-trucks',
         'dump-trucks',
         'low-bed-trailers',
+        'water-tankers',
     ],
 
     // Crane sizes on hire, in tonnes: the home page's "Mobile cranes"

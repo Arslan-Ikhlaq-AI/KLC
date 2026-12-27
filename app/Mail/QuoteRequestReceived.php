@@ -21,7 +21,7 @@ class QuoteRequestReceived extends Mailable
     {
         return new Envelope(
             replyTo: [new Address($this->quote->email, $this->quote->name)],
-            subject: "Quote request {$this->quote->reference} – ".Str::headline($this->quote->equipment),
+            subject: "Quote request {$this->quote->reference} – ".Str::limit($this->quote->machines(), 90),
         );
     }
 

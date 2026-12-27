@@ -2,6 +2,7 @@ import { Head, Link } from '@inertiajs/react';
 import { Plus } from 'lucide-react';
 import { AdminPage, Empty, State, Table } from '@/components/admin/parts';
 import { Button } from '@/components/ui/button';
+import { words } from '@/lib/admin';
 import { day, money, PER, round } from '@/lib/rentals';
 import type { Crane, Period } from '@/lib/rentals';
 
@@ -17,27 +18,27 @@ type Row = Crane & {
 export default function CranesIndex({ cranes }: { cranes: Row[] }) {
     return (
         <AdminPage
-            title="Cranes"
-            description="Every crane you rent out, and who has it now."
+            title="Machines"
+            description="Every machine you rent out, and who has it now."
             actions={
                 <Button asChild>
                     <Link href={`${URL}/create`}>
                         <Plus aria-hidden="true" />
-                        Add a crane
+                        Add a machine
                     </Link>
                 </Button>
             }
         >
-            <Head title="Cranes" />
+            <Head title="Machines" />
             {cranes.length === 0 ? (
                 <Empty>
-                    No cranes yet. Add each crane once, then rent it out from
-                    here.
+                    No machines yet. Add each machine once, then rent it out
+                    from here.
                 </Empty>
             ) : (
                 <Table
                     headings={[
-                        'Crane',
+                        'Machine',
                         'Now',
                         'Usual prices',
                         'This month',
@@ -55,7 +56,8 @@ export default function CranesIndex({ cranes }: { cranes: Row[] }) {
                                     {crane.name}
                                 </Link>
                                 <div className="text-muted-foreground">
-                                    {crane.number ?? 'No number'}
+                                    {words(crane.category)},{' '}
+                                    {crane.number ?? 'no number'}
                                 </div>
                             </td>
                             <td>
@@ -110,4 +112,4 @@ export default function CranesIndex({ cranes }: { cranes: Row[] }) {
     );
 }
 
-CranesIndex.layout = { breadcrumbs: [{ title: 'Cranes', href: URL }] };
+CranesIndex.layout = { breadcrumbs: [{ title: 'Machines', href: URL }] };

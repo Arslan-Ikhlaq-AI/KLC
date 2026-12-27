@@ -1,5 +1,8 @@
-import { useState } from 'react';
-import { ButtonLink, headingText, Picture } from '@/components/site/primitives';
+import { useEffect, useRef, useState } from 'react';
+import type { CSSProperties } from 'react';
+import { ButtonLink, headingText } from '@/components/site/primitives';
+import { CraneStage } from '@/site/crane-stage';
+import type { Lift } from '@/site/crane-stage';
 import { findFleetItem } from '@/site/content/fleet';
 import { useLocale } from '@/site/i18n';
 
@@ -38,327 +41,207 @@ function estimate(
     return { boom, capacity, slug };
 }
 
-function Slider({
-    label,
-    unit,
-    value,
-    min,
-    max,
-    onChange,
-}: {
-    label: string;
-    unit: string;
-    value: number;
-    min: number;
-    max: number;
-    onChange: (value: number) => void;
-}) {
-    return (
-        <label className="s-slider">
-            <span className="s-slider-top">
-                {label}
-                <bdi className="s-num text-[1.3rem]">
-                    {value}
-                    <span className="ms-1 text-[0.68em] text-brand-deep">
-                        {unit}
-                    </span>
-                </bdi>
-            </span>
-            <input
-                type="range"
-                className="s-range"
-                min={min}
-                max={max}
-                value={value}
-                onChange={(event) => onChange(Number(event.target.value))}
-            />
-        </label>
-    );
-}
-
-/** Side-on sketch of the lift that redraws as the sliders move. */
-function Diagram({
-    load,
-    height,
-    radius,
-}: {
-    load: number;
-    height: number;
-    radius: number;
-}) {
-    const ground = 250;
-    const pivotX = 64;
-    const scale = Math.min(300 / (radius + 6), 205 / (height + 8));
-    const tipX = pivotX + radius * scale;
-    const tipY = ground - 12 - (height + 3) * scale;
-    const hookY = ground - 12 - height * scale;
-    const box = 10 + Math.sqrt(load) * 2.1;
-
-    return (
-        <svg
-            viewBox="0 0 400 280"
-            className="w-full text-ink"
-            role="img"
-            aria-label={`${load} t · ${height} m · ${radius} m`}
-            style={{ direction: 'ltr' }}
-        >
-            <line
-                x1="0"
-                y1={ground}
-                x2="400"
-                y2={ground}
-                stroke="currentColor"
-                strokeOpacity="0.35"
-            />
-            <rect
-                x={pivotX - 34}
-                y={ground - 16}
-                width="62"
-                height="10"
-                rx="3"
-                fill="currentColor"
-            />
-            <circle
-                cx={pivotX - 22}
-                cy={ground - 5}
-                r="5"
-                fill="currentColor"
-            />
-            <circle
-                cx={pivotX + 16}
-                cy={ground - 5}
-                r="5"
-                fill="currentColor"
-            />
-            <line
-                x1={pivotX}
-                y1={ground - 16}
-                x2={tipX}
-                y2={tipY}
-                stroke="var(--color-brand)"
-                strokeWidth="5"
-                strokeLinecap="round"
-            />
-            <line
-                x1={tipX}
-                y1={tipY}
-                x2={tipX}
-                y2={hookY - box}
-                stroke="currentColor"
-                strokeOpacity="0.7"
-            />
-            <rect
-                x={tipX - box / 2}
-                y={hookY - box}
-                width={box}
-                height={box}
-                rx="2"
-                fill="currentColor"
-                fillOpacity="0.12"
-                stroke="currentColor"
-                strokeWidth="1.5"
-            />
-            <line
-                x1={pivotX}
-                y1={ground + 14}
-                x2={tipX}
-                y2={ground + 14}
-                className="stroke-coal/40"
-                strokeDasharray="3 3"
-            />
-            <text
-                x={(pivotX + tipX) / 2}
-                y={ground + 27}
-                textAnchor="middle"
-                className="fill-dim text-[10px]"
-            >
-                {radius} m
-            </text>
-            <line
-                x1={tipX + box / 2 + 10}
-                y1={ground}
-                x2={tipX + box / 2 + 10}
-                y2={hookY}
-                className="stroke-coal/40"
-                strokeDasharray="3 3"
-            />
-            <text
-                x={Math.min(tipX + box / 2 + 16, 360)}
-                y={(ground + hookY) / 2}
-                className="fill-dim text-[10px]"
-            >
-                {height} m
-            </text>
-        </svg>
-    );
-}
+/** The sliders, in the order a lift is described. */
+const MEASURES = [
+    { key: 'load', unit: 'tonnes', min: 1, max: 200 },
+    { key: 'height', unit: 'metres', min: 3, max: 100 },
+    { key: 'radius', unit: 'metres', min: 3, max: 60 },
+] as const;
 
 /**
- * The lift estimator. The sliders and the load are on the left; the
- * answer sits on a white card over a photograph on the right.
+ * The lift estimator: set the weight, the height and the distance, watch
+ * the crane take that shape, and ask for the quote. The crane is drawn by
+ * site/crane-stage.ts; the answer and the button are in one bar under it.
  */
 export function Estimator() {
     const { t, href, locale } = useLocale();
-    const [load, setLoad] = useState(12);
-    const [height, setHeight] = useState(24);
-    const [radius, setRadius] = useState(14);
+    const copy = t.estimator;
+    const [lift, setLift] = useState<Lift>({
+        load: 12,
+        height: 24,
+        radius: 14,
+    });
     const [rough, setRough] = useState(false);
+    const canvas = useRef<HTMLCanvasElement>(null);
+    const stage = useRef<CraneStage>(null);
+    const first = useRef(lift);
 
-    const result = estimate(load, height, radius, rough);
+    const result = estimate(lift.load, lift.height, lift.radius, rough);
     const crane = result.slug ? findFleetItem(result.slug) : undefined;
     const quoteHref = `${href('/quote')}?${new URLSearchParams({
         ...(result.slug ? { equipment: result.slug } : {}),
-        load: String(load),
+        load: String(lift.load),
     }).toString()}`;
 
+    useEffect(() => {
+        const el = canvas.current;
+
+        if (!el) {
+            return;
+        }
+
+        const made = new CraneStage(
+            el,
+            first.current,
+            window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+        );
+
+        stage.current = made;
+
+        const near = new IntersectionObserver(
+            ([entry]) => {
+                if (entry.isIntersecting) {
+                    near.disconnect();
+                    void made.load();
+                }
+            },
+            { rootMargin: '80% 0px' },
+        );
+        const view = new IntersectionObserver(
+            ([entry]) => {
+                if (entry.intersectionRatio >= 0.25) {
+                    made.start();
+                } else if (!entry.isIntersecting) {
+                    made.stop();
+                }
+            },
+            { threshold: [0, 0.25] },
+        );
+        const size = new ResizeObserver(() => made.resize());
+
+        near.observe(el);
+        view.observe(el);
+        size.observe(el);
+
+        return () => {
+            near.disconnect();
+            view.disconnect();
+            size.disconnect();
+            made.stop();
+        };
+    }, []);
+
+    useEffect(() => {
+        if (stage.current) {
+            stage.current.units = { tonnes: copy.tonnes, metres: copy.metres };
+            stage.current.set(lift);
+        }
+    }, [lift, copy]);
+
+    const mark = (key: keyof Lift | null) => {
+        if (stage.current) {
+            stage.current.active = key;
+        }
+    };
+
     return (
-        <section id="estimator" className="s-split">
-            <div className="s-split-media" aria-hidden="true">
-                <Picture
-                    src="img/mobile-lift"
-                    sizes={[960, 1920]}
-                    display="54vw"
-                />
-            </div>
-
-            <div className="s-wrap s-split-grid">
-                <div data-reveal>
-                    <p className="s-eyebrow">{t.estimator.label}</p>
-                    <h2 className="s-display s-h2 mt-4">
-                        {headingText(t.estimator.lines)}
-                    </h2>
-
-                    <p className="s-save mt-7">
-                        <span>{t.estimator.load}</span>
-                        <b className="s-num">
-                            <bdi>
-                                {load}
-                                <small>{t.estimator.tonnes}</small>
-                            </bdi>
-                        </b>
-                    </p>
-                    <p className="mt-5 max-w-[52ch] text-[1.06rem] text-graphite">
-                        {t.estimator.intro}
-                    </p>
-
-                    <div className="mt-6 max-w-[34rem]">
-                        <Slider
-                            label={t.estimator.load}
-                            unit={t.estimator.tonnes}
-                            value={load}
-                            min={1}
-                            max={200}
-                            onChange={setLoad}
-                        />
-                        <Slider
-                            label={t.estimator.height}
-                            unit={t.estimator.metres}
-                            value={height}
-                            min={3}
-                            max={100}
-                            onChange={setHeight}
-                        />
-                        <Slider
-                            label={t.estimator.radius}
-                            unit={t.estimator.metres}
-                            value={radius}
-                            min={3}
-                            max={60}
-                            onChange={setRadius}
-                        />
-
-                        <fieldset className="mt-5 flex flex-wrap items-center justify-between gap-3">
-                            <legend className="sr-only">
-                                {t.estimator.ground}
-                            </legend>
-                            <span
-                                className="font-medium text-ink"
-                                aria-hidden="true"
+        <section
+            id="estimator"
+            className="s-es"
+            aria-labelledby="estimator-title"
+        >
+            <div className="s-wrap">
+                <div className="s-es-grid">
+                    <div className="s-es-side">
+                        <header data-reveal>
+                            <p className="s-eyebrow">{copy.label}</p>
+                            <h2
+                                id="estimator-title"
+                                className="s-display s-h2 s-es-title"
                             >
-                                {t.estimator.ground}
-                            </span>
-                            <div className="s-seg">
-                                {[
-                                    { value: false, label: t.estimator.paved },
-                                    { value: true, label: t.estimator.rough },
-                                ].map((option) => (
-                                    <button
-                                        key={option.label}
-                                        type="button"
-                                        aria-pressed={rough === option.value}
-                                        onClick={() => setRough(option.value)}
-                                    >
-                                        {option.label}
-                                    </button>
-                                ))}
-                            </div>
-                        </fieldset>
-                    </div>
-                </div>
+                                {headingText(copy.lines)}
+                            </h2>
+                            <p className="s-es-intro">{copy.intro}</p>
+                        </header>
 
-                <div className="s-result" data-reveal>
-                    <Diagram load={load} height={height} radius={radius} />
-
-                    <div
-                        className="mt-4 border-t border-line pt-5"
-                        aria-live="polite"
-                    >
-                        <p className="s-eyebrow s-eyebrow-bare">
-                            {t.estimator.suggested}
-                        </p>
-                        <p className="s-display mt-2 text-[clamp(1.7rem,2.6vw,2.3rem)]">
-                            {crane ? crane.name[locale] : '—'}
-                        </p>
-                        {!crane && (
-                            <p className="s-muted mt-2 text-sm">
-                                {t.estimator.beyond}
-                            </p>
-                        )}
-                        <dl className="mt-5 grid grid-cols-2 gap-4">
-                            {[
-                                {
-                                    label: t.estimator.capacityClass,
-                                    value: result.capacity ?? '750+',
-                                    unit: t.estimator.tonnes,
-                                },
-                                {
-                                    label: t.estimator.boom,
-                                    value: Math.ceil(result.boom),
-                                    unit: t.estimator.metres,
-                                },
-                            ].map((row) => (
-                                <div
-                                    key={row.label}
-                                    className="flex flex-col rounded-xl bg-mist px-4 py-3"
-                                >
-                                    <dt className="s-muted order-2 mt-1 text-[0.82rem] leading-snug">
-                                        {row.label}
-                                    </dt>
-                                    <dd className="s-num text-[1.75rem] leading-none text-ink">
-                                        <bdi>
-                                            {row.value}
-                                            <span className="ms-1 text-[0.55em] text-brand-deep">
-                                                {row.unit}
-                                            </span>
-                                        </bdi>
-                                    </dd>
-                                </div>
+                        <div className="s-es-form">
+                            {MEASURES.map(({ key, unit, min, max }) => (
+                                <label key={key} className="s-es-slider">
+                                    <span>{copy[key]}</span>
+                                    <bdi className="s-num">
+                                        {lift[key]}
+                                        <small>{copy[unit]}</small>
+                                    </bdi>
+                                    <input
+                                        type="range"
+                                        min={min}
+                                        max={max}
+                                        value={lift[key]}
+                                        style={
+                                            {
+                                                '--p':
+                                                    (lift[key] - min) /
+                                                    (max - min),
+                                            } as CSSProperties
+                                        }
+                                        onChange={(event) =>
+                                            setLift({
+                                                ...lift,
+                                                [key]: Number(
+                                                    event.target.value,
+                                                ),
+                                            })
+                                        }
+                                        onFocus={() => mark(key)}
+                                        onBlur={() => mark(null)}
+                                    />
+                                </label>
                             ))}
-                        </dl>
+
+                            <fieldset className="s-es-ground">
+                                <legend className="sr-only">
+                                    {copy.ground}
+                                </legend>
+                                <span aria-hidden="true">{copy.ground}</span>
+                                <div className="s-seg">
+                                    {[
+                                        { value: false, label: copy.paved },
+                                        { value: true, label: copy.rough },
+                                    ].map((option) => (
+                                        <button
+                                            key={option.label}
+                                            type="button"
+                                            aria-pressed={
+                                                rough === option.value
+                                            }
+                                            onClick={() =>
+                                                setRough(option.value)
+                                            }
+                                        >
+                                            {option.label}
+                                        </button>
+                                    ))}
+                                </div>
+                            </fieldset>
+                        </div>
                     </div>
 
-                    <ButtonLink
-                        href={quoteHref}
-                        variant="dark"
-                        size="lg"
-                        className="mt-6 w-full"
-                    >
-                        {t.estimator.cta}
-                    </ButtonLink>
-                    <p className="s-muted mt-4 text-[0.82rem] leading-snug">
-                        {t.estimator.note}
-                    </p>
+                    <canvas
+                        ref={canvas}
+                        className="s-es-stage"
+                        role="img"
+                        aria-label={`${lift.load} ${copy.tonnes} · ${lift.height} ${copy.metres} · ${lift.radius} ${copy.metres}`}
+                    />
                 </div>
+
+                <div className="s-es-answer">
+                    <div aria-live="polite">
+                        <p className="s-es-label">{copy.suggested}</p>
+                        <p className="s-es-crane">
+                            <bdi className="s-num">
+                                {result.capacity ?? '750+'}
+                                <small>{copy.tonnes}</small>
+                            </bdi>
+                            <span>
+                                {crane ? crane.name[locale] : copy.beyond}
+                            </span>
+                        </p>
+                    </div>
+                    <ButtonLink href={quoteHref} variant="dark" size="lg">
+                        {copy.cta}
+                    </ButtonLink>
+                </div>
+                <p className="s-es-note">{copy.note}</p>
             </div>
         </section>
     );

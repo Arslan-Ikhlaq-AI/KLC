@@ -8,7 +8,7 @@
  *   the top of the page  (.s-lh, .s-rail)
  *   the term planner     (.s-plan)
  *   the term sheet       (.s-sheet)
- *   who brings what      (.s-cover, .s-switch, .s-extras)
+ *   who brings what      (.s-cover, .s-extras)
  *   how a hire runs      (.s-run)
  */
 
@@ -99,15 +99,6 @@
     from {
         opacity: 0;
         transform: translateY(18px);
-    }
-}
-
-/* A line of the list that has just changed hands. */
-@keyframes s-moved {
-    0%,
-    45% {
-        background: rgb(var(--rgb-brand) / 0.2);
-        box-shadow: 0 0 0 6px rgb(var(--rgb-brand) / 0.2);
     }
 }
 
@@ -1292,63 +1283,6 @@
         }
     }
 
-    /* The switch between the two ways to hire: a yellow tab slides under
-       the one chosen. */
-    .s-switch {
-        position: relative;
-        display: inline-grid;
-        grid-template-columns: 1fr 1fr;
-        margin-top: 2rem;
-        padding: 5px;
-        border: 1px solid rgb(255 255 255 / 0.22);
-        border-radius: 999px;
-        background: rgb(255 255 255 / 0.06);
-    }
-
-    .s-switch::before {
-        content: '';
-        position: absolute;
-        inset-block: 5px;
-        inset-inline-start: 5px;
-        width: calc(50% - 5px);
-        border-radius: 999px;
-        background: var(--color-brand);
-        box-shadow: 0 12px 22px -12px rgb(var(--rgb-brand) / 0.9);
-        transition: translate 0.55s var(--ease);
-    }
-
-    .s-switch[data-mode='bare']::before {
-        translate: calc(100% * var(--dir)) 0;
-    }
-
-    .s-switch button {
-        position: relative;
-        z-index: 1;
-        height: 2.95rem;
-        padding: 0 1.5rem;
-        border: 0;
-        border-radius: 999px;
-        background: none;
-        color: rgb(255 255 255 / 0.82);
-        font: inherit;
-        font-size: 0.96rem;
-        font-weight: 600;
-        white-space: nowrap;
-        cursor: pointer;
-        transition: color 0.35s;
-    }
-
-    .s-switch button[aria-pressed='true'] {
-        color: var(--color-ink);
-    }
-
-    @media (max-width: 400px) {
-        .s-switch button {
-            padding: 0 1rem;
-            font-size: 0.88rem;
-        }
-    }
-
     .s-cover-note {
         max-width: 44ch;
         margin: 1.4rem 0 0;
@@ -1460,13 +1394,6 @@
     .is-ours .s-cover-ico {
         background: rgb(var(--rgb-brand) / 0.16);
         color: var(--color-brand);
-    }
-
-    /* A line that has just crossed over travels above the others and
-       glows for a moment where it lands. */
-    .s-cover-list li.is-moved {
-        z-index: 2;
-        animation: s-moved 1.5s ease-out;
     }
 
     /* What can be added to any hire. */
@@ -1853,8 +1780,7 @@
         .s-sheet-row,
         .s-sheet-row > [role='cell'].is-on,
         .s-sheet-glow,
-        .s-cover-list h3 bdi span,
-        .s-cover-list li.is-moved {
+        .s-cover-list h3 bdi span {
             animation: none;
         }
 
@@ -1863,7 +1789,6 @@
         .s-plan-tag,
         .s-sheet-glow,
         .s-sheet-head i,
-        .s-switch::before,
         .s-run-node,
         .s-run-meter,
         .s-run-paper,

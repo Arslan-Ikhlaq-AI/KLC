@@ -84,24 +84,38 @@ near Dubai) and 31415635 (highway through the dunes), and a still from Pexels vi
 
 ## Photos (Pexels photo IDs)
 
-| File                        | ID       |
-| --------------------------- | -------- |
-| fleet/mobile-cranes         | 29502217 |
-| fleet/rough-terrain-cranes  | 29492012 |
-| fleet/crawler-cranes        | 29491535 |
-| fleet/excavators            | 10421754 |
-| fleet/wheel-loaders-graders | 12835355 |
-| fleet/backhoe-loaders       | 29503750 |
-| fleet/road-rollers          | 8060179  |
-| fleet/forklifts             | 29491402 |
-| fleet/skid-steer-loaders    | 3964342  |
-| fleet/telehandlers          | 16717787 |
-| fleet/boom-trucks           | 29480553 |
-| fleet/dump-trucks           | 35177799 |
-| fleet/low-bed-trailers      | 38095094 |
-| img/refinery                | 10407691 |
-| img/offshore                | 3192662  |
-| img/factory-crane           | 10031804 |
+| File                        | ID             |
+| --------------------------- | -------------- |
+| fleet/mobile-cranes         | video 29740432 |
+| fleet/rough-terrain-cranes  | 29492012       |
+| fleet/crawler-cranes        | 29491535       |
+| fleet/excavators            | 7910068        |
+| fleet/bulldozers            | 15363869       |
+| fleet/wheel-loaders-graders | 12835355       |
+| fleet/backhoe-loaders       | 29503750       |
+| fleet/road-rollers          | 1145465        |
+| fleet/forklifts             | 29491402       |
+| fleet/skid-steer-loaders    | 3964342        |
+| fleet/telehandlers          | 16717787       |
+| fleet/boom-trucks           | 29480553       |
+| fleet/dump-trucks           | 35685477       |
+| fleet/water-tankers         | 41364260       |
+| fleet/boom-scissor-lifts    | 16105409       |
+| fleet/low-bed-trailers      | 38095094       |
+| img/refinery                | 10407691       |
+| img/offshore                | 3192662        |
+| img/factory-crane           | 10031804       |
+
+Since 2026-12-27 the maker's name on the excavator, bulldozer, forklift, tipper, water
+tanker and lift pictures is painted out and KLC lettering put in its place
+(`storage/app/machines/tools/`, source photos in `storage/app/machines/src/`); the crane in
+`fleet/mobile-cranes` is a frame of the KLC crane film, like `img/lease-crane`. None of
+them are KLC's own machines. The machines in the home hero (`hero-reel/pair`, `lift`,
+`earth`, `yard`, `tip`) are a maker's product pictures from sanyglobal.com with its names taken off; KLC has
+no licence for them on file. See `storage/app/machines/README.md`. `hero-reel/back-5` is
+the Dubai skyline of `img/dubai-skyline`.
+The paved yard in front of it is Pexels photo 34110059, and `hero-reel/back-6` (the road behind
+the crane) is Pexels photo 36339267.
 
 Stills taken from Pexels videos: img/mobile-lift (27513363), img/dubai-site (38214865),
 img/port (6618019), img/szr-dusk (15897486), img/dubai-skyline (35972202).
@@ -174,6 +188,13 @@ Each fleet photo is on disk at three widths: `-1600` and `-800` for the cards an
 and `-160`, a small square cut from the `-800` file, for the moving row at the foot of
 the home page hero. A new fleet photo needs all three.
 
+`machines/*`, the four machines above the columns of the home page's "One yard. Every
+machine." section since 2026-12-28 (`crane`, `excavator`, `forklift`, `tipper`), are cut-outs
+already used elsewhere on the site: Sany's own product pictures, with KLC set in place of the
+maker's name (sources in `storage/app/machines/README.md` and
+`storage/app/cranes/tools/names/README.md`). The same licence note applies: stand-ins until
+KLC has its own. `storage/app/machines/tools/lineup.py` makes them.
+
 ## Map
 
 The UAE map in `resources/js/site/uae-map.ts` is simplified from geoBoundaries ARE-ADM1,
@@ -191,3 +212,23 @@ for the earlier light one. Sources, steps and tools:
 
 The skyline behind them (`hero-reel/city-*.webp`) is `img/szr-dusk` again (Pexels video
 15897486), cropped to its sky and towers and cut out, the towers left as slate-grey shapes.
+
+## Top of the quote page (`img/quote-machines-*`)
+
+The forklift, crane and excavator of `hero-reel/group-2200.webp`, trimmed to the machines, so
+the note above on the home page opening covers them. They stand in front of
+`hero-reel/back-5-*`.
+
+## Companies on the portfolio page (`img/cl-*`)
+
+Pexels photos, cropped and toned by `storage/app/portfolio/tools/clients.py`, which lists the
+photo number for each. They show the kind of work each company does, not its own sites or
+projects, and the page says so. No company logos are used.
+
+## Loads on the hook
+
+`lifts/*` are the five loads and the hook block (and, in `lifts/crane/`, the parts of the crane
+in the lift estimator, made by `crane.py` and `pack_crane.py`) in the home page's "What our cranes lift"
+section. They are not photographs: they are 3D models made for this site and rendered with
+Blender (free), so there is no licence to keep. `storage/app/lifts/tools/loads.py` makes
+the pictures and `pack.py` beside it packs them for the site; both say how to run them.

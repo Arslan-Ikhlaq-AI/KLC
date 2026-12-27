@@ -63,45 +63,6 @@ const DRAWINGS: Record<ServiceId, ReactNode> = {
             </g>
         </>
     ),
-    // The lift drawn out on a sheet, with its radius marked.
-    planning: (
-        <>
-            <path {...one} className="is-w" d="M5 11h43l11 11v32H5z" />
-            <path {...one} className="is-y" d="M48 11v11h11z" />
-            <path {...one} d="M15 45l21-23" />
-            <path {...one} className="s-svc-rope is-thin" d="M36 22v9" />
-            <rect
-                {...one}
-                className="s-svc-load is-y"
-                x="31.5"
-                y="31"
-                width="9"
-                height="8"
-                rx="1"
-            />
-            <path {...one} className="is-thin" d="M15 49h21M15 47v4M36 47v4" />
-        </>
-    ),
-    // A helmet.
-    crew: (
-        <g className="s-svc-hat">
-            <path {...one} className="is-y" d="M10 45v-6a22 22 0 0 1 44 0v6z" />
-            <path
-                {...one}
-                className="is-y"
-                d="M26.5 45V19.5a5.5 5.5 0 0 1 11 0V45"
-            />
-            <rect
-                {...one}
-                className="is-w"
-                x="4"
-                y="45"
-                width="56"
-                height="7"
-                rx="3.5"
-            />
-        </g>
-    ),
     // A low-bed carrying a length of boom.
     transport: (
         <>

@@ -1,5 +1,4 @@
 import { usePage } from '@inertiajs/react';
-import { Pause, Play } from 'lucide-react';
 import { useRef } from 'react';
 import { useScrollFrame } from '@/components/site/chrome';
 import { headingText } from '@/components/site/primitives';
@@ -14,14 +13,18 @@ const clamp = (value: number) => Math.min(1, Math.max(0, value));
  * The film, as a rounded card that opens to the full width of the screen
  * while the page is scrolled, holds there, then lets go. On phones, and
  * for visitors who prefer reduced motion, it stays a card. It plays only
- * while it is on screen. To change the film, see resources/js/site/media.ts.
+ * while it is on screen, and a thin line at its foot shows how far it has
+ * run; there is no button, but a click on the film holds it or plays it.
+ * To change the film, see resources/js/site/media.ts.
  */
 export function Film() {
     const { t } = useLocale();
     const { url } = usePage();
     const stage = useRef<HTMLDivElement>(null);
-    const { host, video, bar, started, playing, toggle } =
-        useFilm<HTMLDivElement>(showreel, 0.3);
+    const { host, video, bar, started, toggle } = useFilm<HTMLDivElement>(
+        showreel,
+        0.3,
+    );
 
     // How far the card has opened, 0 to 1, handed to the stylesheet.
     useScrollFrame(() => {
@@ -59,6 +62,7 @@ export function Film() {
                         playsInline
                         preload="none"
                         aria-label={t.film.intro}
+                        onClick={toggle}
                     />
 
                     <div className="s-fm-copy">
@@ -71,32 +75,9 @@ export function Film() {
                         </p>
                     </div>
 
-                    <div className="s-fm-bar">
-                        <span className="s-pill">
-                            <span className="s-dot" aria-hidden="true" />
-                            {t.film.tag}
-                        </span>
-                        <span className="flex items-center gap-4">
-                            <span className="s-fm-prog" aria-hidden="true">
-                                <i ref={bar} />
-                            </span>
-                            <button
-                                type="button"
-                                onClick={toggle}
-                                className="s-round"
-                                aria-label={
-                                    playing ? t.film.pause : t.film.play
-                                }
-                                title={playing ? t.film.pause : t.film.play}
-                            >
-                                {playing ? (
-                                    <Pause aria-hidden="true" />
-                                ) : (
-                                    <Play aria-hidden="true" />
-                                )}
-                            </button>
-                        </span>
-                    </div>
+                    <span className="s-fm-prog" aria-hidden="true">
+                        <i ref={bar} />
+                    </span>
                 </div>
             </div>
         </section>

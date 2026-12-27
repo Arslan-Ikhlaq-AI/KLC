@@ -85,13 +85,13 @@ class PostSeeder extends Seeder
                 'excerpt' => 'The new KLC site puts the fleet, the hire terms and the rentals desk a click away, in English and in Arabic.',
                 'excerpt_ar' => 'موقع KLC الجديد يضع الأسطول وشروط الإيجار وقسم التأجير على بُعد نقرة، بالعربية والإنجليزية.',
                 'points' => [
-                    'Thirteen equipment categories, each with its range and what it is hired for.',
+                    'Sixteen equipment categories, each with its range and what it is hired for.',
                     'A lift estimator that suggests a crane class from the load and the reach.',
                     'A leasing page that shows how the day rate changes with the length of hire.',
                     'One short form reaches the rentals desk and returns a reference number.',
                 ],
                 'points_ar' => [
-                    'ثلاث عشرة فئة من المعدات، لكل منها نطاقها وما تُستأجر له.',
+                    'ست عشرة فئة من المعدات، لكل منها نطاقها وما تُستأجر له.',
                     'حاسبة رفع تقترح فئة الرافعة من الحمولة والمدى.',
                     'صفحة تأجير تبيّن كيف يتغيّر السعر اليومي مع مدة الإيجار.',
                     'نموذج قصير واحد يصل إلى قسم التأجير ويعطيك رقمًا مرجعيًا.',

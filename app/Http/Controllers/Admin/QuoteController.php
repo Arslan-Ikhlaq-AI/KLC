@@ -45,7 +45,7 @@ class QuoteController extends Controller
                 ->whereKeyNot($quote->getKey())
                 ->latest()
                 ->limit(10)
-                ->get(['id', 'reference', 'equipment', 'status', 'created_at']),
+                ->get(['id', 'reference', 'equipment', 'more_equipment', 'status', 'created_at']),
         ]);
     }
 
@@ -98,7 +98,7 @@ class QuoteController extends Controller
                     $quote->reference,
                     $quote->created_at?->setTimezone(config('klc.timezone'))->format('Y-m-d H:i'),
                     $quote->status, $quote->name, $quote->company, $quote->phone, $quote->email,
-                    $quote->equipment, $quote->duration, $quote->start_date?->toDateString(),
+                    $quote->machines(), $quote->duration, $quote->start_date?->toDateString(),
                     $quote->emirate, $quote->site_location, $quote->load_tonnes,
                     $quote->with_operator ? 'yes' : 'no', $quote->message, $quote->source, $quote->quoted_rate, $quote->quoted_period, $quote->notes,
                 ];
@@ -106,7 +106,7 @@ class QuoteController extends Controller
         })();
 
         return Csv::download('klc-quote-requests-'.now()->format('Y-m-d').'.csv', [
-            'Reference', 'Received (Dubai)', 'Status', 'Name', 'Company', 'Phone', 'Email', 'Equipment', 'Hire term',
+            'Reference', 'Received (Dubai)', 'Status', 'Name', 'Company', 'Phone', 'Email', 'Machines', 'Hire term',
             'Start date', 'Emirate', 'Site', 'Load (t)', 'Operator', 'Message', 'Came from', 'Quoted (AED)', 'Quoted per', 'Notes',
         ], $rows);
     }

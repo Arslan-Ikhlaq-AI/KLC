@@ -1,5 +1,5 @@
 import { Link } from '@inertiajs/react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ButtonLink, Go, Picture } from '@/components/site/primitives';
 import { fleet, fleetGroups } from '@/site/content/fleet';
 import type { FleetGroup, FleetItem } from '@/site/content/fleet';
@@ -46,6 +46,25 @@ export function FleetCard({ item, index }: { item: FleetItem; index: number }) {
 export function FleetGrid() {
     const { t, href, locale } = useLocale();
     const [group, setGroup] = useState<FleetGroup | 'all'>('all');
+    const top = useRef<HTMLDivElement>(null);
+
+    // An address such as /fleet#transport opens the page on that group.
+    useEffect(() => {
+        const asked = GROUPS.find((id) => `#${id}` === window.location.hash);
+
+        if (asked) {
+            setGroup(asked);
+
+            // After the page's own return to its top.
+            const wait = window.setTimeout(
+                () => top.current?.scrollIntoView(),
+                120,
+            );
+
+            return () => window.clearTimeout(wait);
+        }
+    }, []);
+
     const items =
         group === 'all' ? fleet : fleet.filter((item) => item.group === group);
     const tabs: { id: FleetGroup | 'all'; label: string; count: number }[] = [
@@ -59,7 +78,12 @@ export function FleetGrid() {
 
     return (
         <>
-            <div className="s-tabs mb-6" role="group" aria-label={t.nav.fleet}>
+            <div
+                ref={top}
+                className="s-tabs mb-6 scroll-mt-28"
+                role="group"
+                aria-label={t.nav.fleet}
+            >
                 {tabs.map((tab) => (
                     <button
                         key={tab.id}

@@ -644,8 +644,8 @@
         display: grid;
         grid-template-columns: repeat(4, 1fr);
         gap: 1.6rem 2rem;
-        width: min(960px, calc(100% - 2 * var(--gutter)));
-        padding: 2rem 2.2rem 1.4rem;
+        width: min(1080px, calc(100% - 2 * var(--gutter)));
+        padding: 1.8rem 2rem 1.4rem;
         border: 1px solid var(--color-line);
         border-radius: 14px;
         background: #fff;
@@ -679,58 +679,123 @@
         visibility: hidden;
     }
 
-    .s-mega-foot {
-        display: flex;
-        flex-wrap: wrap;
-        grid-column: 1 / -1;
-        justify-content: space-between;
-        gap: 0.75rem 2rem;
-        padding-top: 1.2rem;
-        border-top: 1px solid var(--color-line);
+    /* The machines stand on one line, whatever the height of each. */
+    .s-mega img {
+        width: auto;
+        max-width: 100%;
+        height: 88px;
+        margin-bottom: 1rem;
+        object-fit: contain;
+        object-position: left bottom;
     }
 
-    .s-mega .s-mega-foot a {
-        display: inline-flex;
-        padding: 0 0 2px;
-        color: var(--color-brand-deep);
-        font-size: 0.92rem;
+    [dir='rtl'] .s-mega img {
+        object-position: right bottom;
     }
 
     .s-mega h4 {
-        margin: 0 0 0.6rem;
-        color: var(--color-brand-deep);
+        position: relative;
+        margin: 0 0 0.35rem;
+        padding-bottom: 0.75rem;
+        border-bottom: 1px solid var(--color-line);
+        color: var(--color-ink);
         font-family: var(--font-display);
-        font-size: 0.78rem;
-        font-weight: 700;
-        letter-spacing: 0.16em;
-        text-transform: uppercase;
+        font-size: 1.3rem;
+        font-weight: 800;
+        letter-spacing: -0.015em;
+        line-height: 1.25;
+        white-space: nowrap;
     }
 
     [dir='rtl'] .s-mega h4 {
-        font-size: 0.9rem;
+        font-size: 1.12rem;
+        font-weight: 700;
         letter-spacing: 0;
     }
 
-    .s-mega a {
+    /* A short length of yellow on the line under each heading. It runs the
+       whole way across while the pointer is in the column. */
+    .s-mega h4::after {
+        content: '';
+        position: absolute;
+        inset-inline-start: 0;
+        bottom: -2px;
+        width: 34px;
+        height: 3px;
+        background: var(--color-brand);
+        transition: width 0.35s var(--ease);
+    }
+
+    .s-mega > div:hover h4::after {
+        width: 100%;
+    }
+
+    .s-mega > div > a {
         display: flex;
-        align-items: baseline;
+        align-items: center;
         justify-content: space-between;
-        gap: 0.75rem;
-        padding: 0.3rem 0;
-        color: var(--color-dim);
-        font-size: 0.93rem;
-        transition: color 0.2s;
-    }
-
-    .s-mega a:hover {
+        gap: 0.5rem;
+        margin-inline: -0.7rem;
+        padding: 0.55rem 0.7rem;
+        border-radius: 7px;
         color: var(--color-ink);
+        font-family: var(--font-display);
+        font-size: 1.06rem;
+        font-weight: 600;
+        line-height: 1.35;
+        white-space: nowrap;
+        transition: background-color 0.18s;
     }
 
-    .s-mega a bdi {
-        color: var(--color-brand-deep);
-        font-size: 0.78rem;
+    [dir='rtl'] .s-mega > div > a {
+        font-size: 1rem;
+        font-weight: 500;
+    }
+
+    .s-mega > div > a svg {
+        flex: none;
+        width: 1rem;
+        height: 1rem;
+        opacity: 0;
+        transition: opacity 0.18s;
+    }
+
+    .s-mega > div > a:hover,
+    .s-mega > div > a:focus-visible,
+    .s-mega > div > a[aria-current] {
+        background: var(--color-mist);
+    }
+
+    .s-mega > div > a:hover svg,
+    .s-mega > div > a:focus-visible svg {
+        opacity: 1;
+    }
+
+    .s-mega > div > a[aria-current] {
+        background: var(--color-brand-tint);
+    }
+
+    .s-mega .s-mega-all {
+        display: flex;
+        grid-column: 1 / -1;
+        align-items: center;
+        justify-content: center;
+        gap: 0.6rem;
+        padding: 0.8rem 1rem;
+        border-radius: 8px;
+        background: var(--color-mist);
+        color: var(--color-ink);
         font-weight: 600;
-        white-space: nowrap;
+        transition: background-color 0.2s;
+    }
+
+    .s-mega .s-mega-all:hover {
+        background: var(--color-brand);
+    }
+
+    .s-mega-all svg {
+        width: 1.05rem;
+        height: 1.05rem;
     }
 
     /* The menu on phones and tablets. */
@@ -950,678 +1015,6 @@
         position: absolute;
         inset-inline-end: var(--gutter);
         bottom: clamp(1.25rem, 3svh, 2rem);
-    }
-
-    /* ── What we lift ───────────────────────────────────────────────────── */
-
-    /* A mobile crane that the scroll works, drawn and moved by lift.tsx.
-       Where motion is welcome and the screen is tall enough, the board is
-       pinned under the header while the page scrolls the length of
-       .s-lift-track, and that scroll is the drawing's clock: --lift-step
-       is the scroll each class takes. Otherwise the board is an ordinary
-       block, the crane stands still with its load set down, and the
-       classes under it show each one at once. */
-    .s-lift {
-        --lift-step: 62svh;
-        /* Room for the call bar at the foot of a phone's screen. */
-        --pin-foot: 78px;
-
-        padding-block: clamp(72px, 9vw, 140px) clamp(56px, 7vw, 104px);
-    }
-
-    @media (min-width: 900px) {
-        .s-lift {
-            --pin-foot: 0px;
-        }
-    }
-
-    /* The heading, with the introduction under it. */
-    .s-lift-head {
-        margin-bottom: clamp(26px, 3.4vw, 48px);
-    }
-
-    .s-lift-title {
-        margin-top: 1rem;
-    }
-
-    /* "300-tonne" is kept in one piece. */
-    .s-lift-title .s-accent {
-        white-space: nowrap;
-    }
-
-    .s-lift-intro {
-        max-width: 50ch;
-        margin-top: clamp(1.1rem, 1.8vw, 1.6rem);
-    }
-
-    .s-lift-hint {
-        display: none;
-        gap: 0.55rem;
-        align-items: center;
-        margin: 1.1rem 0 0;
-        font-size: 0.95rem;
-    }
-
-    .s-lift-hint svg {
-        flex: none;
-        width: 1.9rem;
-        height: 1.9rem;
-        padding: 0.45rem;
-        border: 1px solid var(--color-line);
-        border-radius: 50%;
-        color: var(--color-ink);
-    }
-
-    /* The board: the words, the drawing, and the classes under both. */
-    .s-lift-board {
-        position: relative;
-        display: grid;
-        grid-template:
-            'words' auto
-            'view' minmax(0, 1fr)
-            'rail' auto / minmax(0, 1fr);
-        overflow: hidden;
-        border: 1px solid var(--color-line);
-        border-radius: 22px;
-        background: linear-gradient(
-            180deg,
-            #fff 0%,
-            var(--color-mist) 62%,
-            #eceef2 100%
-        );
-    }
-
-    .s-lift-words {
-        position: relative;
-        z-index: 3;
-        grid-area: words;
-        padding: 1.05rem 1.15rem 0.35rem;
-    }
-
-    /* The class, as a figure. */
-    .s-lift-figure {
-        display: grid;
-        gap: 0.45rem;
-        margin: 0;
-    }
-
-    .s-lift-figure span,
-    .s-lift-kicker {
-        color: var(--color-brand-deep);
-        font-size: 0.72rem;
-        font-weight: 600;
-        letter-spacing: 0.16em;
-        line-height: 1.3;
-        text-transform: uppercase;
-    }
-
-    [dir='rtl'] .s-lift-figure span,
-    [dir='rtl'] .s-lift-kicker {
-        font-size: 0.86rem;
-        letter-spacing: 0;
-    }
-
-    .s-lift-figure b {
-        display: flex;
-        align-items: baseline;
-        color: var(--color-ink);
-        font-size: clamp(3rem, 13vw, 4.4rem);
-        letter-spacing: -0.045em;
-        line-height: 0.82;
-    }
-
-    .s-lift-figure small {
-        margin-inline-start: 0.14em;
-        color: var(--color-brand-deep);
-        font-size: 0.3em;
-        letter-spacing: 0;
-    }
-
-    /* What this class is for and what is on its hook. The five classes
-       are laid one over another, so the words keep one height. */
-    .s-lift-panels {
-        display: grid;
-        margin-top: 0.8rem;
-    }
-
-    .s-lift-panel {
-        grid-area: 1 / 1;
-        visibility: hidden;
-        opacity: 0;
-        transform: translateY(10px);
-        transition:
-            opacity 0.28s ease,
-            transform 0.5s var(--ease),
-            visibility 0s 0.28s;
-    }
-
-    .s-lift-panel.is-on {
-        visibility: visible;
-        opacity: 1;
-        transform: none;
-        transition-delay: 0.14s, 0.14s, 0s;
-    }
-
-    .s-lift-class {
-        margin: 0;
-        color: var(--color-ink);
-        font-family: var(--font-display);
-        font-size: 1.12rem;
-        font-weight: 700;
-        letter-spacing: -0.02em;
-        line-height: 1.15;
-    }
-
-    [dir='rtl'] .s-lift-class,
-    [dir='rtl'] .s-lift-example {
-        letter-spacing: 0;
-        line-height: 1.5;
-    }
-
-    .s-lift-kicker {
-        display: none;
-        margin: 1.15rem 0 0.4rem;
-    }
-
-    .s-lift-example {
-        display: flex;
-        gap: 1rem;
-        align-items: baseline;
-        justify-content: space-between;
-        margin: 0.3rem 0 0;
-        color: var(--color-graphite);
-        font-size: 0.98rem;
-        font-weight: 500;
-        line-height: 1.3;
-    }
-
-    .s-lift-example bdi {
-        flex: none;
-        color: var(--color-brand-deep);
-        font-size: 1.05em;
-    }
-
-    .s-lift-where {
-        margin: 0.2rem 0 0;
-        font-size: 0.88rem;
-        line-height: 1.45;
-    }
-
-    .s-lift-list {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(12.5rem, 1fr));
-        gap: 0.4rem 1.25rem;
-        margin: 0;
-        padding: 0;
-        list-style: none;
-    }
-
-    .s-lift-list li {
-        display: flex;
-        gap: 0.55rem;
-        align-items: flex-start;
-        color: var(--color-graphite);
-        font-size: 0.93rem;
-        line-height: 1.4;
-    }
-
-    .s-lift-list svg {
-        flex: none;
-        width: 16px;
-        height: 16px;
-        margin-top: 0.16rem;
-        color: var(--color-brand-deep);
-    }
-
-    .s-lift-cta {
-        margin-top: 1.1rem;
-    }
-
-    /* The drawing. It is square, and the ground and the far rooftops run
-       on past its edges to the edges of the board. */
-    .s-lift-view {
-        position: relative;
-        grid-area: view;
-        min-width: 0;
-        min-height: 0;
-    }
-
-    .s-lift-sky {
-        display: grid;
-        place-items: center;
-        height: 100%;
-        overflow: hidden;
-    }
-
-    .s-lift-scene {
-        position: relative;
-        width: min(100%, 34rem);
-        aspect-ratio: 1;
-    }
-
-    .s-lift-svg {
-        position: absolute;
-        inset: 0;
-        z-index: 1;
-        width: 100%;
-        height: 100%;
-        overflow: visible;
-    }
-
-    /* In Arabic the crane faces the other way, so the words stay behind
-       it and the load hangs on the far side. */
-    [dir='rtl'] .s-lift-svg {
-        transform: scaleX(-1);
-    }
-
-    .s-lift-far {
-        fill: #e6e9ed;
-    }
-
-    /* What each load is set on: drawn quieter than the load itself. */
-    .s-lift-site {
-        fill: #f3f4f7;
-        stroke: #8b94a0;
-        stroke-linejoin: round;
-        stroke-width: 1.3;
-    }
-
-    .s-lift-site-fine {
-        fill: none;
-        stroke: #c6cbd3;
-        stroke-width: 1;
-    }
-
-    .s-lift-site-solid {
-        fill: #c2c8d0;
-    }
-
-    .s-lift-site-foot {
-        fill: none;
-        stroke: #6b7480;
-        stroke-linecap: round;
-        stroke-width: 3;
-    }
-
-    .s-lift-rope {
-        stroke: #2b3136;
-        stroke-width: 1.2;
-    }
-
-    .s-lift-sling {
-        fill: none;
-        stroke: #3a4147;
-        stroke-linecap: round;
-        stroke-width: 1.3;
-    }
-
-    /* The loads are drawn as a lift plan draws them: white, in outline. */
-    .s-lift-body {
-        fill: #fff;
-        stroke: var(--color-coal);
-        stroke-linejoin: round;
-        stroke-width: 1.6;
-    }
-
-    .s-lift-fine {
-        fill: none;
-        stroke: #a3aab4;
-        stroke-width: 1;
-    }
-
-    .s-lift-chord {
-        fill: none;
-        stroke: var(--color-coal);
-        stroke-linecap: round;
-        stroke-linejoin: round;
-        stroke-width: 2.6;
-    }
-
-    .s-lift-web {
-        fill: none;
-        stroke: #4b5563;
-        stroke-linecap: round;
-        stroke-width: 1.5;
-    }
-
-    .s-lift-dim {
-        stroke: #5b6472;
-        stroke-dasharray: 4 4;
-        stroke-width: 1;
-        marker-end: url('#lift-tick');
-        marker-start: url('#lift-tick');
-    }
-
-    .s-lift-letter {
-        fill: var(--color-coal);
-        font-family: 'Urbanist Variable', 'Urbanist', sans-serif;
-        font-size: 12.5px;
-        font-style: italic;
-        font-weight: 800;
-        letter-spacing: 0.06em;
-    }
-
-    /* Labels over the drawing. lift.tsx moves each to its place. */
-    .s-lift-mark {
-        position: absolute;
-        top: 0;
-        left: 0;
-        z-index: 2;
-        display: none;
-        margin: 0;
-        color: var(--color-dim);
-        font-size: 0.72rem;
-        font-weight: 500;
-        line-height: 1;
-        white-space: nowrap;
-        opacity: 0;
-        pointer-events: none;
-        translate: -50% -50%;
-    }
-
-    @media (min-width: 640px) {
-        .s-lift-mark {
-            display: block;
-        }
-    }
-
-    .s-lift-mark.is-beside,
-    .s-lift-mark.is-weight {
-        translate: 0 -50%;
-    }
-
-    [dir='rtl'] .s-lift-mark.is-beside,
-    [dir='rtl'] .s-lift-mark.is-weight {
-        translate: -100% -50%;
-    }
-
-    /* The weight on the hook, as the crane's own load indicator reads it. */
-    .s-lift-mark.is-weight {
-        display: inline-flex;
-        gap: 0.5rem;
-        align-items: center;
-        padding: 0.34rem 0.65rem 0.34rem 0.6rem;
-        border-radius: 999px;
-        background: var(--color-coal);
-        box-shadow: 0 10px 22px -12px rgb(var(--rgb-coal) / 0.7);
-        color: #fff;
-    }
-
-    .s-lift-mark.is-weight > span {
-        color: var(--color-brand-soft);
-        font-size: 0.62rem;
-        font-weight: 600;
-        letter-spacing: 0.12em;
-        text-transform: uppercase;
-    }
-
-    [dir='rtl'] .s-lift-mark.is-weight > span {
-        font-size: 0.74rem;
-        letter-spacing: 0;
-    }
-
-    /* On a phone the reading is the figure alone, so it clears the edge. */
-    @media (max-width: 639px) {
-        .s-lift-mark.is-weight > span {
-            display: none;
-        }
-    }
-
-    .s-lift-mark.is-weight bdi {
-        font-size: 0.92rem;
-    }
-
-    /* The step of the lift the scroll is on: four dots and its name, on
-       the ground in front of the crane. */
-    .s-lift-status {
-        position: absolute;
-        inset-block-end: 0.85rem;
-        inset-inline-start: 1rem;
-        z-index: 3;
-        display: none;
-        gap: 0.6rem;
-        align-items: center;
-        margin: 0;
-        padding: 0.5rem 0.9rem 0.5rem 0.75rem;
-        border: 1px solid var(--color-line);
-        border-radius: 999px;
-        background: rgb(255 255 255 / 0.88);
-        color: var(--color-ink);
-        font-size: 0.8rem;
-        font-weight: 600;
-        line-height: 1;
-        backdrop-filter: blur(6px);
-    }
-
-    /* The name is swapped as the scroll passes each step, so it comes in
-       quickly: a slow fade would leave it faint on a fast scroll. */
-    .s-lift-step {
-        animation: s-fade 0.22s ease both;
-    }
-
-    .s-lift-dots {
-        display: inline-flex;
-        gap: 4px;
-    }
-
-    .s-lift-dots i {
-        width: 7px;
-        height: 7px;
-        border-radius: 50%;
-        background: #cfd4db;
-        transition: background-color 0.3s;
-    }
-
-    .s-lift-dots i.is-on {
-        background: var(--color-brand);
-    }
-
-    /* The classes. Each is a button, and under each a bar that fills as
-       the scroll works through that class's lift. --p is set by lift.tsx. */
-    .s-lift-rail {
-        position: relative;
-        z-index: 3;
-        display: grid;
-        grid-area: rail;
-        grid-template-columns: repeat(5, minmax(0, 1fr));
-        gap: clamp(6px, 1vw, 14px);
-        padding: 0.75rem clamp(0.9rem, 2.4vw, 2.2rem) 0.9rem;
-        border-top: 1px solid var(--color-line);
-        background: #fff;
-    }
-
-    .s-lift-seg {
-        display: grid;
-        gap: 0.5rem;
-        padding: 0.15rem 0 0;
-        border: 0;
-        background: none;
-        color: var(--color-dim);
-        font: inherit;
-        text-align: start;
-        cursor: pointer;
-        transition: color 0.25s;
-    }
-
-    .s-lift-seg span {
-        display: flex;
-        gap: 0.2em;
-        align-items: baseline;
-        font-size: clamp(0.98rem, 1.5vw, 1.18rem);
-        line-height: 1;
-    }
-
-    .s-lift-seg small {
-        font-size: 0.72em;
-        font-weight: 500;
-    }
-
-    .s-lift-seg i {
-        position: relative;
-        display: block;
-        height: 4px;
-        overflow: hidden;
-        border-radius: 4px;
-        background: #dfe3e8;
-    }
-
-    .s-lift-seg i::after {
-        content: '';
-        position: absolute;
-        inset: 0;
-        border-radius: inherit;
-        background: var(--color-brand);
-        transform: scaleX(var(--p));
-        transform-origin: 0 50%;
-    }
-
-    [dir='rtl'] .s-lift-seg i::after {
-        transform-origin: 100% 50%;
-    }
-
-    .s-lift-seg:hover,
-    .s-lift-seg.is-on {
-        color: var(--color-ink);
-    }
-
-    .s-lift-note {
-        max-width: 78ch;
-        margin: 1.4rem 0 0;
-        font-size: 0.92rem;
-    }
-
-    .s-lift-note .s-arrow-link {
-        margin-inline-start: 0.25rem;
-    }
-
-    /* From 1024px the words stand beside the drawing. */
-    @media (min-width: 1024px) {
-        .s-lift-board {
-            grid-template:
-                'words view' minmax(0, 1fr)
-                'rail rail' auto / minmax(0, 0.74fr) minmax(0, 1.26fr);
-        }
-
-        .s-lift-words {
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            padding: clamp(1.4rem, 2.6vw, 2.6rem);
-            padding-inline-end: 0.5rem;
-        }
-
-        .s-lift-figure b {
-            font-size: clamp(4.6rem, 8.4vw, 8.4rem);
-        }
-
-        .s-lift-panels {
-            margin-top: clamp(1.1rem, 2vw, 1.7rem);
-        }
-
-        .s-lift-class {
-            font-size: clamp(1.35rem, 1.9vw, 1.7rem);
-        }
-
-        .s-lift-kicker {
-            display: block;
-        }
-
-        .s-lift-class + .s-lift-kicker {
-            margin-top: 1.2rem;
-            padding-top: 1.1rem;
-            border-top: 1px solid var(--color-line);
-        }
-
-        .s-lift-example {
-            margin: 0;
-            color: var(--color-ink);
-            font-family: var(--font-display);
-            font-size: clamp(1.2rem, 1.6vw, 1.45rem);
-            font-weight: 700;
-            letter-spacing: -0.02em;
-            line-height: 1.15;
-        }
-
-        .s-lift-example bdi {
-            font-size: 0.9em;
-        }
-
-        .s-lift-where {
-            margin-top: 0.35rem;
-            font-size: 0.95rem;
-        }
-
-        .s-lift-cta {
-            align-self: flex-start;
-            margin-top: 1.5rem;
-        }
-
-        /* The ground and the rooftops fade out towards the words. */
-        .s-lift-sky {
-            mask-image: linear-gradient(to right, transparent, #000 10%);
-        }
-
-        [dir='rtl'] .s-lift-sky {
-            mask-image: linear-gradient(to left, transparent, #000 10%);
-        }
-    }
-
-    /* Pinned: the board fills the screen under the header and the page
-       scrolls the track past it. lift.tsx reads `position: sticky` off
-       the pin to know this rule is in force. */
-    @media (prefers-reduced-motion: no-preference) and (min-height: 540px) {
-        .s-lift-track {
-            height: calc(
-                100svh - var(--header-h) - var(--pin-foot) + 5.55 *
-                    var(--lift-step)
-            );
-        }
-
-        .s-lift-pin {
-            position: sticky;
-            top: var(--header-h);
-            display: grid;
-            align-items: center;
-            height: calc(100svh - var(--header-h) - var(--pin-foot));
-            padding-block: 12px;
-        }
-
-        .s-lift-pin > .s-wrap {
-            height: 100%;
-            max-height: 50rem;
-        }
-
-        .s-lift-board {
-            height: 100%;
-        }
-
-        .s-lift-sky {
-            container-type: size;
-        }
-
-        .s-lift-scene {
-            width: min(100cqw, 100cqh);
-        }
-
-        .s-lift-hint,
-        .s-lift-status {
-            display: inline-flex;
-        }
-    }
-
-    /* Pinned on a phone or a short screen, the words give way to the
-       drawing. */
-    @media (prefers-reduced-motion: no-preference) and (min-height: 540px) and (max-width: 1023px) {
-        .s-lift-also,
-        .s-lift-cta {
-            display: none;
-        }
-    }
-
-    @media (prefers-reduced-motion: no-preference) and (min-height: 540px) and (max-height: 719px) {
-        .s-lift-also {
-            display: none;
-        }
     }
 
     /* ── Where we work ──────────────────────────────────────────────────── */
@@ -1913,35 +1306,12 @@
         transform: scale(0.55);
     }
 
-    /* Under the map: whose map it is, and the button that holds the
-       tour. */
-    .s-reach-under {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 1rem;
-        margin-top: 0.4rem;
-    }
-
+    /* Under the map: whose map it is. */
     .s-reach-note {
-        margin: 0;
+        margin: 0.8rem 0 0;
         color: rgb(255 255 255 / 0.42);
         font-size: 0.74rem;
         line-height: 1.5;
-    }
-
-    .s-reach-toggle {
-        width: 38px;
-        height: 38px;
-        border-color: rgb(255 255 255 / 0.2);
-        background: none;
-        color: rgb(255 255 255 / 0.75);
-        backdrop-filter: none;
-    }
-
-    .s-reach-toggle svg {
-        width: 13px;
-        height: 13px;
     }
 
     /* The opening: the borders are drawn in yellow and fill, then the
@@ -1958,7 +1328,6 @@
     }
 
     .s-reach.is-pending .s-reach-pin,
-    .s-reach.is-pending .s-reach-toggle,
     .s-reach.is-pending .s-reach-list li {
         opacity: 0;
     }
@@ -1978,10 +1347,6 @@
     .s-reach.is-in .s-reach-pin {
         animation: s-reach-pop 0.6s var(--ease) both;
         animation-delay: calc(1.6s + var(--i) * 0.09s);
-    }
-
-    .s-reach.is-in .s-reach-toggle {
-        animation: s-fade 0.8s 2s both;
     }
 
     .s-reach.is-in .s-reach-list li {
@@ -2878,41 +2243,35 @@
             max(var(--ix), var(--gutter) * 0.6) + clamp(1.2rem, 3vw, 3rem)
         );
         inset-inline-end: calc(var(--ix) + clamp(1.2rem, 3vw, 3rem));
-        bottom: calc(var(--ib) + clamp(4.6rem, 8vw, 6.6rem));
+        bottom: calc(var(--ib) + clamp(3.2rem, 5.4vw, 5rem));
         z-index: 2;
         max-width: 38rem;
         color: #fff;
     }
 
-    .s-fm-bar {
+    /* How far the film has run: a thin line under the words. */
+    .s-fm-prog {
         position: absolute;
         inset-inline: calc(
-            max(var(--ix), var(--gutter) * 0.6) + clamp(1rem, 2vw, 1.8rem)
+            max(var(--ix), var(--gutter) * 0.6) + clamp(1.2rem, 3vw, 3rem)
         );
-        bottom: calc(var(--ib) + clamp(1rem, 2vw, 1.8rem));
+        bottom: calc(var(--ib) + clamp(1.6rem, 3vw, 2.8rem));
         z-index: 2;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 1rem;
-    }
-
-    @media (min-width: 900px) {
-        .s-fm-bar {
-            inset-inline-end: calc(
-                max(var(--ix), 4.6rem) + clamp(1rem, 2vw, 1.8rem)
-            );
-        }
-    }
-
-    .s-fm-prog {
-        flex: none;
-        width: min(220px, 34vw);
         height: 3px;
         overflow: hidden;
         border-radius: 3px;
         background: rgb(255 255 255 / 0.25);
         direction: ltr;
+        pointer-events: none;
+    }
+
+    /* Clear of the WhatsApp button once the card is fully open. */
+    @media (min-width: 900px) {
+        .s-fm-prog {
+            inset-inline-end: calc(
+                max(var(--ix), 4.6rem) + clamp(1.2rem, 3vw, 3rem)
+            );
+        }
     }
 
     .s-fm-prog i {
@@ -2924,171 +2283,8 @@
         transform-origin: left;
     }
 
-    /* ── The lift estimator: words on the left, picture on the right ────── */
+    /* ── A switch of two or three choices ───────────────────────────────── */
 
-    .s-split {
-        position: relative;
-        overflow: hidden;
-        padding-block: clamp(72px, 9vw, 140px);
-        background: linear-gradient(
-            180deg,
-            #fffdf6 0%,
-            var(--color-brand-tint) 100%
-        );
-    }
-
-    .s-split-media {
-        position: absolute;
-        inset-block: 0;
-        inset-inline-end: 0;
-        display: none;
-        width: 54%;
-    }
-
-    @media (min-width: 1024px) {
-        .s-split-media {
-            display: block;
-        }
-    }
-
-    .s-split-media img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-    }
-
-    /* The picture fades into the page on the side the words are on. */
-    .s-split-media {
-        mask-image: linear-gradient(90deg, transparent 0%, #000 52%);
-    }
-
-    [dir='rtl'] .s-split-media {
-        mask-image: linear-gradient(270deg, transparent 0%, #000 52%);
-    }
-
-    .s-split-grid {
-        position: relative;
-        z-index: 1;
-        display: grid;
-        gap: 2.5rem clamp(32px, 5vw, 80px);
-        align-items: center;
-    }
-
-    @media (min-width: 1024px) {
-        .s-split-grid {
-            grid-template-columns: minmax(0, 1fr) minmax(0, 0.86fr);
-        }
-    }
-
-    /* The big figure: the load being lifted. */
-    .s-save {
-        display: flex;
-        align-items: baseline;
-        gap: 0.8rem;
-    }
-
-    .s-save span {
-        color: var(--color-brand-deep);
-        font-family: var(--font-display);
-        font-size: 0.86rem;
-        font-weight: 700;
-        letter-spacing: 0.14em;
-        text-transform: uppercase;
-    }
-
-    [dir='rtl'] .s-save span {
-        font-size: 1rem;
-        letter-spacing: 0;
-    }
-
-    .s-save b {
-        color: var(--color-ink);
-        font-size: clamp(3.6rem, 6.4vw, 5.6rem);
-        line-height: 0.9;
-    }
-
-    .s-save b small {
-        margin-inline-start: 0.3rem;
-        color: var(--color-brand-deep);
-        font-size: 0.34em;
-        letter-spacing: 0;
-    }
-
-    .s-slider {
-        display: block;
-        padding: 0.85rem 0;
-        border-bottom: 1px solid rgb(var(--rgb-brand-deep) / 0.18);
-    }
-
-    .s-slider-top {
-        display: flex;
-        align-items: baseline;
-        justify-content: space-between;
-        gap: 1rem;
-        color: var(--color-ink);
-        font-weight: 500;
-    }
-
-    .s-range {
-        width: 100%;
-        height: 1.6rem;
-        margin: 0.2rem 0 0;
-        background: transparent;
-        cursor: pointer;
-        appearance: none;
-    }
-
-    .s-range::-webkit-slider-runnable-track {
-        height: 4px;
-        border-radius: 4px;
-        background: rgb(var(--rgb-coal) / 0.16);
-    }
-
-    .s-range::-moz-range-track {
-        height: 4px;
-        border-radius: 4px;
-        background: rgb(var(--rgb-coal) / 0.16);
-    }
-
-    .s-range::-webkit-slider-thumb {
-        width: 1.25rem;
-        height: 1.25rem;
-        margin-top: calc(-0.625rem + 2px);
-        border: 3px solid #fff;
-        border-radius: 50%;
-        background: var(--color-coal);
-        box-shadow: 0 4px 12px -4px rgb(var(--rgb-coal) / 0.6);
-        appearance: none;
-        transition:
-            transform 0.2s,
-            background-color 0.2s;
-    }
-
-    .s-range::-moz-range-thumb {
-        width: 1.25rem;
-        height: 1.25rem;
-        border: 3px solid #fff;
-        border-radius: 50%;
-        background: var(--color-coal);
-        box-shadow: 0 4px 12px -4px rgb(var(--rgb-coal) / 0.6);
-        transition:
-            transform 0.2s,
-            background-color 0.2s;
-    }
-
-    .s-range:hover::-webkit-slider-thumb,
-    .s-range:focus-visible::-webkit-slider-thumb {
-        background: var(--color-brand-deep);
-        transform: scale(1.15);
-    }
-
-    .s-range:hover::-moz-range-thumb,
-    .s-range:focus-visible::-moz-range-thumb {
-        background: var(--color-brand-deep);
-        transform: scale(1.15);
-    }
-
-    /* A two-way switch. */
     .s-seg {
         display: inline-flex;
         padding: 4px;
@@ -3127,15 +2323,6 @@
     }
 
     /* The answer, on a white card over the picture. */
-    .s-result {
-        padding: clamp(1.4rem, 2.6vw, 2.2rem);
-        border: 1px solid rgb(255 255 255 / 0.7);
-        border-radius: 20px;
-        background: rgb(255 255 255 / 0.94);
-        box-shadow: 0 50px 90px -50px rgb(var(--rgb-coal) / 0.6);
-        backdrop-filter: blur(14px);
-    }
-
     /* ── Steps ──────────────────────────────────────────────────────────── */
 
     /* How a hire runs. The steps sit in a box with a canvas behind them,
@@ -3382,20 +2569,6 @@
 
     /* ── Sectors: photograph tiles ──────────────────────────────────────── */
 
-    .s-tiles {
-        --g: clamp(10px, 1.5vw, 20px);
-
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: var(--g);
-    }
-
-    @media (min-width: 900px) {
-        .s-tiles {
-            grid-template-columns: repeat(4, minmax(0, 1fr));
-        }
-    }
-
     .s-tile {
         position: relative;
         display: block;
@@ -3408,10 +2581,6 @@
             box-shadow 0.4s,
             opacity 0.9s var(--ease),
             transform 0.9s var(--ease);
-    }
-
-    .s-tile.is-wide {
-        grid-column: span 2;
     }
 
     .s-tile img {
@@ -3474,37 +2643,6 @@
     [dir='rtl'] .s-tile-text b {
         letter-spacing: 0;
         line-height: 1.4;
-    }
-
-    .s-tile.is-wide .s-tile-text b {
-        font-size: clamp(1.5rem, 2.4vw, 2.1rem);
-    }
-
-    /* The description opens under the name on hover. */
-    .s-tile-more {
-        display: grid;
-        grid-template-rows: 0fr;
-        max-width: 44ch;
-        color: rgb(255 255 255 / 0.82);
-        font-size: 0.93rem;
-        line-height: 1.5;
-        transition: grid-template-rows 0.5s var(--ease);
-    }
-
-    .s-tile-more > span {
-        overflow: hidden;
-    }
-
-    .s-tile:hover .s-tile-more,
-    .s-tile:focus-visible .s-tile-more,
-    .s-tile.is-wide .s-tile-more {
-        grid-template-rows: 1fr;
-    }
-
-    .s-tile:hover .s-tile-more > span,
-    .s-tile:focus-visible .s-tile-more > span,
-    .s-tile.is-wide .s-tile-more > span {
-        padding-top: 0.45rem;
     }
 
     /* ── The statement band ─────────────────────────────────────────────── */
@@ -3996,8 +3134,8 @@
         position: relative;
         isolation: isolate;
         overflow: hidden;
-        padding: calc(var(--header-h) + clamp(56px, 8vw, 110px)) 0
-            clamp(52px, 7vw, 96px);
+        padding: calc(var(--header-h) + clamp(28px, 3.4vw, 48px)) 0
+            clamp(32px, 3.6vw, 52px);
         background: var(--color-coal);
         color: #fff;
     }
@@ -4050,29 +3188,447 @@
             );
     }
 
-    .s-crumbs {
+    /* ── A machine's page ───────────────────────────────────────────────── */
+
+    .s-fd-sec {
+        padding-block: clamp(56px, 6.6vw, 100px);
+    }
+
+    /* The top: the name on charcoal, and the photograph beside it, which
+       hangs over the foot of the band next to the main figures. */
+    .s-fd-top {
+        overflow: clip;
+    }
+
+    .s-fd-top > .s-wrap {
+        display: grid;
+    }
+
+    .s-fd-name {
+        position: relative;
+        isolation: isolate;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        padding: calc(var(--header-h) + clamp(28px, 3.6vw, 52px)) 0
+            clamp(76px, 5vw, 80px);
+    }
+
+    .s-fd-name::before {
+        content: '';
+        position: absolute;
+        inset: 0 -100vw;
+        z-index: -1;
+        background: var(--color-coal);
+    }
+
+    .s-fd-group {
+        color: var(--color-brand);
+        font-weight: 600;
+        text-decoration: underline transparent 1.5px;
+        text-underline-offset: 5px;
+        transition: text-decoration-color 0.2s;
+    }
+
+    .s-fd-group:hover {
+        text-decoration-color: currentColor;
+    }
+
+    .s-fd-name h1 {
+        margin-top: 0.6rem;
+        font-size: clamp(2.5rem, 5vw, 4.4rem);
+    }
+
+    [dir='rtl'] .s-fd-name h1 {
+        font-size: clamp(2.2rem, 4.2vw, 3.6rem);
+    }
+
+    .s-fd-name .s-lead {
+        max-width: 40ch;
+        margin: 1rem 0 1.75rem;
+        text-wrap: balance;
+    }
+
+    .s-fd-photo {
+        position: relative;
+        aspect-ratio: 4 / 3;
+        margin-top: -44px;
+        overflow: hidden;
+        border-radius: 12px;
+        background: var(--color-mist);
+    }
+
+    .is-upright .s-fd-photo {
+        aspect-ratio: 4 / 5;
+    }
+
+    .s-fd-photo img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .s-fd-figures {
+        display: grid;
+        gap: 1rem 1.75rem;
+        padding-top: 1.75rem;
+    }
+
+    .s-fd-figures dt {
+        color: var(--color-dim);
+        font-size: 0.92rem;
+    }
+
+    .s-fd-figures dd {
+        margin-top: 0.15rem;
+        color: var(--color-ink);
+        font-family: var(--font-display);
+        font-size: 1.25rem;
+        font-weight: 700;
+        line-height: 1.3;
+        text-wrap: balance;
+    }
+
+    @media (min-width: 600px) {
+        .s-fd-figures {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+    }
+
+    @media (min-width: 960px) {
+        .s-fd-top > .s-wrap {
+            grid-template-columns: minmax(0, 1fr) minmax(0, 0.88fr);
+            grid-template-rows: auto auto;
+            column-gap: clamp(36px, 5vw, 80px);
+        }
+
+        .s-fd-top.is-upright > .s-wrap {
+            grid-template-columns: minmax(0, 1fr) clamp(340px, 32vw, 430px);
+        }
+
+        .s-fd-photo,
+        .is-upright .s-fd-photo {
+            grid-row: 1 / span 2;
+            grid-column: 2;
+            aspect-ratio: auto;
+            min-height: 400px;
+            margin-top: calc(var(--header-h) + clamp(28px, 3vw, 44px));
+        }
+
+        .is-upright .s-fd-photo {
+            min-height: 480px;
+        }
+
+        .s-fd-figures {
+            align-content: start;
+            padding-top: 2rem;
+        }
+    }
+
+    /* Titles and text, in four sizes used the whole way down. */
+    .s-fd-title {
+        font-size: clamp(1.8rem, 3vw, 2.6rem);
+        line-height: 1.12;
+    }
+
+    .s-fd-small {
+        color: var(--color-ink);
+        font-family: var(--font-display);
+        font-size: 1.3rem;
+        font-weight: 700;
+    }
+
+    .s-fd-text {
+        max-width: 66ch;
+        margin-top: 1.1rem;
+        color: var(--color-graphite);
+        font-size: 1.05rem;
+        line-height: 1.75;
+    }
+
+    .s-fd-say {
+        color: var(--color-ink);
+        font-family: var(--font-display);
+        font-size: clamp(1.35rem, 2vw, 1.75rem);
+        font-weight: 600;
+        letter-spacing: -0.012em;
+        line-height: 1.42;
+        text-wrap: pretty;
+    }
+
+    [dir='rtl'] .s-fd-say {
+        font-size: clamp(1.25rem, 1.8vw, 1.55rem);
+        letter-spacing: 0;
+        line-height: 1.7;
+    }
+
+    .s-fd-about {
+        display: grid;
+        gap: 2.5rem clamp(40px, 7vw, 112px);
+    }
+
+    .s-fd-uses {
+        margin-top: 0.7rem;
+    }
+
+    .s-fd-uses li {
+        padding: 0.85rem 0;
+        border-bottom: 1px solid var(--color-line);
+        color: var(--color-graphite);
+        font-size: 1.05rem;
+    }
+
+    .s-fd-uses li:last-child {
+        border-bottom: 0;
+    }
+
+    /* The steps hang on one line, each from its own yellow mark. */
+    .s-fd-steps {
+        display: grid;
+        margin-top: clamp(1.75rem, 3vw, 2.75rem);
+    }
+
+    .s-fd-steps li {
+        position: relative;
+        padding: 0 0 2rem;
+        padding-inline-start: 2.1rem;
+    }
+
+    .s-fd-steps li:last-child {
+        padding-bottom: 0;
+    }
+
+    .s-fd-steps li::before {
+        content: '';
+        position: absolute;
+        inset-block: 0.6rem -0.6rem;
+        inset-inline-start: 6px;
+        width: 2px;
+        background: #cfd4db;
+    }
+
+    .s-fd-steps li:last-child::before {
+        display: none;
+    }
+
+    .s-fd-steps li::after {
+        content: '';
+        position: absolute;
+        top: 0.45rem;
+        inset-inline-start: 0;
+        width: 14px;
+        height: 14px;
+        border-radius: 3px;
+        background: var(--color-brand);
+        box-shadow: 0 0 0 6px var(--color-mist);
+    }
+
+    .s-fd-steps h3,
+    .s-fd-types h3,
+    .s-fd-options dt {
+        color: var(--color-ink);
+        font-family: var(--font-display);
+        font-size: 1.3rem;
+        font-weight: 700;
+        line-height: 1.3;
+    }
+
+    .s-fd-steps p,
+    .s-fd-types p,
+    .s-fd-options dd {
+        margin-top: 0.5rem;
+        color: var(--color-graphite);
+        line-height: 1.7;
+    }
+
+    .s-fd-types {
+        display: grid;
+        gap: 1.75rem clamp(24px, 2.6vw, 40px);
+        margin-top: clamp(1.5rem, 2.6vw, 2.25rem);
+    }
+
+    .s-fd-types > div {
+        padding-top: 1.15rem;
+        border-top: 3px solid var(--color-ink);
+    }
+
+    .s-fd-options {
+        display: grid;
+        gap: 1.5rem clamp(32px, 5vw, 80px);
+        margin-top: clamp(3.25rem, 6vw, 5.5rem);
+    }
+
+    .s-fd-options dl {
+        display: grid;
+        gap: 1.9rem clamp(28px, 4vw, 60px);
+    }
+
+    .s-fd-options dt {
+        font-size: 1.18rem;
+    }
+
+    .s-fd-options dd {
+        margin-top: 0.3rem;
+    }
+
+    .s-fd-note {
+        margin-top: clamp(2.25rem, 4vw, 3.5rem);
+        color: var(--color-dim);
+        font-size: 0.88rem;
+    }
+
+    .s-fd-choose {
+        display: grid;
+        gap: 1.75rem clamp(32px, 5vw, 80px);
+        margin-bottom: clamp(2.25rem, 4vw, 3.5rem);
+    }
+
+    .s-fd-choose .s-fd-text {
+        margin-top: 0.8rem;
+    }
+
+    .s-fd-choose ul {
+        display: grid;
+        align-content: center;
+        gap: 0.95rem 2rem;
+    }
+
+    .s-fd-choose li {
+        display: flex;
+        gap: 0.75rem;
+        color: var(--color-ink);
+        font-weight: 500;
+    }
+
+    .s-fd-choose svg {
+        flex: none;
+        width: 1.45rem;
+        height: 1.45rem;
+        padding: 0.28rem;
+        border-radius: 50%;
+        background: var(--color-brand);
+        stroke-width: 3;
+    }
+
+    .s-fd-more-head {
         display: flex;
         flex-wrap: wrap;
-        gap: 0.6rem;
-        margin-bottom: 1.5rem;
-        color: rgb(255 255 255 / 0.6);
-        font-size: 0.78rem;
-        font-weight: 600;
-        letter-spacing: 0.16em;
-        text-transform: uppercase;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 0.75rem 2rem;
     }
 
-    [dir='rtl'] .s-crumbs {
-        font-size: 0.9rem;
-        letter-spacing: 0;
+    .s-fd-more {
+        display: grid;
+        gap: 1.25rem clamp(20px, 2.4vw, 34px);
+        margin-top: clamp(1.5rem, 2.6vw, 2.25rem);
     }
 
-    .s-crumbs a:hover {
-        color: #fff;
+    .s-fd-more a {
+        display: grid;
+        grid-template-columns: 38% minmax(0, 1fr);
+        align-content: start;
+        column-gap: 1.1rem;
     }
 
-    .s-crumbs [aria-current] {
-        color: var(--color-brand-soft);
+    .s-fd-more span {
+        grid-row: 1 / span 2;
+        aspect-ratio: 4 / 3;
+        overflow: hidden;
+        border-radius: 10px;
+        background: var(--color-mist);
+    }
+
+    .s-fd-more img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.7s var(--ease);
+    }
+
+    .s-fd-more a:hover img {
+        transform: scale(1.04);
+    }
+
+    .s-fd-more b {
+        align-self: end;
+        color: var(--color-ink);
+        font-family: var(--font-display);
+        font-size: 1.3rem;
+        line-height: 1.25;
+        text-decoration: underline transparent 2px;
+        text-underline-offset: 5px;
+        transition: text-decoration-color 0.2s;
+    }
+
+    .s-fd-more a:hover b {
+        text-decoration-color: var(--color-brand);
+    }
+
+    .s-fd-more small {
+        margin-top: 0.3rem;
+        color: var(--color-dim);
+        font-size: 0.95rem;
+        line-height: 1.5;
+    }
+
+    @media (min-width: 700px) {
+        .s-fd-types,
+        .s-fd-options dl,
+        .s-fd-choose ul {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .s-fd-types.is-3,
+        .s-fd-more {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        .s-fd-more a {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .s-fd-more b {
+            align-self: start;
+            margin-top: 1rem;
+        }
+    }
+
+    @media (min-width: 960px) {
+        .s-fd-about {
+            grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+        }
+
+        .s-fd-options,
+        .s-fd-choose {
+            grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+        }
+
+        .s-fd-types.is-4 {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+
+        .s-fd-steps {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        .s-fd-steps li {
+            padding: 2.4rem 0 0;
+            padding-inline-end: clamp(24px, 3.4vw, 56px);
+        }
+
+        .s-fd-steps li::before {
+            inset: 6px 0 auto;
+            width: auto;
+            height: 2px;
+        }
+
+        .s-fd-steps li::after {
+            top: 0;
+        }
     }
 
     /* A white card on paper, for the lists on inner pages. */
@@ -4564,30 +4120,49 @@
         line-height: 1.5;
     }
 
-    /* The name, across the whole footer: half solid, half in outline. It
-       is sized from the footer's width, so it runs exactly from one edge
-       of the content to the other on every screen. Its top and bottom
-       edges hide the letters until they rise into place. */
+    /* The company's full name in grey, on two lines. Each line is sized
+       from the footer's width, so both run exactly from one edge of the
+       content to the other on every screen. The top and bottom edges of a
+       line hide its letters until they rise into place. */
     .s-footer-word {
         margin: clamp(1.5rem, 2.4vw, 2rem) 0 clamp(1.3rem, 2vw, 1.7rem);
-        padding-block: 0.04em;
-        /* Cut off above and below only (all round, in older browsers). */
-        overflow: hidden;
-        overflow: visible clip;
-        color: #fff;
+        color: #4b535b;
         font-family: var(--font-display);
-        font-size: 13.93cqi;
         font-weight: 800;
-        letter-spacing: -0.045em;
-        line-height: 0.9;
         white-space: nowrap;
     }
 
-    [dir='rtl'] .s-footer-word {
+    .s-word-row {
+        position: relative;
+        display: block;
+        width: max-content;
+        padding-block: 0.06em 0.12em;
+        /* Cut off above and below only (all round, in older browsers). */
+        overflow: hidden;
+        overflow: visible clip;
+        font-size: 16.65cqi;
+        letter-spacing: -0.04em;
+        line-height: 0.95;
+    }
+
+    .s-word-row + .s-word-row {
+        font-size: 5.32cqi;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+        line-height: 1.1;
+    }
+
+    [dir='rtl'] .s-word-row {
         padding-block: 0;
-        font-size: 13.43cqi;
+        font-size: 15.7cqi;
         letter-spacing: 0;
-        line-height: 1.3;
+        line-height: 1.45;
+    }
+
+    [dir='rtl'] .s-word-row + .s-word-row {
+        font-size: 9.3cqi;
+        letter-spacing: 0;
+        line-height: 1.5;
     }
 
     /* One letter of the name (in Arabic, one word). */
@@ -4599,7 +4174,7 @@
     /* Waiting below the line, tipped a little, until the name is on
        screen; then each one swings up after the one before it. */
     .s-footer-word.is-set .s-word-ch {
-        transform: translateY(112%) rotate(8deg);
+        transform: translateY(125%) rotate(8deg);
     }
 
     [dir='rtl'] .s-footer-word.is-set .s-word-ch {
@@ -4608,41 +4183,30 @@
 
     .s-footer-word.is-set.is-in .s-word-ch {
         transform: none;
-        transition: transform 1s cubic-bezier(0.19, 0.8, 0.16, 1)
-            calc(var(--i) * 42ms);
+        transition: transform 0.9s cubic-bezier(0.19, 0.8, 0.16, 1)
+            calc(var(--i) * 24ms);
     }
 
-    /* The outlined half is set twice, one on top of the other: the outline,
-       and the same letters in solid yellow, shown only as far as the page
+    /* Each line is set twice, one on top of the other: in dark grey, and
+       the same letters in a lighter grey, shown only as far as the page
        has been scrolled (--fill), with a soft leading edge. */
-    .s-word-rest {
-        position: relative;
-        display: inline-block;
-    }
-
-    .s-word-line {
-        color: transparent;
-        -webkit-text-stroke: max(1.2px, 0.009em) rgb(var(--rgb-brand) / 0.7);
-    }
-
     .s-word-fill {
+        --to: right;
+
         position: absolute;
-        inset: -0.25em -0.06em;
-        padding: 0.25em 0.06em;
-        color: var(--color-brand);
+        inset: 0 -0.2em;
+        padding: inherit;
+        padding-inline: 0.2em;
+        color: #b9c0c8;
         mask-image: linear-gradient(
-            to right,
-            #000 calc(var(--fill, 0%) - 16%),
-            transparent var(--fill, 0%)
+            to var(--to),
+            #000 calc(var(--fill, 116%) - 16%),
+            transparent var(--fill, 116%)
         );
     }
 
     [dir='rtl'] .s-word-fill {
-        mask-image: linear-gradient(
-            to left,
-            #000 calc(var(--fill, 0%) - 16%),
-            transparent var(--fill, 0%)
-        );
+        --to: left;
     }
 
     .s-footer-bottom {
@@ -5035,9 +4599,7 @@
             transform: none;
         }
 
-        /* The crane stands still at the class chosen, and the map is
-           simply shown: neither plays on its own. */
-        .s-lift-panel,
+        /* The map is simply shown: it does not play on its own. */
         .s-reach-world,
         .s-reach-land,
         .s-reach-road,
@@ -5054,7 +4616,6 @@
             animation: none;
         }
 
-        .s-reach-toggle,
         .s-reach-route .s-reach-light {
             display: none;
         }

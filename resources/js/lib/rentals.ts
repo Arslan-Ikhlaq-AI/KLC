@@ -5,6 +5,8 @@ export type Period = 'daily' | 'weekly' | 'monthly';
 export type Crane = {
     id: number;
     name: string;
+    /** The kind of machine, by its slug on the site. */
+    category: string;
     number: string | null;
     tonnes: number | null;
     daily_rate: number | null;

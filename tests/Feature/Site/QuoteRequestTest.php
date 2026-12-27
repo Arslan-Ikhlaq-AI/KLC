@@ -32,7 +32,6 @@ class QuoteRequestTest extends TestCase
             'emirate' => 'dubai',
             'site_location' => 'Plot 12',
             'load_tonnes' => '18.5',
-            'with_operator' => true,
             'message' => 'Chiller lift to roof level.',
             'website' => '',
             ...$overrides,
@@ -52,10 +51,51 @@ class QuoteRequestTest extends TestCase
         $this->assertSame('mobile-cranes', $quote->equipment);
         $this->assertSame('en', $quote->locale);
         $this->assertSame(18.5, $quote->load_tonnes);
-        $this->assertTrue($quote->with_operator);
         $this->assertSame(session('quote_reference'), $quote->reference);
 
         Mail::assertSent(QuoteRequestReceived::class, fn (QuoteRequestReceived $mail) => $mail->hasTo('rentals@example.com'));
+    }
+
+    public function test_several_machines_can_be_asked_for_at_once(): void
+    {
+        Mail::fake();
+        config(['klc.quote_recipient' => 'rentals@example.com']);
+
+        $this->from('/quote')
+            ->post('/quote', $this->payload(['more_equipment' => ['forklifts', 'dump-trucks']]))
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame('Mobile Cranes, Forklifts, Dump Trucks', QuoteRequest::sole()->machines());
+
+        Mail::assertSent(QuoteRequestReceived::class, function (QuoteRequestReceived $mail) {
+            $mail->assertHasSubject('Quote request '.QuoteRequest::sole()->reference.' – Mobile Cranes, Forklifts, Dump Trucks');
+            $mail->assertSeeInHtml('Mobile Cranes, Forklifts, Dump Trucks');
+
+            return true;
+        });
+    }
+
+    public function test_the_other_machines_must_be_ones_klc_lists_and_not_repeat(): void
+    {
+        foreach ([['spaceship'], ['mobile-cranes'], ['forklifts', 'forklifts'], [['forklifts']]] as $more) {
+            $this->from('/quote')
+                ->post('/quote', $this->payload(['more_equipment' => $more]))
+                ->assertSessionHasErrors('more_equipment.0');
+        }
+
+        $this->assertDatabaseCount('quote_requests', 0);
+    }
+
+    public function test_the_form_opens_with_the_machines_in_the_address(): void
+    {
+        $this->get('/quote?equipment=dump-trucks,spaceship,excavators')
+            ->assertInertia(fn (Assert $page) => $page->where('equipment', ['excavators', 'dump-trucks']));
+
+        $this->get('/quote?equipment=not-sure')
+            ->assertInertia(fn (Assert $page) => $page->where('equipment', ['not-sure']));
+
+        $this->get('/quote?equipment[]=excavators')
+            ->assertInertia(fn (Assert $page) => $page->where('equipment', []));
     }
 
     public function test_the_reference_is_shown_on_the_next_page(): void

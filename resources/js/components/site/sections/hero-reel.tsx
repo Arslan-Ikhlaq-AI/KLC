@@ -1,3 +1,4 @@
+import { Link } from '@inertiajs/react';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import {
@@ -6,26 +7,34 @@ import {
     renderAccent,
 } from '@/components/site/primitives';
 import { cn } from '@/lib/utils';
-import { REEL } from '@/site/hero-crane-frames';
 import { useLocale } from '@/site/i18n';
 
 const BASE = '/media/hero-reel';
 
 /**
- * The pinned scroll is one film of four shots. These are the three cuts
+ * The pinned scroll is one film of five shots. These are the four cuts
  * from one shot to the next, as shares of the scroll, and the length of
  * each half of a cut: a shot fades out up to the cut and the next fades
- * in after it, so two cranes are never seen through one another.
+ * in after it, so two machines are never seen through one another.
  */
-const CUTS = [0.11, 0.5, 0.85];
-const HALF = 0.036;
+const CUTS = [0.16, 0.39, 0.6, 0.81];
+const HALF = 0.032;
 
-/** The four shots, in order: a still photograph or a run of film frames. */
+/**
+ * The shots, in order, each one sharp still picture: an excavator and a
+ * crane, then one shot for each kind KLC rents out: cranes, earthmoving,
+ * handling and access, transport. The `wide` ones are drawn larger: their
+ * sheet runs out to the edge of the screen (made by pair.py in
+ * storage/app/machines/tools). `drive` is a crane that rolls into its
+ * place with the scroll. The words of each are in copy.ts (heroReel), in
+ * the same order.
+ */
 const SHOTS = [
-    { still: 's0', film: null },
-    { still: null, film: 'a' as const },
-    { still: null, film: 'b' as const },
-    { still: 's3', film: null },
+    { still: 'pair', wide: true, drive: false },
+    { still: 'lift', wide: true, drive: true },
+    { still: 'earth', wide: true, drive: false },
+    { still: 'yard', wide: true, drive: false },
+    { still: 'tip', wide: false, drive: false },
 ];
 
 /**
@@ -37,8 +46,9 @@ const SHOTS = [
  */
 const BACKS = [
     { name: 'back-1', focus: 0.84 }, // Dubai at dawn, the Burj Khalifa
+    { name: 'back-6', focus: 0.72 }, // a wide road through Downtown Dubai
     { name: 'back-2', focus: 0.45 }, // sunrise over the desert
-    { name: 'back-3', focus: 0.72 }, // towers going up, Sheikh Zayed Road
+    { name: 'back-5', focus: 0.62 }, // a paved yard before Downtown Dubai
     { name: 'back-4', focus: 0.56 }, // a highway through the dunes
 ];
 
@@ -48,66 +58,38 @@ const GROUND_LINE = 0.74;
 const clamp = (v: number, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
 const soft = (t: number) => t * t * (3 - 2 * t);
 
-/** Frames in the order to fetch them: a few across the shot first, then the rest. */
-function fetchOrder(count: number): number[] {
-    const seen = new Set<number>();
-    const order: number[] = [];
-
-    for (const step of [8, 4, 2, 1]) {
-        for (let i = 0; i < count; i += step) {
-            if (!seen.has(i)) {
-                seen.add(i);
-                order.push(i);
-            }
-        }
-    }
-
-    return order;
-}
-
-type Film = {
-    count: number;
-    loaded: number;
-    images: (HTMLImageElement | undefined)[];
-    canvas: HTMLCanvasElement | null;
-    share: number;
-    drawn: string;
-};
-
 /**
- * The opening of the home page as a film the scroll plays: a
- * full-screen picture in the manner of the site's template, the menu
- * clear over it, a real crane on the right and its words on the left.
- * Behind each crane is a photograph of the Emirates, toned to the
- * theme's slate and coming up out of it: Dubai at dawn, sunrise over the
- * desert, towers going up at dusk, a highway through the dunes.
+ * The opening of the home page as a film the scroll plays: a full-screen
+ * picture, the menu clear over it, real machines on the right and their
+ * words on the left. Behind each is a photograph of the Emirates, toned
+ * to the theme's slate and coming up out of it.
  *
- * At the top of the page it rests on its first frame. Scrolling plays it
- * while the picture stays on screen: a 100 t truck crane, a 150 t
- * all-terrain crane turning as the camera goes round it, the same crane
- * set up on its outriggers, and a 50 t truck crane, each fading into
- * the next with its own heading and text. The place behind dissolves
- * with each cut and moves a little all the while, as a camera would.
- * Nothing sits along its foot. When the film is over the picture scrolls
- * away with the page like any other section, and only when all of it has
- * gone does the menu turn to its paper bar.
+ * At the top of the page it rests on its first frame: an excavator
+ * and a crane side by side, large and close. Scrolling plays it
+ * while the picture stays on screen, through one shot for each kind of
+ * machine: the largest crane rolling into place, a wheel loader with a
+ * road roller, a forklift with a telehandler, a tipper with a water tanker. Scrolling
+ * back up never plays it backwards: the first shot is simply there again,
+ * and the film starts over from it. The place behind dissolves with each cut and moves
+ * a little all the while, as a camera would. Nothing sits along its foot.
+ * When the film is over the picture scrolls away with the page like any
+ * other section, and only when all of it has gone does the menu turn to
+ * its paper bar.
  *
- * It is not a video file: the cranes are photographs and film frames cut
- * out of their backgrounds (maker and model names taken off), drawn on a
- * canvas over the photographs. Where the picture cannot be pinned
- * (reduced motion, very short screens) only the first crane, its place
- * and its text are shown.
+ * It is not a video file: the machines are pictures
+ * cut out of their backgrounds (makers' names taken off), over the
+ * photographs. Where the picture cannot be pinned (reduced motion, very
+ * short screens) only the first shot, its place and its text are shown.
  */
 export function HeroReel() {
     const { t, href } = useLocale();
-    const copy = t.heroCrane;
+    const stages = t.heroReel;
     const [stage, setStage] = useState(0);
     const track = useRef<HTMLDivElement>(null);
     const pin = useRef<HTMLDivElement>(null);
     const box = useRef<HTMLDivElement>(null);
     const layers = useRef<(HTMLDivElement | null)[]>([]);
     const backs = useRef<(HTMLDivElement | null)[]>([]);
-    const canvases = useRef<Record<string, HTMLCanvasElement | null>>({});
     const groundAt = useRef(0);
 
     /**
@@ -146,134 +128,19 @@ export function HeroReel() {
             return;
         }
 
-        const small = window.matchMedia('(max-width: 760px)').matches;
-        const size = small ? REEL.small : REEL.large;
-        const films: Record<string, Film> = {};
-
-        for (const key of ['a', 'b'] as const) {
-            films[key] = {
-                count: small ? REEL.smallCount[key] : REEL[key],
-                loaded: 0,
-                images: [],
-                canvas: canvases.current[key],
-                share: 0,
-                drawn: '',
-            };
-        }
-
         let raf = 0;
         let target = 0;
         let current = 0;
         let last = 0;
         let shownStage = 0;
-        let fetching = false;
-        let gone = false;
         let away = false;
+        let pinned = false;
+        let past = 0;
+        let span = 0;
+        // Resting on the first shot, wherever the scroll is.
+        let rewound = false;
 
-        const nearest = (film: Film, n: number) => {
-            for (let d = 0; d < film.count; d++) {
-                if (film.images[n - d]) {
-                    return film.images[n - d];
-                }
-
-                if (film.images[n + d]) {
-                    return film.images[n + d];
-                }
-            }
-
-            return undefined;
-        };
-
-        /**
-         * Draws a film where it has got to. While the picture is moving a
-         * frame melts into the next; at rest it is one whole frame, so no
-         * ghost of its neighbour shows.
-         */
-        const draw = (film: Film, moving = false) => {
-            const { canvas } = film;
-            const at = film.share * (film.count - 1);
-            const n = moving ? Math.floor(at) : Math.round(at);
-            const mix = moving ? Math.round((at - n) * 6) / 6 : 0;
-            const first = nearest(film, n);
-
-            if (!canvas || !first) {
-                return;
-            }
-
-            const key = `${n}:${mix}:${film.loaded}`;
-
-            if (key === film.drawn) {
-                return;
-            }
-
-            if (canvas.width !== first.naturalWidth) {
-                canvas.width = first.naturalWidth;
-                canvas.height = first.naturalHeight;
-            }
-
-            const ctx = canvas.getContext('2d');
-
-            if (!ctx) {
-                return;
-            }
-
-            const second = mix > 0 ? film.images[n + 1] : undefined;
-
-            ctx.globalAlpha = 1;
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            ctx.drawImage(first, 0, 0);
-
-            if (second && second !== first) {
-                ctx.globalAlpha = mix;
-                ctx.drawImage(second, 0, 0);
-            }
-
-            film.drawn = key;
-        };
-
-        /** Fetches the film frames, a few at a time, first film first. */
-        const fetchFrames = () => {
-            if (fetching) {
-                return;
-            }
-
-            fetching = true;
-
-            const queue: [Film, string, number][] = [];
-
-            for (const key of ['a', 'b']) {
-                for (const n of fetchOrder(films[key].count)) {
-                    queue.push([films[key], key, n]);
-                }
-            }
-
-            const next = () => {
-                const job = queue.shift();
-
-                if (!job || gone) {
-                    return;
-                }
-
-                const [film, key, n] = job;
-                const image = new Image();
-
-                image.decoding = 'async';
-                image.onload = () => {
-                    film.images[n] = image;
-                    film.loaded++;
-                    draw(film);
-                    next();
-                };
-                image.onerror = next;
-                image.src = `${BASE}/${key}/${size}/${String(n).padStart(3, '0')}.webp`;
-            };
-
-            for (let i = 0; i < 6; i++) {
-                next();
-            }
-        };
-
-        const paint = (p: number, moving = false) => {
+        const paint = (p: number) => {
             level();
 
             // The place behind: each photograph dissolves in over the one
@@ -320,16 +187,6 @@ export function HeroReel() {
                 layer.style.setProperty('--o', show.toFixed(4));
                 layer.style.setProperty('--t', share.toFixed(4));
                 layer.style.visibility = show > 0.001 ? 'visible' : 'hidden';
-
-                const film = SHOTS[k].film;
-
-                if (film) {
-                    films[film].share = share;
-
-                    if (show > 0.001) {
-                        draw(films[film], moving);
-                    }
-                }
             });
 
             pinEl.style.setProperty('--p', p.toFixed(4));
@@ -343,12 +200,11 @@ export function HeroReel() {
         };
 
         const measure = () => {
-            const span = trackEl.offsetHeight - pinEl.offsetHeight;
-            const pinned =
-                span > 40 && getComputedStyle(pinEl).position === 'sticky';
-            const past = -trackEl.getBoundingClientRect().top;
+            span = trackEl.offsetHeight - pinEl.offsetHeight;
+            pinned = span > 40 && getComputedStyle(pinEl).position === 'sticky';
+            past = -trackEl.getBoundingClientRect().top;
 
-            target = pinned ? clamp(past / span) : 0;
+            target = pinned && !rewound ? clamp(past / span) : 0;
 
             // While the picture is held the menu lies straight on it. Only
             // when it starts to scroll away does the menu get its strip of
@@ -362,10 +218,6 @@ export function HeroReel() {
                     '--hr-away',
                     away ? '1' : '0',
                 );
-            }
-
-            if (pinned) {
-                fetchFrames();
             }
         };
 
@@ -381,7 +233,7 @@ export function HeroReel() {
                 current = target;
             }
 
-            paint(current, Math.abs(target - current) > 0.004);
+            paint(current);
             raf = current === target ? 0 : requestAnimationFrame(tick);
         };
 
@@ -394,18 +246,180 @@ export function HeroReel() {
             }
         };
 
+        /** Shows this moment of the film at once, with no frames between. */
+        const cutTo = (p: number) => {
+            cancelAnimationFrame(raf);
+            raf = 0;
+            target = p;
+            current = p;
+            paint(p);
+        };
+
+        // Back to the first shot in one short dissolve: the shot on screen
+        // fades straight into the first, and none of those between is seen.
+        const rewind = () => {
+            const seen = (el: HTMLElement | null) =>
+                el && el.style.visibility === 'visible'
+                    ? Number(el.style.getPropertyValue('--o'))
+                    : 0;
+            const inView = past < trackEl.offsetHeight;
+            const oldBacks = backs.current.map(seen);
+            const oldLayers = layers.current.map(seen);
+
+            rewound = true;
+            cutTo(0);
+
+            if (!inView) {
+                return;
+            }
+
+            const fade = (
+                el: HTMLElement | null,
+                from: number,
+                duration: number,
+            ) =>
+                el?.animate(
+                    [
+                        { opacity: from, visibility: 'visible' },
+                        { opacity: 0, visibility: 'visible' },
+                    ],
+                    { duration, easing: 'ease-out' },
+                );
+
+            oldBacks.forEach((o, k) => {
+                if (k > 0 && o > 0) {
+                    fade(backs.current[k], o, 360);
+                }
+            });
+            oldLayers.forEach((o, k) => {
+                if (k > 0 && o > 0) {
+                    fade(layers.current[k], o, 160);
+                }
+            });
+
+            if (oldLayers[0] < 0.5) {
+                layers.current[0]?.animate([{ opacity: 0 }, { opacity: 1 }], {
+                    duration: 240,
+                    delay: 140,
+                    fill: 'backwards',
+                    easing: 'ease-out',
+                });
+            }
+        };
+
+        // Which way the visitor last pushed the page (wheel, finger or key):
+        // -1 up, 1 down, 0 not known, as when the scroll bar is dragged. It
+        // holds for as long as the page keeps moving from that push.
+        let heading = 0;
+        let pushed = 0;
+        let moved = 0;
+        let before = window.scrollY;
+        let finger = 0;
+
+        const push = (up: boolean) => {
+            heading = up ? -1 : 1;
+            pushed = performance.now();
+        };
+        const onWheel = (event: WheelEvent) => {
+            if (event.deltaY !== 0) {
+                push(event.deltaY < 0);
+            }
+        };
+        const onTouch = (event: TouchEvent) => {
+            const y = event.touches[0]?.clientY ?? 0;
+
+            if (event.type === 'touchstart') {
+                heading = 0;
+                finger = y;
+            } else if (Math.abs(y - finger) > 6) {
+                push(y > finger);
+                finger = y;
+            }
+        };
+        const onKey = (event: KeyboardEvent) => {
+            if (['ArrowUp', 'PageUp', 'Home'].includes(event.key)) {
+                push(true);
+            } else if (['ArrowDown', 'PageDown', 'End'].includes(event.key)) {
+                push(false);
+            } else if (event.key === ' ') {
+                push(event.shiftKey);
+            }
+        };
+
+        const onScroll = () => {
+            const now = performance.now();
+
+            if (now - moved > 250 && now - pushed > 250) {
+                heading = 0;
+            }
+
+            moved = now;
+
+            const step = window.scrollY - before;
+
+            before = window.scrollY;
+            measure();
+
+            if (pinned) {
+                const inFilm = past > 0 && past <= span;
+
+                if (past >= trackEl.offsetHeight) {
+                    // Out of sight: made ready for the way back up.
+                    if (!rewound) {
+                        rewind();
+                    }
+                } else if (step < 0 && past > 0) {
+                    if (!rewound) {
+                        rewind();
+                    }
+
+                    // The picture is held on screen, so taking the page to
+                    // the start of the film does not show; the next scroll
+                    // down plays it from the beginning.
+                    if (inFilm && heading < 0) {
+                        window.scrollTo({
+                            top: Math.max(0, window.scrollY - past),
+                            behavior: 'instant',
+                        });
+                        before = window.scrollY;
+                        measure();
+                    }
+                }
+
+                if (past <= 0) {
+                    rewound = false;
+                } else if (rewound && inFilm && step > 0 && heading >= 0) {
+                    // Down again from the middle, by the scroll bar.
+                    rewound = false;
+                    measure();
+                    cutTo(target);
+                }
+            }
+
+            kick();
+        };
+
+        measure();
+        rewound = pinned && past > span;
         measure();
         current = target;
         paint(current);
 
-        window.addEventListener('scroll', kick, { passive: true });
+        window.addEventListener('scroll', onScroll, { passive: true });
+        window.addEventListener('wheel', onWheel, { passive: true });
+        window.addEventListener('touchstart', onTouch, { passive: true });
+        window.addEventListener('touchmove', onTouch, { passive: true });
+        window.addEventListener('keydown', onKey);
         window.addEventListener('resize', kick);
 
         return () => {
-            gone = true;
             document.documentElement.style.removeProperty('--hr-away');
             cancelAnimationFrame(raf);
-            window.removeEventListener('scroll', kick);
+            window.removeEventListener('scroll', onScroll);
+            window.removeEventListener('wheel', onWheel);
+            window.removeEventListener('touchstart', onTouch);
+            window.removeEventListener('touchmove', onTouch);
+            window.removeEventListener('keydown', onKey);
             window.removeEventListener('resize', kick);
         };
     }, []);
@@ -459,39 +473,37 @@ export function HeroReel() {
                             <span className="s-hr-floor" aria-hidden="true" />
 
                             {SHOTS.map((shot, k) => {
-                                const film = shot.film;
+                                const [small, large] = shot.wide
+                                    ? [1200, 2600]
+                                    : [1000, 2200];
 
                                 return (
                                     <div
-                                        key={shot.still ?? shot.film}
+                                        key={shot.still}
                                         ref={(el) => {
                                             layers.current[k] = el;
                                         }}
                                         className={cn(
                                             's-hr-layer',
                                             k === 0 && 'is-first',
+                                            shot.wide && 'is-wide',
+                                            shot.drive && 'is-driven',
                                         )}
                                     >
-                                        {film ? (
-                                            <canvas
-                                                ref={(el) => {
-                                                    canvases.current[film] = el;
-                                                }}
-                                                role="img"
-                                                aria-label={copy.stages[k].tag}
-                                            />
-                                        ) : (
-                                            <img
-                                                src={`${BASE}/${shot.still}-1000.webp`}
-                                                srcSet={`${BASE}/${shot.still}-1000.webp 1000w, ${BASE}/${shot.still}-2200.webp 2200w`}
-                                                sizes="(min-width: 900px) 56vw, 108vw"
-                                                alt={copy.stages[k].tag}
-                                                decoding="async"
-                                                fetchPriority={
-                                                    k === 0 ? 'high' : 'low'
-                                                }
-                                            />
-                                        )}
+                                        <img
+                                            src={`${BASE}/${shot.still}-${small}.webp`}
+                                            srcSet={`${BASE}/${shot.still}-${small}.webp ${small}w, ${BASE}/${shot.still}-${large}.webp ${large}w`}
+                                            sizes={
+                                                shot.wide
+                                                    ? '(min-width: 900px) 66vw, 116vw'
+                                                    : '(min-width: 900px) 56vw, 108vw'
+                                            }
+                                            alt={stages[k].tag}
+                                            decoding="async"
+                                            fetchPriority={
+                                                k === 0 ? 'high' : 'low'
+                                            }
+                                        />
                                     </div>
                                 );
                             })}
@@ -503,7 +515,7 @@ export function HeroReel() {
                     {/* The words for each shot. */}
                     <div className="s-wrap s-hr-inner">
                         <div className="s-hr-copies">
-                            {copy.stages.map((item, k) => {
+                            {stages.map((item, k) => {
                                 const first = k === 0;
                                 const lines = first
                                     ? t.hero.lines
@@ -512,22 +524,28 @@ export function HeroReel() {
                                 // The label's two halves ("what · where")
                                 // are set as two lines of their own.
                                 const [lead, tail] = (
-                                    first ? t.hero.label : item.name
+                                    first ? t.hero.label : (item.name ?? '')
                                 ).split(' · ');
-                                // Where the second link of each shot goes.
-                                const more =
-                                    k === 1
-                                        ? { href: '#process', label: item.link }
-                                        : k === 2
-                                          ? { href: '#lifts', label: item.link }
-                                          : {
-                                                href: '#fleet',
-                                                label: t.hero.secondary,
-                                            };
+                                // The second link of each shot: to a
+                                // section further down, or to a page.
+                                const go = item.go ?? '#fleet';
+                                const more = (
+                                    <>
+                                        <span className="s-hr-more-text">
+                                            {item.link ?? t.hero.secondary}
+                                        </span>
+                                        <span
+                                            className="s-hr-more-ring"
+                                            aria-hidden="true"
+                                        >
+                                            <ButtonArrow />
+                                        </span>
+                                    </>
+                                );
 
                                 return (
                                     <div
-                                        key={item.name}
+                                        key={item.tag}
                                         className={cn(
                                             's-hr-copy',
                                             k === stage && 'is-on',
@@ -585,20 +603,21 @@ export function HeroReel() {
                                             >
                                                 {t.hero.primary}
                                             </ButtonLink>
-                                            <a
-                                                href={more.href}
-                                                className="s-hr-more"
-                                            >
-                                                <span className="s-hr-more-text">
-                                                    {more.label}
-                                                </span>
-                                                <span
-                                                    className="s-hr-more-ring"
-                                                    aria-hidden="true"
+                                            {go.startsWith('#') ? (
+                                                <a
+                                                    href={go}
+                                                    className="s-hr-more"
                                                 >
-                                                    <ButtonArrow />
-                                                </span>
-                                            </a>
+                                                    {more}
+                                                </a>
+                                            ) : (
+                                                <Link
+                                                    href={href(go)}
+                                                    className="s-hr-more"
+                                                >
+                                                    {more}
+                                                </Link>
+                                            )}
                                         </div>
                                     </div>
                                 );

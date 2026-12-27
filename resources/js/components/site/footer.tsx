@@ -30,8 +30,8 @@ const NETWORKS = [
  * the seam above it. Below that, set straight on the charcoal: the logo
  * with the social media icons on one side; on the other a slim yellow bar
  * that opens the quote form, with the same pages as the menu and the ways
- * to reach KLC under it. Then the name set across the full width, which
- * rises in and fills with yellow as the page ends, and a closing bar with
+ * to reach KLC under it. Then the company's full name across the full width in
+ * grey, which rises in and lightens as the page ends, and a closing bar with
  * the language switch.
  */
 export function Footer() {
@@ -68,7 +68,8 @@ export function Footer() {
                     <div className="s-footer-brand">
                         <Logo
                             size="footer"
-                            className="h-26 text-white sm:h-[7.25rem]"
+                            label="KLC, Kohsar Liftline"
+                            className="h-31 text-white sm:h-[8.7rem]"
                         />
                         <p>{t.footer.tagline}</p>
                         {networks.length > 0 && (

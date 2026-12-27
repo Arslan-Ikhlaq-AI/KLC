@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { useEffect } from 'react';
 import type { FormEvent, ReactNode } from 'react';
+import { MachinePicker, NOT_SURE } from '@/components/site/machine-picker';
 import {
     ButtonArrow,
     ButtonLink,
@@ -18,15 +19,17 @@ import {
 import { cn } from '@/lib/utils';
 import { recallDetails, rememberDetails, useAllowed } from '@/site/consent';
 import type { Copy } from '@/site/content/copy';
-import { fleet } from '@/site/content/fleet';
+import { machineNames } from '@/site/content/fleet';
 import { useLocale } from '@/site/i18n';
+import type { Locale } from '@/site/i18n';
 
 type EmirateId = keyof Copy['coverage']['emirates'];
 type DurationId = keyof Copy['quote']['durations'];
 
 /** What the quote form can be opened with already filled in. */
 export type QuotePrefill = {
-    equipment?: string | null;
+    /** Machines, by slug. */
+    equipment?: string[];
     load?: number | null;
     emirate?: string | null;
     duration?: string | null;
@@ -41,13 +44,12 @@ const blank = (prefill: QuotePrefill) => ({
     company: '',
     phone: '',
     email: '',
-    equipment: prefill.equipment ?? '',
+    equipment: prefill.equipment ?? [],
     duration: prefill.duration ?? 'monthly',
     start_date: '',
     emirate: prefill.emirate ?? '',
     site_location: '',
     load_tonnes: prefill.load ? String(prefill.load) : '',
-    with_operator: true,
     message: prefill.note ?? '',
     website: '',
 });
@@ -55,12 +57,21 @@ const blank = (prefill: QuotePrefill) => ({
 /** Everything the quote form holds, as typed so far. */
 export type QuoteData = ReturnType<typeof blank>;
 
+/** What was asked for, in words, "not sure" last. */
+export const askedFor = (
+    equipment: string[],
+    locale: Locale,
+    q: Copy['quote'],
+): string[] => [
+    ...machineNames(equipment, locale),
+    ...(equipment.includes(NOT_SURE) ? [q.fields.notSure] : []),
+];
+
 function Field({
     id,
     label,
     error,
     optional,
-    hint,
     className,
     children,
 }: {
@@ -68,7 +79,6 @@ function Field({
     label: string;
     error?: string;
     optional?: string;
-    hint?: string;
     className?: string;
     children: ReactNode;
 }) {
@@ -79,7 +89,6 @@ function Field({
                 {optional && <i>({optional})</i>}
             </label>
             {children}
-            {hint && !error && <p className="s-field-hint">{hint}</p>}
             {error && (
                 <p id={`${id}-error`} className="s-field-err">
                     {error}
@@ -135,6 +144,12 @@ export function QuoteForm({
 
     const submit = (event: FormEvent) => {
         event.preventDefault();
+        // The first machine is the one the request is filed under.
+        form.transform(({ equipment: [first = '', ...rest], ...others }) => ({
+            ...others,
+            equipment: first,
+            more_equipment: rest,
+        }));
         form.post(href('/quote'), {
             preserveScroll: compact,
             onSuccess: () => {
@@ -209,33 +224,14 @@ export function QuoteForm({
     const today = new Date().toISOString().slice(0, 10);
 
     const equipment = (
-        <Field
-            id="equipment"
-            label={q.fields.equipment}
+        <MachinePicker
+            value={form.data.equipment}
+            chosen={askedFor(form.data.equipment, locale, q)}
+            onChange={(value) => form.setData('equipment', value)}
             error={form.errors.equipment}
-            className={compact ? undefined : 'sm:col-span-2'}
-        >
-            <select
-                id="equipment"
-                className="s-input"
-                required
-                value={form.data.equipment}
-                onChange={(event) =>
-                    form.setData('equipment', event.target.value)
-                }
-                {...invalid('equipment')}
-            >
-                <option value="" disabled>
-                    {q.fields.choose}
-                </option>
-                {fleet.map((item) => (
-                    <option key={item.slug} value={item.slug}>
-                        {item.name[locale]}
-                    </option>
-                ))}
-                <option value="not-sure">{q.fields.notSure}</option>
-            </select>
-        </Field>
+            q={q}
+            locale={locale}
+        />
     );
 
     const emirate = (
@@ -243,6 +239,7 @@ export function QuoteForm({
             id="emirate"
             label={q.fields.emirate}
             error={form.errors.emirate}
+            className={compact ? undefined : 'sm:col-span-2'}
         >
             <select
                 id="emirate"
@@ -272,11 +269,11 @@ export function QuoteForm({
             label={q.fields.message}
             optional={q.fields.optional}
             error={form.errors.message}
-            className="sm:col-span-2"
+            className="sm:col-span-full"
         >
             <textarea
                 id="message"
-                rows={compact ? 3 : 4}
+                rows={2}
                 className="s-input"
                 value={form.data.message}
                 onChange={(event) =>
@@ -289,54 +286,48 @@ export function QuoteForm({
 
     return (
         <form onSubmit={submit} noValidate>
-            <h3 className="s-display s-h3">
-                {compact ? t.cta.button : q.sections.you}
-            </h3>
-
-            <div className="mt-7 grid gap-x-5 gap-y-5 sm:grid-cols-2">
+            <div className="s-form-head">
+                <h3 className="s-form-title">
+                    {compact ? t.cta.button : q.sections.you}
+                </h3>
                 {!compact && (
-                    <div className="s-field sm:col-span-2">
-                        <span className="s-field-label">
-                            {q.fields.customerType}
-                        </span>
-                        <div className="s-choice">
-                            {[
-                                { value: 'new', label: q.fields.newCustomer },
-                                {
-                                    value: 'existing',
-                                    label: q.fields.existingCustomer,
-                                },
-                            ].map((option) => (
-                                <label key={option.value}>
-                                    <input
-                                        type="radio"
-                                        name="customer_type"
-                                        value={option.value}
-                                        checked={
-                                            form.data.customer_type ===
-                                            option.value
-                                        }
-                                        onChange={() =>
-                                            form.setData(
-                                                'customer_type',
-                                                option.value,
-                                            )
-                                        }
-                                        className="sr-only"
-                                    />
-                                    {option.label}
-                                </label>
-                            ))}
-                        </div>
+                    <div
+                        className="s-choice"
+                        role="radiogroup"
+                        aria-label={q.fields.customerType}
+                    >
+                        {[
+                            { value: 'new', label: q.fields.newCustomer },
+                            {
+                                value: 'existing',
+                                label: q.fields.existingCustomer,
+                            },
+                        ].map((option) => (
+                            <label key={option.value}>
+                                <input
+                                    type="radio"
+                                    name="customer_type"
+                                    value={option.value}
+                                    checked={
+                                        form.data.customer_type === option.value
+                                    }
+                                    onChange={() =>
+                                        form.setData(
+                                            'customer_type',
+                                            option.value,
+                                        )
+                                    }
+                                    className="sr-only"
+                                />
+                                {option.label}
+                            </label>
+                        ))}
                     </div>
                 )}
+            </div>
 
-                <Field
-                    id="name"
-                    label={q.fields.name}
-                    error={form.errors.name}
-                    className={compact ? 'sm:col-span-2' : undefined}
-                >
+            <div className="s-form-grid sm:grid-cols-2">
+                <Field id="name" label={q.fields.name} error={form.errors.name}>
                     <input {...text('name')} autoComplete="name" required />
                 </Field>
                 {!compact && (
@@ -384,8 +375,8 @@ export function QuoteForm({
 
                 {compact && (
                     <>
-                        {equipment}
                         {emirate}
+                        {equipment}
                         {message}
                     </>
                 )}
@@ -393,16 +384,17 @@ export function QuoteForm({
 
             {!compact && (
                 <>
-                    <h3 className="s-display s-h3 mt-12 border-t border-line pt-10">
+                    <h3 className="s-form-title mt-6 border-t border-line pt-5">
                         {q.sections.job}
                     </h3>
-                    <div className="mt-7 grid gap-x-5 gap-y-5 sm:grid-cols-2">
+                    <div className="s-form-grid sm:grid-cols-6">
                         {equipment}
 
                         <Field
                             id="duration"
                             label={q.fields.duration}
                             error={form.errors.duration}
+                            className="sm:col-span-2"
                         >
                             <select
                                 id="duration"
@@ -427,6 +419,7 @@ export function QuoteForm({
                             label={q.fields.startDate}
                             optional={q.fields.optional}
                             error={form.errors.start_date}
+                            className="sm:col-span-2"
                         >
                             <input
                                 {...text('start_date')}
@@ -441,6 +434,7 @@ export function QuoteForm({
                             label={q.fields.load}
                             optional={q.fields.optional}
                             error={form.errors.load_tonnes}
+                            className="sm:col-span-2"
                         >
                             <input
                                 {...text('load_tonnes')}
@@ -455,31 +449,16 @@ export function QuoteForm({
                             id="site_location"
                             label={q.fields.siteLocation}
                             optional={q.fields.optional}
-                            hint={q.fields.siteLocationHint}
                             error={form.errors.site_location}
-                            className="sm:col-span-2"
+                            className="sm:col-span-4"
                         >
-                            <input {...text('site_location')} />
+                            <input
+                                {...text('site_location')}
+                                placeholder={q.fields.siteLocationHint}
+                            />
                         </Field>
 
                         {message}
-
-                        <label className="flex cursor-pointer items-center gap-3 sm:col-span-2">
-                            <input
-                                type="checkbox"
-                                className="size-5 accent-coal"
-                                checked={form.data.with_operator}
-                                onChange={(event) =>
-                                    form.setData(
-                                        'with_operator',
-                                        event.target.checked,
-                                    )
-                                }
-                            />
-                            <span className="font-medium text-ink">
-                                {q.fields.withOperator}
-                            </span>
-                        </label>
                     </div>
                 </>
             )}
@@ -501,14 +480,14 @@ export function QuoteForm({
 
             <button
                 type="submit"
-                className="s-btn s-btn-primary s-btn-lg mt-7 w-full"
+                className="s-btn s-btn-primary mt-5 w-full"
                 disabled={form.processing}
             >
                 {form.processing ? q.sending : q.submit}
                 <ButtonArrow />
             </button>
 
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
                 <p className="s-field-hint flex items-center gap-2">
                     <Lock
                         className="size-3.5 shrink-0 text-brand-deep"
@@ -576,7 +555,7 @@ export function ContactCard({
     ];
 
     return (
-        <div className="s-contact" data-reveal>
+        <div className={cn('s-contact', !compact && 'is-full')} data-reveal>
             <div className="s-contact-copy s-on-dark">
                 {/* Beside the long form the panel's words stay in view. */}
                 <div

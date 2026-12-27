@@ -20,7 +20,7 @@ import {
 } from '@/components/admin/parts';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { place, tel, whatsapp, when, words } from '@/lib/admin';
+import { machinesOf, place, tel, whatsapp, when, words } from '@/lib/admin';
 import { craneName, day, money, PER, periodOf } from '@/lib/rentals';
 import type { Period, Rental } from '@/lib/rentals';
 
@@ -33,6 +33,7 @@ export type Quote = {
     phone: string;
     email: string;
     equipment: string;
+    more_equipment: string[] | null;
     duration: string;
     start_date: string | null;
     emirate: string;
@@ -63,7 +64,12 @@ export default function QuoteShow({
     statuses: string[];
     others: Pick<
         Quote,
-        'id' | 'reference' | 'equipment' | 'status' | 'created_at'
+        | 'id'
+        | 'reference'
+        | 'equipment'
+        | 'more_equipment'
+        | 'status'
+        | 'created_at'
     >[];
 }) {
     const url = `/dashboard/quotes/${quote.id}`;
@@ -76,13 +82,16 @@ export default function QuoteShow({
     const subject = encodeURIComponent(`Your quote request ${quote.reference}`);
 
     const details: [string, string][] = [
-        ['Equipment', words(quote.equipment)],
+        ['Machines', machinesOf(quote)],
         ['Hire term', words(quote.duration)],
         ['Start date', quote.start_date ?? '—'],
         ['Load', quote.load_tonnes ? `${quote.load_tonnes} t` : '—'],
         ['Emirate', place(quote.emirate)],
         ['Site', quote.site_location ?? '—'],
-        ['Operator asked for', quote.with_operator ? 'Yes' : 'No'],
+        // Only on requests from before the form stopped asking.
+        ...(quote.with_operator
+            ? [['Operator asked for', 'Yes'] as [string, string]]
+            : []),
         ['Customer', words(quote.customer_type)],
         ['Came from', quote.source ?? '—'],
         ['Language', quote.locale === 'ar' ? 'Arabic' : 'English'],
@@ -237,8 +246,8 @@ export default function QuoteShow({
                         >
                             <KeyRound aria-hidden="true" />
                             {rentals.length === 0
-                                ? 'Rent out a crane'
-                                : 'Rent out another crane'}
+                                ? 'Rent out a machine'
+                                : 'Rent out another machine'}
                         </Button>
                     </div>
                 </div>
@@ -379,7 +388,7 @@ export default function QuoteShow({
                                             href={`/dashboard/quotes/${other.id}`}
                                             className="font-medium underline-offset-4 hover:underline"
                                         >
-                                            {words(other.equipment)}
+                                            {machinesOf(other)}
                                             <span className="block font-normal text-muted-foreground">
                                                 {when(other.created_at)}
                                             </span>

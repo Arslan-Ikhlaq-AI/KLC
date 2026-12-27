@@ -42,13 +42,13 @@ class CraneController extends Controller
 
     public function create(): Response
     {
-        return Inertia::render('cranes/form', ['crane' => null, 'rentals' => []]);
+        return Inertia::render('cranes/form', ['crane' => null, 'rentals' => [], 'categories' => config('klc.fleet')]);
     }
 
     public function store(Request $request): RedirectResponse
     {
         Crane::query()->create($this->validated($request));
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'Crane added.']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Machine added.']);
 
         return to_route('admin.cranes.index');
     }
@@ -57,6 +57,7 @@ class CraneController extends Controller
     {
         return Inertia::render('cranes/form', [
             'crane' => $crane,
+            'categories' => config('klc.fleet'),
             'rentals' => $crane->rentals()->with(['crane', 'customer'])->latest('starts_on')->latest('id')->get(),
         ]);
     }
@@ -73,13 +74,13 @@ class CraneController extends Controller
     {
         // Its rentals are part of the monthly totals.
         if ($crane->rentals()->exists()) {
-            Inertia::flash('toast', ['type' => 'error', 'message' => 'This crane has rentals, so it is kept. Mark it as sold instead.']);
+            Inertia::flash('toast', ['type' => 'error', 'message' => 'This machine has rentals, so it is kept. Mark it as sold instead.']);
 
             return back();
         }
 
         $crane->delete();
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'Crane deleted.']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Machine deleted.']);
 
         return to_route('admin.cranes.index');
     }
@@ -93,6 +94,7 @@ class CraneController extends Controller
 
         return $request->validate([
             'name' => ['required', 'string', 'max:120'],
+            'category' => ['sometimes', 'required', Rule::in(config('klc.fleet'))],
             'number' => ['nullable', 'string', 'max:60', Rule::unique('cranes')->ignore($crane)],
             'tonnes' => ['nullable', 'integer', 'min:1', 'max:5000'],
             'daily_rate' => $price,
@@ -100,6 +102,6 @@ class CraneController extends Controller
             'monthly_rate' => $price,
             'condition' => ['required', Rule::in(Crane::CONDITIONS)],
             'notes' => ['nullable', 'string', 'max:5000'],
-        ], ['number.unique' => 'Another crane already has this number.']);
+        ], ['number.unique' => 'Another machine already has this number.']);
     }
 }

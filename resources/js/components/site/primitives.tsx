@@ -246,14 +246,18 @@ export function Logo({
     label = 'KLC',
     className,
 }: {
-    /** bar: inside the menu. footer: larger. */
+    /** bar: inside the menu. footer: larger, with the name beneath. */
     size?: 'bar' | 'footer';
     /** Empty when the logo sits inside a link that is already labelled. */
     label?: string;
     className?: string;
 }) {
     return size === 'footer' ? (
-        <KlcEmblem label={label} className={cn('h-36 sm:h-44', className)} />
+        <KlcEmblem
+            label={label}
+            name="Kohsar Liftline"
+            className={cn('h-36 sm:h-44', className)}
+        />
     ) : (
         <KlcEmblem
             label={label}

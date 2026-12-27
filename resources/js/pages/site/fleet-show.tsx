@@ -1,19 +1,44 @@
 import { Link } from '@inertiajs/react';
 import { Check } from 'lucide-react';
-import { ButtonLink, Go, Picture } from '@/components/site/primitives';
+import { ButtonLink, Picture } from '@/components/site/primitives';
 import { ContactCard } from '@/components/site/quote-form';
-import { PageHero } from '@/components/site/sections/bottom';
 import { SiteHead } from '@/components/site/site-head';
+import { cn } from '@/lib/utils';
 import { findFleetItem, fleet, fleetGroups } from '@/site/content/fleet';
+import type { FleetItem } from '@/site/content/fleet';
+import { fleetDetails } from '@/site/content/fleet-details';
 import { useLocale } from '@/site/i18n';
 
-const pad = (value: number) => String(value).padStart(2, '0');
+/** Photographs taller than they are wide: these get an upright frame. */
+const UPRIGHT = [
+    'boom-trucks',
+    'crawler-cranes',
+    'rough-terrain-cranes',
+    'telehandlers',
+    'wheel-loaders-graders',
+];
 
+/** Three other machines: the same kind of work first, then the rest. */
+function others(item: FleetItem): FleetItem[] {
+    const position = fleet.indexOf(item);
+    const after = [...fleet.slice(position + 1), ...fleet.slice(0, position)];
+
+    return [
+        ...after.filter((other) => other.group === item.group),
+        ...after.filter((other) => other.group !== item.group),
+    ].slice(0, 3);
+}
+
+/**
+ * One machine. Its name stands on a charcoal band with the photograph
+ * beside it, hanging over the band's foot next to the main figures. Then
+ * what it is and what it is for, how it works, the types, the options,
+ * and, right above the form, what to tell us to get the right one.
+ */
 export default function FleetShow({ category }: { category: string }) {
     const { t, href, locale } = useLocale();
     const item = findFleetItem(category) ?? fleet[0];
-    const position = fleet.indexOf(item);
-    const next = fleet[(position + 1) % fleet.length];
+    const details = fleetDetails(item.slug, locale);
 
     return (
         <div key={item.slug}>
@@ -22,126 +47,184 @@ export default function FleetShow({ category }: { category: string }) {
                 description={item.body[locale]}
             />
 
-            <PageHero
-                image={`fleet/${item.image}`}
-                crumbs={[
-                    { label: t.nav.fleet, href: href('/fleet') },
-                    { label: item.name[locale] },
-                ]}
-                eyebrow={fleetGroups[item.group][locale]}
-                lines={[item.name[locale]]}
-                intro={item.tagline[locale]}
+            <section
+                className={cn(
+                    's-fd-top',
+                    UPRIGHT.includes(item.slug) && 'is-upright',
+                )}
             >
-                <ButtonLink href={`${href('/quote')}?equipment=${item.slug}`}>
-                    {t.fleet.request}
-                </ButtonLink>
-                <span className="s-pill h-[3.1rem] px-5 text-[0.8rem]">
-                    <span className="s-dot" aria-hidden="true" />
-                    {t.common.indicative}
-                    <bdi className="s-num text-[1.05rem] tracking-normal text-brand normal-case">
-                        {item.range[locale]}
-                    </bdi>
-                </span>
-            </PageHero>
-
-            <section className="s-pad">
                 <div className="s-wrap">
-                    <div className="grid items-start gap-x-[clamp(32px,5vw,88px)] gap-y-12 lg:grid-cols-[1.1fr_1fr]">
-                        <div data-reveal>
-                            <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-mist">
-                                <Picture
-                                    src={`fleet/${item.image}`}
-                                    sizes={[800, 1600]}
-                                    alt={item.name[locale]}
-                                    className="size-full object-cover"
-                                    display="(min-width: 1024px) 50vw, 100vw"
-                                    eager
-                                />
-                                <bdi className="s-pill absolute start-4 top-4">
-                                    {pad(position + 1)} / {pad(fleet.length)}
-                                </bdi>
-                            </div>
-                            <p className="s-lead mt-8">{item.body[locale]}</p>
-                        </div>
-
-                        <div className="grid gap-6" data-reveal>
-                            <div className="s-card p-6 sm:p-8">
-                                <h2 className="s-eyebrow">{t.fleet.glance}</h2>
-                                <dl className="mt-4">
-                                    {item.specs[locale].map(
-                                        ([label, value]) => (
-                                            <div
-                                                key={label}
-                                                className="grid grid-cols-[0.9fr_1.1fr] items-baseline gap-4 border-t border-line py-3.5"
-                                            >
-                                                <dt className="s-muted text-[0.92rem]">
-                                                    {label}
-                                                </dt>
-                                                <dd className="font-display text-[1.12rem] leading-snug font-bold text-ink">
-                                                    <bdi>{value}</bdi>
-                                                </dd>
-                                            </div>
-                                        ),
-                                    )}
-                                </dl>
-                            </div>
-
-                            <div className="s-card p-6 sm:p-8">
-                                <h2 className="s-eyebrow">{t.fleet.uses}</h2>
-                                <ul className="mt-4">
-                                    {item.uses[locale].map((use) => (
-                                        <li
-                                            key={use}
-                                            className="flex gap-3.5 border-t border-line py-3.5 text-ink"
-                                        >
-                                            <span
-                                                className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-brand text-ink"
-                                                aria-hidden="true"
-                                            >
-                                                <Check className="size-3.5" />
-                                            </span>
-                                            {use}
-                                        </li>
-                                    ))}
-                                </ul>
-                            </div>
-
-                            <p className="s-muted text-[0.86rem]">
-                                {t.fleet.disclaimer}
-                            </p>
-                        </div>
+                    <div className="s-fd-name s-on-dark">
+                        <Link
+                            href={href(`/fleet#${item.group}`)}
+                            className="s-fd-group"
+                        >
+                            {fleetGroups[item.group][locale]}
+                        </Link>
+                        <h1 className="s-display">{item.name[locale]}</h1>
+                        <p className="s-lead">{item.tagline[locale]}</p>
+                        <ButtonLink
+                            href={`${href('/quote')}?equipment=${item.slug}`}
+                        >
+                            {t.fleet.request}
+                        </ButtonLink>
                     </div>
-
-                    <Link
-                        href={href(`/fleet/${next.slug}`)}
-                        className="s-tile mt-[clamp(3rem,6vw,5rem)] !h-[clamp(11rem,20vw,16rem)]"
-                        data-reveal
-                    >
+                    <div className="s-fd-photo">
                         <Picture
-                            src={`fleet/${next.image}`}
+                            src={`fleet/${item.image}`}
                             sizes={[800, 1600]}
-                            display="100vw"
+                            alt={item.name[locale]}
+                            display="(min-width: 960px) 46vw, 100vw"
+                            eager
                         />
-                        <Go />
-                        <span className="s-tile-text">
-                            <small>{t.fleet.next}</small>
-                            <b className="!text-[clamp(1.6rem,3.4vw,2.8rem)]">
-                                {next.name[locale]}
-                            </b>
-                        </span>
-                    </Link>
+                    </div>
+                    <dl className="s-fd-figures">
+                        {item.specs[locale].map(([label, value]) => (
+                            <div key={label}>
+                                <dt>{label}</dt>
+                                <dd>
+                                    <bdi>{value}</bdi>
+                                </dd>
+                            </div>
+                        ))}
+                    </dl>
                 </div>
             </section>
 
-            <section id="contact" className="s-mist s-pad">
+            <section className="s-fd-sec">
+                <div className="s-wrap s-fd-about">
+                    <div>
+                        <p className="s-fd-say">{item.body[locale]}</p>
+                        {details && (
+                            <p className="s-fd-text">{details.about}</p>
+                        )}
+                    </div>
+                    <div>
+                        <h2 className="s-fd-small">{t.fleet.uses}</h2>
+                        <ul className="s-fd-uses">
+                            {item.uses[locale].map((use) => (
+                                <li key={use}>{use}</li>
+                            ))}
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            {details && (
+                <>
+                    <section className="s-mist s-fd-sec">
+                        <div className="s-wrap">
+                            <h2 className="s-display s-fd-title">
+                                {t.fleet.how}
+                            </h2>
+                            <ol className="s-fd-steps">
+                                {details.how.map(([name, text]) => (
+                                    <li key={name}>
+                                        <h3>{name}</h3>
+                                        <p>{text}</p>
+                                    </li>
+                                ))}
+                            </ol>
+                        </div>
+                    </section>
+
+                    <section className="s-fd-sec">
+                        <div className="s-wrap">
+                            <h2 className="s-display s-fd-title">
+                                {t.fleet.types}
+                            </h2>
+                            <div
+                                className={`s-fd-types is-${details.types.length}`}
+                            >
+                                {details.types.map(([name, text]) => (
+                                    <div key={name}>
+                                        <h3>
+                                            <bdi>{name}</bdi>
+                                        </h3>
+                                        <p>{text}</p>
+                                    </div>
+                                ))}
+                            </div>
+
+                            <div className="s-fd-options">
+                                <h2 className="s-display s-fd-title">
+                                    {t.fleet.options}
+                                </h2>
+                                <dl>
+                                    {details.options.map(([name, text]) => (
+                                        <div key={name}>
+                                            <dt>{name}</dt>
+                                            <dd>{text}</dd>
+                                        </div>
+                                    ))}
+                                </dl>
+                            </div>
+                            <p className="s-fd-note">{t.fleet.disclaimer}</p>
+                        </div>
+                    </section>
+                </>
+            )}
+
+            <section id="contact" className="s-mist s-fd-sec">
                 <div className="s-wrap">
+                    {details && (
+                        <div className="s-fd-choose">
+                            <div>
+                                <h2 className="s-display s-fd-title">
+                                    {t.fleet.choose}
+                                </h2>
+                                <p className="s-fd-text">
+                                    {t.fleet.chooseIntro}
+                                </p>
+                            </div>
+                            <ul>
+                                {details.choose.map((point) => (
+                                    <li key={point}>
+                                        <Check aria-hidden="true" />
+                                        {point}
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+                    )}
                     <ContactCard
                         eyebrow={t.cta.label}
                         lines={t.cta.lines}
                         body={t.cta.body}
                         compact
-                        prefill={{ equipment: item.slug }}
+                        prefill={{ equipment: [item.slug] }}
                     />
+                </div>
+            </section>
+
+            <section className="s-fd-sec">
+                <div className="s-wrap">
+                    <div className="s-fd-more-head">
+                        <h2 className="s-display s-fd-title">
+                            {t.fleet.others}
+                        </h2>
+                        <Link href={href('/fleet')} className="s-arrow-link">
+                            {t.fleet.all}
+                        </Link>
+                    </div>
+                    <div className="s-fd-more">
+                        {others(item).map((other) => (
+                            <Link
+                                key={other.slug}
+                                href={href(`/fleet/${other.slug}`)}
+                            >
+                                <span>
+                                    <Picture
+                                        src={`fleet/${other.image}`}
+                                        sizes={[800, 1600]}
+                                        display="(min-width: 700px) 32vw, 40vw"
+                                    />
+                                </span>
+                                <b>{other.name[locale]}</b>
+                                <small>{other.tagline[locale]}</small>
+                            </Link>
+                        ))}
+                    </div>
                 </div>
             </section>
         </div>

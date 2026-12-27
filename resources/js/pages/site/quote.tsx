@@ -1,6 +1,6 @@
 import { usePage } from '@inertiajs/react';
 import { ContactCard } from '@/components/site/quote-form';
-import { PageHero } from '@/components/site/sections/bottom';
+import { QuoteHero } from '@/components/site/sections/quote';
 import { SiteHead } from '@/components/site/site-head';
 import { cranesCopy, tonnesText } from '@/site/content/cranes';
 import { useLocale } from '@/site/i18n';
@@ -12,7 +12,8 @@ export default function Quote({
     duration,
     size,
 }: {
-    equipment: string | null;
+    /** The machines asked for in the address, by slug. */
+    equipment: string[];
     load: number | null;
     emirate: string | null;
     duration: string | null;
@@ -26,15 +27,12 @@ export default function Quote({
     return (
         <div>
             <SiteHead title={t.meta.quote} description={q.intro} />
-            <PageHero
-                image="img/mobile-lift"
-                crumbs={[{ label: q.label }]}
-                eyebrow={q.label}
+            <QuoteHero
                 lines={quoteReference ? [q.successTitle] : q.lines}
                 intro={quoteReference ? undefined : q.intro}
             />
 
-            <section id="contact" className="s-mist s-pad">
+            <section id="contact" className="s-mist s-quote-band">
                 <div className="s-wrap">
                     <ContactCard
                         eyebrow={t.cta.desk}

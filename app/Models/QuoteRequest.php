@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
 
 /**
  * @property int $id
@@ -19,6 +20,7 @@ use Illuminate\Support\Carbon;
  * @property string $phone
  * @property string $email
  * @property string $equipment
+ * @property list<string>|null $more_equipment
  * @property string $duration
  * @property Carbon|null $start_date
  * @property string $emirate
@@ -53,6 +55,7 @@ class QuoteRequest extends Model
         'phone',
         'email',
         'equipment',
+        'more_equipment',
         'duration',
         'start_date',
         'emirate',
@@ -74,12 +77,23 @@ class QuoteRequest extends Model
     protected function casts(): array
     {
         return [
+            'more_equipment' => 'array',
             'start_date' => 'date:Y-m-d',
             'load_tonnes' => 'float',
             'quoted_rate' => 'float',
             'with_operator' => 'boolean',
             'emailed_at' => 'datetime',
         ];
+    }
+
+    /**
+     * Every machine asked for, in words: "Mobile Cranes, Forklifts".
+     */
+    public function machines(): string
+    {
+        return collect([$this->equipment, ...($this->more_equipment ?? [])])
+            ->map(fn (string $slug) => Str::headline($slug))
+            ->join(', ');
     }
 
     /**

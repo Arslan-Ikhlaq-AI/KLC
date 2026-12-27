@@ -10,11 +10,10 @@ import {
 import { useState } from 'react';
 import type { CSSProperties } from 'react';
 import { headingText, renderAccent } from '@/components/site/primitives';
-import { QuoteForm } from '@/components/site/quote-form';
+import { askedFor, QuoteForm } from '@/components/site/quote-form';
 import type { QuoteData } from '@/components/site/quote-form';
 import { cn } from '@/lib/utils';
 import type { Copy } from '@/site/content/copy';
-import { fleet } from '@/site/content/fleet';
 import { useLocale } from '@/site/i18n';
 import { useArrival } from '@/site/use-arrival';
 
@@ -109,6 +108,8 @@ export function ContactWays() {
                       id: 'whatsapp',
                       icon: MessageCircle,
                       ...w.whatsapp,
+                      // Kept as bare digits for the link; spaced out to read.
+                      value: `+${company.whatsapp.replace(/^(971)(\d{2})(\d{3})(\d{4})$/, '$1 $2 $3 $4')}`,
                       href: `https://wa.me/${company.whatsapp}`,
                       outside: true,
                   },
@@ -230,10 +231,12 @@ export function QuoteBrief() {
 
     const phone = data?.phone.trim() ?? '';
     const email = data?.email.trim() ?? '';
+    // The first machine by name, and how many more there are.
+    const machines = data ? askedFor(data.equipment, locale, q) : [];
     const machine =
-        data?.equipment === 'not-sure'
-            ? q.fields.notSure
-            : fleet.find((item) => item.slug === data?.equipment)?.name[locale];
+        machines.length > 1
+            ? `${machines[0]} +${machines.length - 1}`
+            : machines[0];
     const emirate =
         data && data.emirate in t.coverage.emirates
             ? t.coverage.emirates[data.emirate as EmirateId]
@@ -260,16 +263,16 @@ export function QuoteBrief() {
             done: /^\S+@\S+\.\S+$/.test(email),
         },
         {
-            id: 'equipment',
-            label: q.fields.equipment,
-            value: machine ?? '',
-            done: Boolean(machine),
-        },
-        {
             id: 'emirate',
             label: q.fields.emirate,
             value: emirate,
             done: Boolean(emirate),
+        },
+        {
+            id: 'equipment',
+            label: q.fields.equipment,
+            value: machine ?? '',
+            done: Boolean(machine),
         },
     ];
     const done = rows.filter((row) => row.done).length;
@@ -365,7 +368,13 @@ export function QuoteBrief() {
 
                     <div
                         className="s-form-box"
-                        onFocus={(event) => setActive(event.target.id)}
+                        onFocus={(event) =>
+                            setActive(
+                                event.target.closest('#equipment')
+                                    ? 'equipment'
+                                    : event.target.id,
+                            )
+                        }
                         onBlur={() => setActive(undefined)}
                     >
                         <QuoteForm compact onData={setData} />

@@ -1,210 +1,99 @@
 /**
- * The portfolio page: the jobs shown on it and the words for both
- * languages.
+ * The portfolio page: the companies that rent machines from KLC, and the
+ * page's words in both languages.
  *
- * SAMPLE CONTENT. These eight jobs were written to fill the page and show
- * how it works. They are typical of crane hire in the UAE, but they are
- * not jobs KLC has done: the places, cranes, loads and durations are
- * invented, and the pictures are stock (see public/media/CREDITS.md).
- * Replace every one with a real job and its own photograph before the
- * site goes live.
+ * The companies are the ones named on KLC's own website (kliftline.com)
+ * and in the list the owner sent on 27 December 2026. Only a company's
+ * line of work is given: which machines each one rented, where and when is
+ * not on file, so nothing here says so. The pictures are stock and show
+ * the kind of work, not the companies' own sites (public/media/CREDITS.md,
+ * storage/app/portfolio/tools/clients.py).
  */
 
-import type { ServiceId } from '@/site/content/services';
-
-/** The sectors a job can fall under, in the order of the filter. */
-export const PORTFOLIO_SECTORS = [
-    'construction',
-    'infrastructure',
-    'oil-gas',
-    'marine',
-    'manufacturing',
-] as const;
-
-export type PortfolioSector = (typeof PORTFOLIO_SECTORS)[number];
-
-/**
- * One job: its sector, its picture, the figures under it (the crane's
- * class and the heaviest lift in tonnes, the lift height or working radius
- * in metres) and the services that went with it. Its words, and how long
- * the crane was on site, are in the copy below, by the same id.
- */
-export type Job = {
+export type Client = {
     id: string;
-    sector: PortfolioSector;
-    /** Path under /media without the size suffix. */
-    image: string;
-    crane: number;
-    load: number;
-    reach: { kind: 'height' | 'radius'; value: number };
-    services: ServiceId[];
+    /** As the company writes it; the same in both languages. */
+    name: string;
 };
 
-export const JOBS: Job[] = [
-    {
-        id: 'tower-chillers',
-        sector: 'construction',
-        image: 'img/pf-tower',
-        crane: 500,
-        load: 9,
-        reach: { kind: 'height', value: 142 },
-        services: ['hire', 'planning', 'crew', 'transport'],
-    },
-    {
-        id: 'culvert-units',
-        sector: 'infrastructure',
-        image: 'img/pf-culvert',
-        crane: 200,
-        load: 38,
-        reach: { kind: 'radius', value: 14 },
-        services: ['hire', 'planning', 'crew', 'transport', 'maintenance'],
-    },
-    {
-        id: 'refinery-column',
-        sector: 'oil-gas',
-        image: 'img/refinery',
-        crane: 750,
-        load: 110,
-        reach: { kind: 'height', value: 46 },
-        services: [
-            'hire',
-            'planning',
-            'crew',
-            'transport',
-            'assembly',
-            'maintenance',
-        ],
-    },
-    {
-        id: 'tower-crane-down',
-        sector: 'construction',
-        image: 'img/pf-jib',
-        crane: 200,
-        load: 7,
-        reach: { kind: 'height', value: 78 },
-        services: ['hire', 'planning', 'crew', 'assembly'],
-    },
-    {
-        id: 'bridge-deck',
-        sector: 'infrastructure',
-        image: 'img/pf-bridge',
-        crane: 100,
-        load: 12,
-        reach: { kind: 'radius', value: 16 },
-        services: ['hire', 'planning', 'crew'],
-    },
-    {
-        id: 'quay-crane',
-        sector: 'marine',
-        image: 'img/port',
-        crane: 500,
-        load: 64,
-        reach: { kind: 'radius', value: 20 },
-        services: ['hire', 'planning', 'crew', 'transport', 'assembly'],
-    },
-    {
-        id: 'press-line',
-        sector: 'manufacturing',
-        image: 'img/mobile-lift',
-        crane: 150,
-        load: 26,
-        reach: { kind: 'radius', value: 11 },
-        services: ['hire', 'planning', 'crew', 'transport'],
-    },
-    {
-        id: 'crane-girders',
-        sector: 'manufacturing',
-        image: 'img/factory-crane',
-        crane: 100,
-        load: 14,
-        reach: { kind: 'height', value: 12 },
-        services: ['hire', 'crew', 'transport'],
-    },
+/** In the order they are listed. `id` also names the picture, img/cl-<id>. */
+export const CLIENTS: Client[] = [
+    { id: 'trojan', name: 'Trojan Construction' },
+    { id: 'shaanxi', name: 'Shaanxi Construction' },
+    { id: 'keller', name: 'Keller Grundbau' },
+    { id: 'bauer', name: 'Bauer International' },
+    { id: 'azizi', name: 'Azizi Developments' },
+    { id: 'al-nasr', name: 'Al Nasr' },
+    { id: 'gotech', name: 'Gotech Construction' },
+    { id: 'team', name: 'Team Engineering Enterprises' },
+    { id: 'contech', name: 'Contech Precast' },
+    { id: 'sandid', name: 'Sandid Transport' },
+    { id: 'smart-zone', name: 'Smart Zone Machinery Rental' },
 ];
+
+/** The machines at the foot of the page: a picture and a part of the fleet page. */
+export const SITE_MACHINES = [
+    { id: 'lifting', image: 'lift' },
+    { id: 'earthmoving', image: 'earth' },
+    { id: 'handling', image: 'yard' },
+    { id: 'transport', image: 'tip' },
+] as const;
 
 export const portfolioEn = {
     label: 'Portfolio',
     description:
-        'A selection of lifting jobs across the Emirates: what was lifted, with which crane, and which services went with it.',
+        'The companies that rent their machines from KLC, and the industries they work in across the United Arab Emirates.',
     hero: {
-        lines: ['The work,', '*lift by lift.*'],
-        intro: 'A selection of jobs from across the Emirates: what was lifted, with which crane, and which KLC services went with it.',
+        lines: ['The companies', '*we work with.*'],
+        intro: 'Contractors, foundation specialists, developers and transport companies across the Emirates rent their machines from KLC.',
     },
-    filter: 'Show jobs in',
-    all: 'All work',
-    sectors: {
-        construction: 'Construction',
-        infrastructure: 'Infrastructure',
-        'oil-gas': 'Oil & gas',
-        marine: 'Ports & marine',
-        manufacturing: 'Industry',
+    clients: {
+        label: 'Our clients',
+        lines: ['They build.', '*We equip.*'],
+        intro: 'Companies that have rented cranes and machinery from us.',
+        note: 'Pictures show the type of work, not the companies’ own sites.',
+        trades: {
+            trojan: 'Building and infrastructure',
+            shaanxi: 'Building construction',
+            keller: 'Ground engineering',
+            bauer: 'Foundations',
+            azizi: 'Property development',
+            'al-nasr': 'Contracting',
+            gotech: 'Construction',
+            team: 'Engineering',
+            contech: 'Precast concrete',
+            sandid: 'Transport',
+            'smart-zone': 'Machinery rental',
+        } as Record<string, string>,
     },
-    facts: {
-        crane: 'Crane class',
-        load: 'Heaviest lift',
-        height: 'Lift height',
-        radius: 'Working radius',
-        site: 'On site',
-        services: 'Services on this job',
+    industries: {
+        label: 'Industries',
+        lines: ['The industries', '*we work for.*'],
+        intro: 'Different sites, one rental desk. Choose an industry to see what we send there.',
+        action: 'Get a quote',
     },
-    empty: 'No jobs to show in this sector yet.',
-    // One entry per job, by its id.
-    jobs: {
-        'tower-chillers': {
-            title: 'Six chillers onto a tower roof',
-            place: 'Business Bay, Dubai',
-            body: 'Rooftop plant for a 34-storey tower, lifted from a closed service road over two nights so the street stayed open by day.',
-            site: '2 nights',
+    machines: {
+        lines: ['What goes out', '*to their sites.*'],
+        link: 'See every machine',
+        items: {
+            lifting: { name: 'Lifting', body: 'Mobile and crawler cranes' },
+            earthmoving: {
+                name: 'Earthmoving',
+                body: 'Excavators, loaders and rollers',
+            },
+            handling: {
+                name: 'Handling & access',
+                body: 'Forklifts, telehandlers and lifts',
+            },
+            transport: {
+                name: 'Transport',
+                body: 'Tippers, low beds and tankers',
+            },
         },
-        'culvert-units': {
-            title: 'Precast culvert, set by two cranes',
-            place: 'Al Ain road, Abu Dhabi',
-            body: 'Forty-two culvert units placed along a new drainage line, the longest of them shared between two cranes working to one plan.',
-            site: '3 weeks',
-        },
-        'refinery-column': {
-            title: 'A process column, changed in a shutdown',
-            place: 'Ruwais, Abu Dhabi',
-            body: 'The old column out and the new one stood on its foundation inside a twelve-day turnaround, with crews on day and night shifts.',
-            site: '12 days',
-        },
-        'tower-crane-down': {
-            title: 'A tower crane, taken down',
-            place: 'Al Majaz, Sharjah',
-            body: 'Jib, counter-jib and mast sections brought down from a finished tower and loaded straight onto trailers at street level.',
-            site: '2 days',
-        },
-        'bridge-deck': {
-            title: 'Bearings and parapets on a creek bridge',
-            place: 'Ras Al Khaimah',
-            body: 'A crane working from the deck itself, positioned to the bridge’s load limits, during six night closures.',
-            site: '6 nights',
-        },
-        'quay-crane': {
-            title: 'Boom sections for a quay crane',
-            place: 'Khor Fakkan port, Sharjah',
-            body: 'Sections delivered by low-bed, assembled on the quay and lifted into place between vessel calls.',
-            site: '4 days',
-        },
-        'press-line': {
-            title: 'A press line into a new factory',
-            place: 'Dubai Industrial City',
-            body: 'Machines unloaded, turned and set on their foundations through a roof opening, ready for the installers the next morning.',
-            site: '1 day',
-        },
-        'crane-girders': {
-            title: 'Girders for an overhead crane',
-            place: 'KIZAD, Abu Dhabi',
-            body: 'Two 28-metre girders lifted onto their rails inside a working plant, around the production shifts.',
-            site: '2 days',
-        },
-    } as Record<
-        string,
-        { title: string; place: string; body: string; site: string }
-    >,
+    },
     cta: {
-        lines: ['Have a lift', '*like these?*'],
-        body: 'Tell us the load, the site and the dates. We will come back with the crane, the crew and a price.',
+        lines: ['Your site', '*could be next.*'],
+        body: 'Tell us the job, the site and the dates. We will come back with the machines it needs and one price.',
     },
 };
 
@@ -213,81 +102,57 @@ export type PortfolioCopy = typeof portfolioEn;
 export const portfolioAr: PortfolioCopy = {
     label: 'أعمالنا',
     description:
-        'مختارات من أعمال الرفع في أنحاء الإمارات: ما الذي رُفع، وبأي رافعة، وما الخدمات التي رافقته.',
+        'الشركات التي تستأجر معداتها من KLC، والقطاعات التي تعمل فيها في أنحاء الإمارات العربية المتحدة.',
     hero: {
-        lines: ['أعمالنا،', '*رفعة برفعة.*'],
-        intro: 'مختارات من أعمالنا في أنحاء الإمارات: ما الذي رُفع، وبأي رافعة، وما خدمات KLC التي رافقته.',
+        lines: ['الشركات', '*التي نعمل معها.*'],
+        intro: 'مقاولون ومتخصصون في الأساسات ومطوّرون وشركات نقل في أنحاء الإمارات يستأجرون معداتهم من KLC.',
     },
-    filter: 'اعرض الأعمال في',
-    all: 'كل الأعمال',
-    sectors: {
-        construction: 'الإنشاءات',
-        infrastructure: 'البنية التحتية',
-        'oil-gas': 'النفط والغاز',
-        marine: 'الموانئ والملاحة',
-        manufacturing: 'الصناعة',
+    clients: {
+        label: 'عملاؤنا',
+        lines: ['هم يبنون،', '*ونحن نجهّز.*'],
+        intro: 'شركات استأجرت منا الرافعات والمعدات.',
+        note: 'الصور توضح نوع العمل، وليست من مواقع هذه الشركات.',
+        trades: {
+            trojan: 'المباني والبنية التحتية',
+            shaanxi: 'إنشاء المباني',
+            keller: 'هندسة التربة',
+            bauer: 'الأساسات',
+            azizi: 'التطوير العقاري',
+            'al-nasr': 'المقاولات',
+            gotech: 'الإنشاءات',
+            team: 'الأعمال الهندسية',
+            contech: 'الخرسانة مسبقة الصب',
+            sandid: 'النقل',
+            'smart-zone': 'تأجير المعدات',
+        },
     },
-    facts: {
-        crane: 'فئة الرافعة',
-        load: 'أثقل رفعة',
-        height: 'ارتفاع الرفع',
-        radius: 'نصف قطر العمل',
-        site: 'المدة في الموقع',
-        services: 'الخدمات في هذا العمل',
+    industries: {
+        label: 'القطاعات',
+        lines: ['القطاعات', '*التي نخدمها.*'],
+        intro: 'مواقع مختلفة وقسم تأجير واحد. اختر قطاعًا لترى ما نرسله إليه.',
+        action: 'اطلب عرض سعر',
     },
-    empty: 'لا توجد أعمال في هذا القطاع بعد.',
-    jobs: {
-        'tower-chillers': {
-            title: 'ستة مبرّدات إلى سطح برج',
-            place: 'الخليج التجاري، دبي',
-            body: 'معدات السطح لبرج من 34 طابقًا، رُفعت من طريق خدمة مغلق على مدى ليلتين ليبقى الشارع مفتوحًا نهارًا.',
-            site: 'ليلتان',
-        },
-        'culvert-units': {
-            title: 'عبّارة مسبقة الصب، برافعتين',
-            place: 'طريق العين، أبوظبي',
-            body: 'اثنتان وأربعون وحدة عبّارة وُضعت على خط تصريف جديد، وأطولها رُفع برافعتين تعملان وفق خطة واحدة.',
-            site: '3 أسابيع',
-        },
-        'refinery-column': {
-            title: 'برج معالجة، استُبدل خلال توقّف',
-            place: 'الرويس، أبوظبي',
-            body: 'أُخرج البرج القديم ونُصب الجديد على قاعدته خلال توقّف مدته اثنا عشر يومًا، بطواقم تعمل نهارًا وليلًا.',
-            site: '12 يومًا',
-        },
-        'tower-crane-down': {
-            title: 'تفكيك رافعة برجية',
-            place: 'المجاز، الشارقة',
-            body: 'أُنزلت الذراع والذراع المعاكسة وأجزاء البرج من مبنى مكتمل وحُمّلت مباشرة على المقطورات في الشارع.',
-            site: 'يومان',
-        },
-        'bridge-deck': {
-            title: 'مساند وحواجز لجسر على الخور',
-            place: 'رأس الخيمة',
-            body: 'رافعة تعمل من فوق سطح الجسر نفسه، موضوعة وفق حدود تحمّله، خلال ست إغلاقات ليلية.',
-            site: '6 ليالٍ',
-        },
-        'quay-crane': {
-            title: 'أجزاء ذراع لرافعة رصيف',
-            place: 'ميناء خورفكان، الشارقة',
-            body: 'وصلت الأجزاء على مقطورات منخفضة، ورُكّبت على الرصيف ورُفعت إلى مكانها بين مواعيد السفن.',
-            site: '4 أيام',
-        },
-        'press-line': {
-            title: 'خط مكابس إلى مصنع جديد',
-            place: 'مدينة دبي الصناعية',
-            body: 'أُنزلت الآلات وأُديرت ووُضعت على قواعدها عبر فتحة في السقف، جاهزة لفريق التركيب في الصباح التالي.',
-            site: 'يوم واحد',
-        },
-        'crane-girders': {
-            title: 'كمرات لرافعة علوية',
-            place: 'كيزاد، أبوظبي',
-            body: 'كمرتان بطول 28 مترًا رُفعتا إلى قضبانهما داخل مصنع عامل، بين ورديات الإنتاج.',
-            site: 'يومان',
+    machines: {
+        lines: ['ما الذي نرسله', '*إلى مواقعهم.*'],
+        link: 'شاهد كل المعدات',
+        items: {
+            lifting: { name: 'الرفع', body: 'رافعات متحركة وزاحفة' },
+            earthmoving: {
+                name: 'الحفر والتسوية',
+                body: 'حفارات ولوادر ومداحل',
+            },
+            handling: {
+                name: 'المناولة والعمل على ارتفاع',
+                body: 'رافعات شوكية وتلسكوبية ومنصات',
+            },
+            transport: {
+                name: 'النقل',
+                body: 'قلابات ومقطورات منخفضة وصهاريج',
+            },
         },
     },
     cta: {
-        lines: ['لديك رفعة', '*مثل هذه؟*'],
-        body: 'أخبرنا بالحمولة والموقع والتواريخ، ونعود إليك بالرافعة والطاقم والسعر.',
+        lines: ['موقعك', '*قد يكون التالي.*'],
+        body: 'أخبرنا بالعمل والموقع والتواريخ، ونعود إليك بالآلات التي يحتاجها وبسعر واحد.',
     },
 };

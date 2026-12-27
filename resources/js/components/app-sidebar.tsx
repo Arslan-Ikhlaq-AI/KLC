@@ -64,7 +64,7 @@ export function AppSidebar() {
         : [home];
     const rentals: NavItem[] = [
         { title: 'Rentals', href: '/dashboard/rentals', icon: KeyRound },
-        { title: 'Cranes', href: '/dashboard/cranes', icon: Construction },
+        { title: 'Machines', href: '/dashboard/cranes', icon: Construction },
         { title: 'Customers', href: '/dashboard/customers', icon: Users },
         {
             title: 'Monthly totals',

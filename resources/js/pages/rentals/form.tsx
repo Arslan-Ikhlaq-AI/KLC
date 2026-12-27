@@ -118,7 +118,7 @@ export default function RentalForm({
                 [key]: event.target.value,
             }),
     });
-    const title = rental ? craneName(rental.crane) : 'Rent out a crane';
+    const title = rental ? craneName(rental.crane) : 'Rent out a machine';
 
     if (cranes.length === 0) {
         return (
@@ -129,7 +129,9 @@ export default function RentalForm({
                         Add your first crane, then you can rent it out.
                     </p>
                     <Button asChild>
-                        <Link href="/dashboard/cranes/create">Add a crane</Link>
+                        <Link href="/dashboard/cranes/create">
+                            Add a machine
+                        </Link>
                     </Button>
                 </Panel>
             </AdminPage>
@@ -228,11 +230,11 @@ export default function RentalForm({
                     }
                 }}
             >
-                <Panel title="Who takes which crane">
+                <Panel title="Who takes which machine">
                     <div className="grid gap-5 sm:grid-cols-2">
                         <Field
                             id="crane_id"
-                            label="Crane"
+                            label="Machine"
                             error={errors.crane_id}
                         >
                             <Choice
@@ -246,7 +248,7 @@ export default function RentalForm({
                                     reprice(event.target.value, data.period)
                                 }
                             >
-                                <option value="">Choose a crane</option>
+                                <option value="">Choose a machine</option>
                                 {cranes.map((crane) => (
                                     <option key={crane.id} value={crane.id}>
                                         {craneName(crane)}

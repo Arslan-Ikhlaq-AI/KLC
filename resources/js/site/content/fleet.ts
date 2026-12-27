@@ -20,7 +20,7 @@ export type FleetItem = {
 export const fleetGroups: Record<FleetGroup, Localized<string>> = {
     lifting: { en: 'Lifting', ar: 'الرفع' },
     earthmoving: { en: 'Earthmoving', ar: 'أعمال الحفر والتسوية' },
-    handling: { en: 'Material handling', ar: 'مناولة المواد' },
+    handling: { en: 'Handling & access', ar: 'المناولة والعمل على ارتفاع' },
     transport: { en: 'Transport', ar: 'النقل' },
 };
 
@@ -32,8 +32,8 @@ export const fleet: FleetItem[] = [
         range: { en: '50 – 1,000 t', ar: '50 – 1000 طن' },
         name: { en: 'Mobile Cranes', ar: 'الرافعات المتحركة' },
         tagline: {
-            en: 'Road-legal reach for the lifts that cannot wait.',
-            ar: 'مدى رفع يصل إلى موقعك على الطريق، للمهام التي لا تحتمل التأخير.',
+            en: 'Nine sizes that drive to your site on their own wheels.',
+            ar: 'تسعة أحجام تصل إلى موقعك على عجلاتها.',
         },
         body: {
             en: 'All-terrain and truck-mounted cranes that drive to site, set up in hours and leave the same day. The right call for steel erection, plant installation and shutdown work anywhere in the Emirates.',
@@ -57,12 +57,12 @@ export const fleet: FleetItem[] = [
             en: [
                 ['Typical capacity', '50 – 1,000 t'],
                 ['Main boom', 'Up to 80 m, plus jib'],
-                ['Supplied with', 'Operator and rigger on request'],
+                ['Sizes', 'Nine, chosen by load and reach'],
             ],
             ar: [
                 ['القدرة المعتادة', '50 – 1000 طن'],
                 ['الذراع الرئيسي', 'حتى 80 م مع ذراع إضافي'],
-                ['يُورَّد مع', 'مشغّل ومُثبّت أحمال عند الطلب'],
+                ['الأحجام', 'تسعة، تُختار حسب الحمولة والمدى'],
             ],
         },
     },
@@ -159,8 +159,8 @@ export const fleet: FleetItem[] = [
             ar: 'حفر وخنادق وتكسير، في الموعد.',
         },
         body: {
-            en: 'Tracked excavators for mass excavation, trenching and loading, with hydraulic breakers available for the rock that the UAE keeps under its sand.',
-            ar: 'حفارات مجنزرة لأعمال الحفر الكبيرة والخنادق والتحميل، مع كسّارات هيدروليكية للصخر الذي تخفيه رمال الإمارات.',
+            en: 'Tracked excavators for mass excavation, trenching and loading, with hydraulic breakers available where there is rock under the sand.',
+            ar: 'حفارات مجنزرة لأعمال الحفر الكبيرة والخنادق والتحميل، مع كسّارات هيدروليكية حيث يوجد صخر تحت الرمال.',
         },
         uses: {
             en: [
@@ -186,6 +186,47 @@ export const fleet: FleetItem[] = [
                 ['الوزن التشغيلي', '20 – 50 طنًا'],
                 ['الملحقات', 'جاروف، كسّارة، ذراع طويل'],
                 ['الهيكل السفلي', 'جنازير'],
+            ],
+        },
+    },
+    {
+        slug: 'bulldozers',
+        group: 'earthmoving',
+        image: 'bulldozers',
+        range: { en: '15 – 40 t', ar: '15 – 40 طنًا' },
+        name: { en: 'Bulldozers', ar: 'الجرافات' },
+        tagline: {
+            en: 'Push, spread and level where nothing else gets a grip.',
+            ar: 'تدفع وتفرش وتسوّي حيث لا تثبت آلة أخرى.',
+        },
+        body: {
+            en: 'Tracked dozers for clearing plots, pushing fill and shaping platforms. A wide blade and low ground pressure keep them working on sand and soft ground.',
+            ar: 'جرافات مجنزرة لتنظيف الأراضي ودفع مواد الردم وتشكيل المنصات. شفرة عريضة وضغط منخفض على الأرض يبقيانها تعمل على الرمال والأرض اللينة.',
+        },
+        uses: {
+            en: [
+                'Plot and site clearance',
+                'Spreading and pushing fill',
+                'Rough grading and slopes',
+                'Haul roads and access tracks',
+            ],
+            ar: [
+                'تنظيف الأراضي والمواقع',
+                'دفع مواد الردم وفرشها',
+                'التسوية الأولية والميول',
+                'طرق النقل والمداخل',
+            ],
+        },
+        specs: {
+            en: [
+                ['Operating weight', '15 – 40 t'],
+                ['Attachments', 'Straight or angled blade, ripper'],
+                ['Undercarriage', 'Tracked, wide on request'],
+            ],
+            ar: [
+                ['الوزن التشغيلي', '15 – 40 طنًا'],
+                ['الملحقات', 'شفرة مستقيمة أو مائلة، كاسحة صخور'],
+                ['الهيكل السفلي', 'جنازير، عريضة عند الطلب'],
             ],
         },
     },
@@ -439,6 +480,47 @@ export const fleet: FleetItem[] = [
         },
     },
     {
+        slug: 'boom-scissor-lifts',
+        group: 'handling',
+        image: 'boom-scissor-lifts',
+        range: { en: '8 – 40 m', ar: '8 – 40 م' },
+        name: { en: 'Boom & Scissor Lifts', ar: 'المنصات الذراعية والمقصية' },
+        tagline: {
+            en: 'A safe place to stand at whatever height the work is.',
+            ar: 'مكان آمن للوقوف على الارتفاع الذي يتطلبه العمل.',
+        },
+        body: {
+            en: 'Scissor lifts go straight up under ceilings and along walls. Boom lifts reach up, over and across to façades, steel and signage. Electric for indoors, diesel for rough ground.',
+            ar: 'ترتفع المنصات المقصية عموديًا تحت الأسقف وبمحاذاة الجدران، وتصل المنصات الذراعية فوق العوائق وحولها إلى الواجهات والهياكل واللوحات. كهربائية للداخل وديزل للأرض الوعرة.',
+        },
+        uses: {
+            en: [
+                'Façade and cladding work',
+                'Ceilings, ducts and lighting',
+                'Steel erection and painting',
+                'Signage and maintenance',
+            ],
+            ar: [
+                'أعمال الواجهات والكسوة',
+                'الأسقف والمجاري والإنارة',
+                'تركيب الهياكل والدهان',
+                'اللوحات والصيانة',
+            ],
+        },
+        specs: {
+            en: [
+                ['Platform height', '8 – 40 m'],
+                ['Types', 'Scissor, articulated, telescopic'],
+                ['Power', 'Electric or diesel'],
+            ],
+            ar: [
+                ['ارتفاع المنصة', '8 – 40 م'],
+                ['الأنواع', 'مقصية، مفصلية، تلسكوبية'],
+                ['الطاقة', 'كهرباء أو ديزل'],
+            ],
+        },
+    },
+    {
         slug: 'boom-trucks',
         group: 'transport',
         image: 'boom-trucks',
@@ -470,12 +552,12 @@ export const fleet: FleetItem[] = [
             en: [
                 ['Crane capacity', '3 – 20 t'],
                 ['Deck', 'Flatbed, 6 – 12 m'],
-                ['Supplied with', 'Driver-operator'],
+                ['Works as', 'Truck and crane in one'],
             ],
             ar: [
                 ['قدرة الرافعة', '3 – 20 طنًا'],
                 ['السطح', 'مسطح، 6 – 12 م'],
-                ['تُورَّد مع', 'سائق مشغّل'],
+                ['تعمل', 'شاحنة ورافعة في آن واحد'],
             ],
         },
     },
@@ -511,12 +593,12 @@ export const fleet: FleetItem[] = [
             en: [
                 ['Body', '18 – 20 m³'],
                 ['Configuration', '6×4 tipper'],
-                ['Supplied with', 'Driver'],
+                ['Typical pairing', 'With excavators and loaders'],
             ],
             ar: [
                 ['الصندوق', '18 – 20 م³'],
                 ['التكوين', 'قلاب 6×4'],
-                ['تُورَّد مع', 'سائق'],
+                ['تعمل عادةً مع', 'الحفارات واللوادر'],
             ],
         },
     },
@@ -561,8 +643,54 @@ export const fleet: FleetItem[] = [
             ],
         },
     },
+    {
+        slug: 'water-tankers',
+        group: 'transport',
+        image: 'water-tankers',
+        range: { en: '10 – 20 m³', ar: '10 – 20 م³' },
+        name: { en: 'Water Tankers', ar: 'صهاريج المياه' },
+        tagline: {
+            en: 'Dust down, soil damp, site supplied.',
+            ar: 'غبار أقل وتربة رطبة وموقع مزوّد بالماء.',
+        },
+        body: {
+            en: 'Tanker trucks that keep dust down on haul roads, bring soil to the right moisture for compaction and fill the tanks on sites with no supply of their own.',
+            ar: 'شاحنات صهريجية تخمد الغبار على طرق النقل، وترطّب التربة إلى الدرجة المناسبة للدمك، وتملأ خزانات المواقع التي لا تصلها المياه.',
+        },
+        uses: {
+            en: [
+                'Dust control on haul roads',
+                'Moisture for soil compaction',
+                'Site and camp supply',
+                'Curing and washing down',
+            ],
+            ar: [
+                'إخماد الغبار على طرق النقل',
+                'ترطيب التربة قبل الدمك',
+                'تزويد المواقع والسكن',
+                'المعالجة والغسيل',
+            ],
+        },
+        specs: {
+            en: [
+                ['Tank', '10 – 20 m³'],
+                ['Fitted with', 'Pump, spray bar and hose'],
+                ['Typical pairing', 'With rollers and graders'],
+            ],
+            ar: [
+                ['الخزان', '10 – 20 م³'],
+                ['مجهّزة بـ', 'مضخة وعارضة رش وخرطوم'],
+                ['تعمل عادةً مع', 'المداحل والممهدات'],
+            ],
+        },
+    },
 ];
 
 export function findFleetItem(slug: string): FleetItem | undefined {
     return fleet.find((item) => item.slug === slug);
+}
+
+/** The machines asked for in an address or on a form, by their slugs. */
+export function machineNames(slugs: string[], locale: Locale): string[] {
+    return slugs.flatMap((slug) => findFleetItem(slug)?.name[locale] ?? []);
 }

@@ -44,7 +44,7 @@ class DashboardController extends Controller
                 'livePosts' => Post::query()->published()->count(),
                 'draftPosts' => Post::query()->where('status', 'draft')->count(),
                 'recent' => QuoteRequest::query()->latest()->latest('id')->limit(6)
-                    ->get(['id', 'reference', 'name', 'company', 'equipment', 'emirate', 'status', 'created_at']),
+                    ->get(['id', 'reference', 'name', 'company', 'equipment', 'more_equipment', 'emirate', 'status', 'created_at']),
                 'canSendMail' => $settings->canSendMail(),
                 'recipients' => $settings->recipients(),
                 'notEmailed' => QuoteRequest::query()->whereNull('emailed_at')->whereNotNull('email_error')->count(),

@@ -3,7 +3,8 @@
  * sizes of crane KLC rents out, and the section's own words in English
  * and Arabic.
  *
- * KLC rents cranes only. The sizes are the ones the client named by
+ * The cranes are one part of what KLC rents (every machine is in
+ * fleet.ts). The sizes are the ones the client named by
  * voice on 2026-12-26: 50, 75, 100, 300, 500 and 1,000 t, and one more
  * that was written down as "to 50 ton" and is read here as 250 t (not
  * confirmed). 150 and 200 t are added from the list of cranes they said
@@ -155,11 +156,7 @@ export const craneSizes: CraneSize[] = [
         arrives: DRIVES_IN,
         jobs: {
             en: ['Roof trusses', 'Tower crane erection', 'Plant and machinery'],
-            ar: [
-                'جمالونات الأسقف',
-                'تركيب الرافعات البرجية',
-                'المعدات والآلات',
-            ],
+            ar: ['جمالونات الأسقف', 'تركيب الرافعات البرجية', 'المعدات والآلات'],
         },
     },
     {
@@ -211,11 +208,7 @@ export const craneSizes: CraneSize[] = [
         arrives: WEIGHT_BY_TRAILER,
         jobs: {
             en: ['Heat exchangers', 'Precast bridge segments', 'Factory plant'],
-            ar: [
-                'المبادلات الحرارية',
-                'قطع الجسور مسبقة الصب',
-                'معدات المصانع',
-            ],
+            ar: ['المبادلات الحرارية', 'قطع الجسور مسبقة الصب', 'معدات المصانع'],
         },
     },
     {
@@ -276,7 +269,7 @@ export function tonnesText(tonnes: number, locale: Locale): string {
 const en = {
     label: 'Cranes for hire',
     lines: ['Mobile cranes,', '*50 to 1,000 tonnes.*'],
-    intro: 'KLC rents out mobile cranes, and only cranes. Pick a size to see its boom and the work it is hired for.',
+    intro: 'Our cranes come in nine sizes. Pick a size to see its boom and the work it is hired for.',
     /** Names the row of sizes for screen readers. */
     sizes: 'Crane size',
     unit: 't',
@@ -309,7 +302,7 @@ const en = {
 const ar: typeof en = {
     label: 'رافعات للإيجار',
     lines: ['رافعات متحركة،', '*من 50 إلى 1000 طن.*'],
-    intro: 'تؤجّر KLC الرافعات المتحركة، والرافعات فقط. اختر الحجم لتعرف ذراعه والأعمال التي يُستأجر لها.',
+    intro: 'رافعاتنا بتسعة أحجام. اختر الحجم لتعرف ذراعه والأعمال التي يُستأجر لها.',
     sizes: 'حجم الرافعة',
     unit: 'طن',
     kinds: {
